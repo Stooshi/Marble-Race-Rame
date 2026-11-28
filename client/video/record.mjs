@@ -111,7 +111,7 @@ export async function record({ champ: champArg = null, variant = 'A', opening = 
     const champ = champArg ? (() => { const C = JSON.parse(fs.readFileSync(path.join(here, 'championship', 'champ.json'), 'utf8')); return { ...C.races.find((r) => r.n === champArg), total: 10 }; })() : null;
     const plan = PLANS[kind](info, race, { logo, fly, clip, at, promoStart, variant, slug, opening, series, text, champ });
     // (The plan beside the video: swap-logo.mjs uses it to put another logo version in.)
-    fs.writeFileSync(`${out}.plan.json`, JSON.stringify({ slug, race: raceName, kind, format, tune, logo, length: plan.length, marks: plan.marks, resultsTall: plan.resultsTall, shots: plan.shots, sound: plan.sound, texts: plan.texts, captions: plan.captions, hooks: plan.hooks, lines: plan.lines, endBig: plan.endBig, dim: plan.dim, markers: plan.markers, bc: plan.bc, intro: plan.intro, results: plan.results }));
+    fs.writeFileSync(`${out}.plan.json`, JSON.stringify({ slug, race: raceName, kind, format, tune, logo, length: plan.length, marks: plan.marks, timing: plan.timing, resultsTall: plan.resultsTall, shots: plan.shots, sound: plan.sound, texts: plan.texts, captions: plan.captions, hooks: plan.hooks, lines: plan.lines, endBig: plan.endBig, dim: plan.dim, markers: plan.markers, bc: plan.bc, intro: plan.intro, results: plan.results }));
     // (A collision montage's shot: the hits in it, for its clicks; collisions.js.)
     const hits = wantHits || plan.sound.raceHits ? await page.evaluate((o) => window.rec.hits(o), { from: plan.marks.from, to: plan.marks.from + plan.marks.raceMs, members: plan.marks.members, ...(plan.marks.near && { near: plan.marks.near }) }) : null;
     // (A teaser: the game's click and bump on the pack's hits as they happen, under the music; race ms → video s from GO.)
@@ -159,6 +159,10 @@ export async function record({ champ: champArg = null, variant = 'A', opening = 
         })(),
         markers: plan.markers && v >= plan.markers.at && v < plan.markers.at + plan.markers.dur ? { k: fade(v, plan.markers.at, plan.markers.dur, 0.2, 0.15), members: plan.markers.members } : { k: 0, members: [] },
         rewind: plan.rewind && v >= plan.rewind.at && v < plan.rewind.at + plan.rewind.dur ? 1 : 0,
+        timing: (() => {
+          const b = (plan.timing ?? []).find((x) => v >= x.at && v < x.at + x.dur);
+          return b ? { k: fade(v, b.at, b.dur, 0.3, 0.35), ...b } : { k: 0 };
+        })(),
         caption: (() => {
           const c = (plan.captions ?? []).find((x) => v >= x.at && v < x.at + x.dur);
           return c ? { k: fade(v, c.at, c.dur, 0.25, 0.3), text: c.text, big: c.key === 'photoFinish' } : { k: 0, text: '' };
@@ -210,7 +214,9 @@ export async function record({ champ: champArg = null, variant = 'A', opening = 
         shot = await card.screenshot({ type: 'jpeg', quality: 92 });
       } else {
         const t = sh.type === 'fly' ? (u / sh.dur) * fly * 1000 : sh.from + u * 1000 * (sh.speed ?? 1);
-        const step = (1000 / FPS) * Math.abs(sh.speed ?? 1) || 1000 / FPS; // (a frozen or rewinding shot: the cameras still ease a frame at a time)
+        // (The race moves on in 1/60 s steps of race time at any frame rate, as in the game, so the marbles roll and the
+        // cameras ease at their real pace: at 30 fps two steps a frame. A frozen or rewinding shot: still a step a frame.)
+        const step = (1000 / 60) * Math.abs(sh.speed ?? 1) || 1000 / 60;
         const ov = overlayAt(v);
         const pod = plan.podium && v >= plan.podium.at ? Math.min(1, (v - plan.podium.at) / 0.5) * Math.min(1, Math.max(0, (plan.podium.at + plan.podium.dur - v) / 0.4)) : 0;
         await page.evaluate(([s, t, step, text, pod, rows, ov]) => {
@@ -228,6 +234,7 @@ export async function record({ champ: champArg = null, variant = 'A', opening = 
           if (ov) {
             r.broadcast(s.type === 'fly' ? -1e9 : t, { ...ov.bc, captionOn: ov.caption.k > 0 });
             r.caption(ov.caption.k, ov.caption.text, { big: ov.caption.big });
+            r.timing?.(ov.timing.k, ov.timing);
             r.hook(ov.hook.k, ov.hook.text);
             r.markers(ov.markers.k, ov.markers.members);
             r.rewind(ov.rewind);

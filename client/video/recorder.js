@@ -274,6 +274,22 @@ const broadcastApi = {
     }
     $('tags').innerHTML = shownTags.map((n) => `<div class="tag" style="left:${n.x.toFixed(0)}px;top:${n.y.toFixed(0)}px"><span class="chip" style="width:1.8vmin;height:1.8vmin;background:${chipCss(n.i)}"></span><b>${place.get(n.i)}</b>${nameOf(n.i)}</div>`).join('');
   },
+  /**
+   * The championship's timing board (Moses, 28 Nov 2026): the top 5 at a timing point, each marble's race time
+   * there and its gap to the leader (rows from plans.mjs champLive: { i, ms, gap }), big for a phone.
+   */
+  timing(k = 0, { title = '', sub = '', rows = [] } = {}) {
+    const el = $('timing');
+    el.style.opacity = String(k);
+    el.style.transform = `translateX(-50%) translateY(${(1 - k) * 24}px)`;
+    if (k <= 0) return;
+    const key = JSON.stringify([title, rows]);
+    if (el.dataset.key === key) return;
+    el.dataset.key = key;
+    $('timT').textContent = title.toUpperCase();
+    $('timS').textContent = sub;
+    $('timR').innerHTML = rows.map((r, n) => `<div class="tr${n === 0 ? ' w' : ''}"><span class="ps">${n + 1}</span><span class="ch" style="background:${chipCss(r.i)}"></span><span>${nameOf(r.i)}</span><span class="tm">${clockText(r.ms).replace(/^0:/, '')}</span><span class="gp">${n === 0 ? (B.leader ?? 'Leader') : `+${(r.gap / 1000).toFixed(r.gap < 100 ? 2 : 1)} s`}</span></div>`).join('');
+  },
   /** The hook's big line (a number in it in yellow). */
   hook(k, text = '') {
     const el = $('hook');

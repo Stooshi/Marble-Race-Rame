@@ -4,10 +4,9 @@
 //     the marbles to watch; the marbles lining up at the gates open the race video;
 //   the race (race.mp4, from record.mjs --kind championship);
 //   the ceremony (the podium, points awarded), the standings, "Next race: <track>".
-// The cards come from cards.mjs. Each still becomes a held scene with its own sound (the race music
-// under the opening and the standings, the ceremony song under the podium); the scenes are joined with short
-// crossfades in one pass.
-//   node video/championship/episode.mjs <episode dir> <n> --out <file.mp4> [--tune 11]
+// The cards come from cards.mjs. Each still becomes a held scene; the scenes are joined with short crossfades in one
+// pass, then the sound is laid under: the intro song, the race's own sound, the ceremony song.
+//   node video/championship/episode.mjs <episode dir> <n> --out <file.mp4>
 // Looks only: nothing here touches a race.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -19,7 +18,8 @@ const AUDIO = path.join(here, '..', '..', 'public', 'audio');
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : args.splice(i, 2)[1]; };
 const out = path.resolve(opt('--out'));
-const tune = opt('--tune', '11');
+// The intro song: the same in every episode (Moses approved it, 28 Nov 2026): the game's RACE MUSIC 7.
+const INTRO_SONG = 'tune-7';
 const [dir, nArg] = args;
 const n = Number(nArg);
 const XF = 0.5; // crossfades, s
@@ -30,29 +30,22 @@ const dur = (f) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries
 const V = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(FPS)];
 const A = ['-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2'];
 
-/** A still as a scene, held (a push-in would crop the logo and the card edges), with its sound (a stretch of music, faded) levelled under the race's loudness. */
-let musicAt = 0;
-function still(png, secs, { song = null } = {}) {
+/** A still as a scene, held (a push-in would crop the logo and the card edges); picture only, the sound is laid after. */
+function still(png, secs) {
   const f = path.join(tmp, `${path.basename(png, '.png')}.mp4`);
-  const frames = Math.round(secs * FPS);
-  const src = song ? path.join(AUDIO, `${song}.m4a`) : path.join(AUDIO, `tune-${tune}.m4a`);
-  const off = song ? 0 : musicAt;
-  if (!song) musicAt += secs;
-  run(['-loop', '1', '-framerate', String(FPS), '-i', png, '-stream_loop', '-1', '-ss', String(off), '-i', src,
-    '-filter_complex', `[0:v]scale=1920:1080,format=yuv420p,setsar=1,trim=end_frame=${frames}[v];` +
-      `[1:a]atrim=0:${secs},asetpts=PTS-STARTPTS,afade=t=in:d=0.6,afade=t=out:st=${Math.max(0, secs - 0.8)}:d=0.8,loudnorm=I=-17:TP=-1.5:LRA=11,aresample=48000[a]`,
-    '-map', '[v]', '-map', '[a]', '-t', String(secs), ...V, ...A, f]);
+  run(['-framerate', String(FPS), '-i', png, '-vf', `scale=1920:1080,format=yuv420p,setsar=1,loop=-1:1,trim=duration=${secs}`, '-an', ...V, f]);
   return f;
 }
-/** A recorded part, brought to the episode's frame rate and sound. */
+/** A recorded part, brought to the episode's frame rate; picture only. */
 function clip(file) {
   const f = path.join(tmp, path.basename(file));
-  run(['-i', file, '-vf', `scale=1920:1080,fps=${FPS},format=yuv420p,setsar=1`, '-af', 'aresample=48000', ...V, ...A, f]);
+  run(['-i', file, '-vf', `scale=1920:1080,fps=${FPS},format=yuv420p,setsar=1`, '-an', ...V, f]);
   return f;
 }
 
 const C = path.join(dir, 'cards');
 const scenes = [];
+const part = {}; // (where each part starts: scene index)
 // Episode 1's opening (the title, the 20 racers, points): 20–25 s at most (Moses, 28 Nov 2026).
 const OPENING = [['title', 5], ['competitors', 11], ['points', 8]];
 const OPENING_MAX = 25;
@@ -63,29 +56,40 @@ if (n === 1) {
 }
 scenes.push(clip(path.join(dir, 'fly.mp4')));
 if (fs.existsSync(path.join(C, 'watch.png'))) scenes.push(still(path.join(C, 'watch.png'), 6.5));
+part.race = scenes.length;
 scenes.push(clip(path.join(dir, 'race.mp4')));
-scenes.push(still(path.join(C, 'ceremony.png'), 7.5, { song: 'ceremony' }));
+part.ceremony = scenes.length;
+scenes.push(still(path.join(C, 'ceremony.png'), 7.5));
 scenes.push(still(path.join(C, 'standings.png'), 9));
 if (fs.existsSync(path.join(C, 'next.png'))) scenes.push(still(path.join(C, 'next.png'), 5));
 
-// Joined in one pass: each crossfade overlaps the scenes by XF.
+// The picture, joined in one pass: each crossfade overlaps the scenes by XF.
 const lens = scenes.map(dur);
-const inputs = scenes.flatMap((f) => ['-i', f]);
+const startOf = (k) => lens.slice(0, k).reduce((x, d) => x + d - XF, 0);
+const total = startOf(scenes.length - 1) + lens[lens.length - 1];
 const vf = [];
-const af = [];
 let vPrev = '[0:v]';
-let aPrev = '[0:a]';
-let t = lens[0];
 for (let k = 1; k < scenes.length; k += 1) {
-  const off = t - XF;
-  vf.push(`${vPrev}[${k}:v]xfade=transition=fade:duration=${XF}:offset=${off.toFixed(3)}[v${k}]`);
-  af.push(`${aPrev}[${k}:a]acrossfade=d=${XF}[a${k}]`);
+  vf.push(`${vPrev}[${k}:v]xfade=transition=fade:duration=${XF}:offset=${startOf(k).toFixed(3)}[v${k}]`);
   vPrev = `[v${k}]`;
-  aPrev = `[a${k}]`;
-  t += lens[k] - XF;
 }
-const part = `${out}.part.mp4`;
-run([...inputs, '-filter_complex', [...vf, ...af].join(';'), '-map', vPrev, '-map', aPrev, ...V, ...A, '-movflags', '+faststart', part]);
-fs.renameSync(part, out);
+const pic = path.join(tmp, 'picture.mp4');
+run([...scenes.flatMap((f) => ['-i', f]), '-filter_complex', vf.join(';'), '-map', vPrev, ...V, pic]);
+// The sound (Moses, 28 Nov 2026): the intro song (the same in every episode: INTRO_SONG) from the start to the race,
+// the race's own sound (its race tune, the beeps, the crowd), the game's ceremony song under the podium, the standings
+// and the next race. Songs levelled to -17 LUFS, the race's mix as recorded.
+const raceAt = startOf(part.race);
+const cerAt = startOf(part.ceremony);
+const song = (name) => path.join(AUDIO, `${name}.m4a`);
+const audio = path.join(tmp, 'sound.wav');
+run(['-stream_loop', '-1', '-i', song(INTRO_SONG), '-i', path.join(dir, 'race.mp4'), '-i', song('ceremony'), '-filter_complex',
+  `[0:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:${(raceAt + XF).toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=0.4,afade=t=out:st=${(raceAt - 0.6).toFixed(3)}:d=${(0.6 + XF).toFixed(2)},loudnorm=I=-17:TP=-1.5:LRA=11,aresample=48000[i];` +
+  `[1:a]aresample=48000,aformat=channel_layouts=stereo,afade=t=out:st=${(lens[part.race] - XF).toFixed(3)}:d=${XF},adelay=${Math.round(raceAt * 1000)}:all=1[r];` +
+  `[2:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:${(total - cerAt).toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=${XF},afade=t=out:st=${(total - cerAt - 1.8).toFixed(3)}:d=1.8,loudnorm=I=-17:TP=-1.5:LRA=11,aresample=48000,adelay=${Math.round(cerAt * 1000)}:all=1[c];` +
+  `[i][r][c]amix=inputs=3:normalize=0:duration=longest,atrim=0:${total.toFixed(3)}[a]`,
+  '-map', '[a]', '-ar', '48000', '-c:a', 'pcm_s16le', audio]);
+const tmpOut = `${out}.part.mp4`;
+run(['-i', pic, '-i', audio, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...A, '-movflags', '+faststart', '-shortest', tmpOut]);
+fs.renameSync(tmpOut, out);
 fs.rmSync(tmp, { recursive: true, force: true });
-console.log(`${out}: ${dur(out).toFixed(1)} s (${scenes.length} scenes: ${lens.map((x) => x.toFixed(1)).join(' + ')})`);
+console.log(`${out}: ${dur(out).toFixed(1)} s (${scenes.length} scenes: ${lens.map((x) => x.toFixed(1)).join(' + ')}; the race from ${raceAt.toFixed(1)} s)`);

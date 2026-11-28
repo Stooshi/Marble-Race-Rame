@@ -141,6 +141,18 @@
   .tr4 .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.05; }
   .tr4 .nm small { display: block; font-size: 2.9vmin; color: var(--orange); letter-spacing: 0.03em; }
   .tr4 .gp { text-align: right; } .tr4.w .gp { color: var(--yellow); }
+  /* The championship's timing board (Moses, 28 Nov 2026): the top 5 at a timing point, big enough for a phone. */
+  #timing { position: absolute; left: 50%; bottom: 7vh; width: 62vw; transform: translateX(-50%); opacity: 0; font-family: var(--font), sans-serif; color: var(--text);
+            background: color-mix(in srgb, var(--navy) 90%, transparent); border-top: 0.9vmin solid var(--yellow); border-radius: 1.2vmin; padding: 1.6vmin 2.6vmin 1.8vmin; box-shadow: 0 1vmin 4vmin rgba(0,0,0,0.45); }
+  #timing .hd { display: flex; justify-content: space-between; align-items: baseline; font-size: 3.6vmin; color: var(--yellow); letter-spacing: 0.05em; margin-bottom: 0.8vmin; }
+  #timing .hd span { color: var(--orange); font-size: 3vmin; }
+  #timing .tr { display: grid; grid-template-columns: 5.5vmin 4.4vmin 1fr 15vmin 13vmin; align-items: center; gap: 1.6vmin; font-size: 4.4vmin; height: 6.2vmin; font-variant-numeric: tabular-nums; }
+  #timing .tr + .tr { border-top: 0.15vmin solid color-mix(in srgb, var(--text) 14%, transparent); }
+  #timing .ps { color: var(--yellow); text-align: center; }
+  #timing .ch { width: 4.2vmin; height: 4.2vmin; border-radius: 50%; }
+  #timing .tm { text-align: right; }
+  #timing .gp { text-align: right; color: var(--orange); }
+  #timing .tr.w .gp { color: var(--yellow); }
 </style></head>
 <body>
 <canvas id="view"></canvas>
@@ -167,6 +179,7 @@
 <div id="endBig"><div id="endBig1"></div><div id="endBig2"></div><div id="endBig3"></div></div>
 <div id="hook"></div>
 <div id="intro" class="panel"><div class="t" id="introT"></div><div class="s" id="introS"></div></div>
+<div id="timing"><div class="hd"><b id="timT"></b><span id="timS"></span></div><div id="timR"></div></div>
 <div id="results"><div class="wrap"><div id="winner"><div class="lab" id="wLab"></div><div class="big" id="wBall"></div><div class="who" id="wWho"></div><div class="tm" id="wTm"></div></div>
   <div id="board" class="panel"><h2 id="rTitle"></h2><div class="sub" id="rSub"></div><div id="rrows"></div></div></div></div>
 <div id="resT"><h2 id="resTt"></h2><div id="resTr"></div></div>
