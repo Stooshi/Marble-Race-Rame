@@ -1523,7 +1523,8 @@ export function champLive(info, race, { champ = {} } = {}) {
   const racingAt = (t) => { const f = frameAt(t); return f.p.map((x, i) => ({ i, s: x * arc })).filter((x) => !(finishOf[x.i] <= t)).sort((a, b) => b.s - a.s); };
   const orderAt = (t) => frameAt(t).s ?? [];
   const p = builder('broadcast');
-  const CL = { back: 7, up: 3, ahead: 6, fov: 56 };
+  // (From behind: high and well back, so the track ahead and the marbles' speed along it show, Moses, 29 Nov 2026.)
+  const CL = { back: 13, up: 7.5, ahead: 16, fov: 58 };
   // The marbles around marble i (from `behind` m behind it to `ahead` m ahead), nearest first, up to n.
   const around = (i, t, ahead = 8, behind = 6, n = 7) => {
     const R = racingAt(t);
@@ -1558,43 +1559,67 @@ export function champLive(info, race, { champ = {} } = {}) {
     ...overs.map((o) => ({ t: o.t, kind: 'over', i: o.i, prio: 20 - o.to })),
     ...hits.map((h) => ({ t: h.t, kind: 'hit', members: h.members, i: h.members[0], prio: 8 + h.contacts })),
   ].sort((a, b) => a.t - b.t);
-  // 2. The live race, cut every 3–4.5 s: the start (the game's own launch camera), then leader → battle for 2nd → pack in turn,
-  // an event coming up taking the next cut; the game's TV cameras (the big feature) on the leader's shots there.
+  // 2. The live race (Moses, 29 Nov 2026): the leader and the top-three battles are the story. Cuts every 3–4.5 s
+  // between the game's own follow camera on one marble (the view a player has of their own marble: the leader, then
+  // 2nd, then 3rd…) and a high chase from behind and above (the track ahead, the speed); a front-facing camera beside
+  // the track looking back up it at the best stretches (the hardest drops and turns), the marbles coming at it; the
+  // game's TV cameras at the big feature; every overtake in the top ten and the big hits as they happen; the pack only
+  // now and then.
   const shots = [];
   const FINAL = W - 6500;
   let t = 0;
   const startLen = 4500;
   shots.push({ type: 'race', follow: 'leader', from: 0, dur: startLen / 1000, what: 'start' });
   t = startLen;
-  const rota = ['second', 'pack', 'leader'];
+  // (When the leader reaches share q of the track.)
+  const leaderReach = (q) => { const f = race.frames.find((fr) => Math.max(...fr.p) >= q); return f ? (f.t ?? race.frames.indexOf(f) * race.tickMs) : Infinity; };
+  const fronts = [];
+  // (Drops first, the side of the track with the clearest view: recorder.js info().spots.)
+  for (const sp of (info.spots ?? []).filter((x) => x.clear >= 0.85)) {
+    if (fronts.length >= 3) break;
+    const te = leaderReach(sp.p + 6 / arc); // (the shot ends as the leader is a few metres from the camera)
+    if (!(te > 6000 && te < FINAL - 1500)) continue;
+    if (fronts.some((f) => Math.abs(f.te - te) < 7000) || tvAt.some((x) => Math.abs(x - te) < 6000)) continue;
+    if ([1 / 3, 2 / 3].some((q) => { const x = leaderReach(q); return te > x - 1000 && te < x + 6500; })) continue; // (not under a timing board)
+    fronts.push({ te, p: sp.p, side: sp.side });
+  }
+  fronts.sort((a, b) => a.te - b.te);
+  const rota = ['follow-leader', 'chase-top', 'follow-2', 'chase-leader', 'follow-3', 'chase-top', 'follow-leader', 'pack'];
   let k = 0;
   const shown = new Set();
   while (t < FINAL - 1500) {
     let len = 3500 + ((k * 7) % 3) * 500;
     let subj = null;
     const tv = tvAt.find((x) => x - 2500 >= t - 400 && x - 2500 < t + len);
+    const fr = fronts.find((f) => !f.used && f.te - 3000 >= t - 400 && f.te - 3000 < t + len);
     const ev = events.filter((e) => !shown.has(e) && e.t >= t + 600 && e.t < t + len + 1200).sort((a, b) => b.prio - a.prio)[0];
-    if (tv !== undefined) { subj = { type: 'race', follow: 'leader', what: 'feature' }; len = Math.max(len, tv + 2200 - t); tvAt.splice(tvAt.indexOf(tv), 1); }
-    else if (ev) {
+    const ord = orderAt(t);
+    if (tv !== undefined) { subj = { type: 'race', follow: 'leader', what: 'feature (TV camera)' }; len = Math.max(len, tv + 2200 - t); tvAt.splice(tvAt.indexOf(tv), 1); }
+    else if (fr) {
+      fr.used = true;
+      // (Beside the track a little past the stretch, looking back up it: the leaders come down at the camera.)
+      subj = { type: 'pan', eye: { p: Math.min(0.98, fr.p + 12 / arc), back: 0, beside: 6 * fr.side, up: 6, ahead: -20, lookUp: 0.4, fov: 30 }, members: around(ord[0], fr.te - 1500, 2, 8, 4), fov: 30, what: `front ${fr.p.toFixed(2)}` };
+      len = Math.max(2500, fr.te - t);
+    } else if (ev) {
       shown.add(ev);
-      const mem = ev.kind === 'over' ? around(ev.i, t, 7, 5) : ev.members;
-      subj = { type: 'group', members: mem, what: ev.kind === 'over' ? `overtake ${who(ev.i)}` : 'hit' };
-      len = Math.max(2500, ev.t + 2000 - t);
+      if (ev.kind === 'over' && ev.to <= 3) subj = { type: 'race', follow: ev.i, what: `overtake ${who(ev.i)} (follow)` };
+      else subj = { type: 'group', members: ev.kind === 'over' ? around(ev.i, t, 7, 5) : ev.members, what: ev.kind === 'over' ? `overtake ${who(ev.i)}` : 'hit' };
+      len = Math.min(ev.kind === 'over' && ev.prio < 15 ? 2500 : 4000, Math.max(2500, ev.t + 1500 - t)); // (P6–P10: short; the top five's longer)
     } else {
-      const r = rota[k % 3];
+      const r = rota[k % rota.length];
       k += 1;
-      const ord = orderAt(t);
-      if (r === 'leader') {
-        const mem = around(ord[0], t, 3, 8, 5);
-        subj = mem.length >= 2 ? { type: 'group', members: mem, what: 'leader' } : { type: 'race', follow: 'leader', what: 'leader' };
-      } else if (r === 'second') subj = { type: 'group', members: around(ord[1], t, 4, 6, 4), what: 'battle for 2nd' };
+      if (r === 'follow-leader') subj = { type: 'race', follow: ord[0], what: 'follow leader' };
+      else if (r === 'follow-2') subj = { type: 'race', follow: ord[1], what: 'follow P2' };
+      else if (r === 'follow-3') subj = { type: 'race', follow: ord[2], what: 'follow P3' };
+      else if (r === 'chase-leader') subj = { type: 'group', members: around(ord[0], t, 3, 8, 5), what: 'chase leader' };
+      else if (r === 'chase-top') subj = { type: 'group', members: ord.slice(0, 3), what: 'chase top 3' };
       else {
-        // (The pack: the biggest bunch behind the top three.)
         const top3 = new Set(ord.slice(0, 3));
         const R = racingAt(t).filter((x) => !top3.has(x.i));
         let best = [];
-        for (let a = 0; a < R.length; a += 1) { const g = R.filter((x) => R[a].s - x.s >= 0 && R[a].s - x.s <= 10); if (g.length > best.length) best = g; }
+        for (let a2 = 0; a2 < R.length; a2 += 1) { const g = R.filter((x) => R[a2].s - x.s >= 0 && R[a2].s - x.s <= 10); if (g.length > best.length) best = g; }
         subj = { type: 'group', members: best.slice(0, 8).map((x) => x.i), what: 'pack' };
+        len = 3000;
       }
     }
     len = Math.min(len, FINAL - t);

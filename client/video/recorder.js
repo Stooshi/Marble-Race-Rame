@@ -16,7 +16,7 @@
 //   broadcast(t, opts)          the broadcast overlay at race time t (the standings tower, the race clock and sectors, name tags)
 //   intro(k, { title, sub })    the broadcast's intro card;  results(k, { title, sub, city }) the results board
 // The look (colours, font, the text's size and place, the mark's corner) comes from template.json.
-import { Vector3 } from 'three';
+import { Raycaster, Vector3 } from 'three';
 import { TrackScene } from '../src/three/TrackScene';
 import { frameAtTime } from '../src/utils/splits';
 import { COUNTDOWN_MS } from '../src/three/startCamera';
@@ -126,6 +126,8 @@ function place({ from, to, fov }) {
   scene.camera.updateMatrixWorld();
 }
 /** A spot on the track (share of the way down): its centre, sideways and forward directions. */
+/** Whether object o sits inside group g. */
+function isInside(o, g) { for (let x = o; x; x = x.parent) if (x === g) return true; return false; }
 function spot(p) {
   const { samples, segments } = scene.centerline;
   const f = Math.min(1, Math.max(0, p)) * segments;
@@ -398,6 +400,50 @@ window.rec = {
         const e = race.entries[r.index];
         return { name: e.marble.name, look: e.marble.look, ms: r.finishTimeMs, index: r.index, gate: (e.lane ?? r.index) + 1 };
       }),
+      // The front-facing shots' places (the championship, Moses, 29 Nov 2026): where the track drops or turns hardest,
+      // each with the side of the track a camera beside it (12 m past the spot, 6 m out, 6 m up, looking back up the
+      // track) sees the most of the 40 m coming down to it from (`clear`: the share of sight lines not blocked by
+      // scenery, billboards or the land), best first.
+      spots: (() => {
+        const arc = scene.channel?.arc ?? 1000;
+        const all = [];
+        for (let q = 0.1; q <= 0.93; q += 0.005) {
+          const d = 12 / arc;
+          const a = spot(q - d).pos; const b = spot(q).pos; const c = spot(q + d).pos;
+          const u = new Vector3(b.x - a.x, 0, b.z - a.z); const v = new Vector3(c.x - b.x, 0, c.z - b.z);
+          const turn = u.length() > 0.01 && v.length() > 0.01 ? u.angleTo(v) : 0;
+          const drop = (a.y - c.y) / Math.max(1, a.distanceTo(c));
+          all.push({ p: q, score: Math.max(0, drop) * 6 + turn * 0.5, drop, turn });
+        }
+        all.sort((x, y) => y.score - x.score);
+        const ray = new Raycaster();
+        ray.camera = scene.camera;
+        const solid = [];
+        const skip = scene.marbles?.group;
+        scene.scene.traverse((o) => { if (o.isMesh && !o.isSprite && o.visible !== false && o.geometry && !(skip && isInside(o, skip))) solid.push(o); });
+        const sees = (from, to) => {
+          const dir = to.clone().sub(from);
+          const dist = dir.length();
+          ray.set(from, dir.normalize());
+          ray.far = dist - 1.5;
+          return ray.intersectObjects(solid, false).length === 0;
+        };
+        const out = [];
+        for (const x of all.slice(0, 40)) {
+          let best = null;
+          for (const side of [1, -1]) {
+            const s0 = spot(x.p + 12 / arc);
+            const from = s0.pos.clone().addScaledVector(s0.side, 6 * side).add(new Vector3(0, 6, 0));
+            const ground = scene.scenery?.userData?.groundAt?.(from.x, from.z);
+            if (Number.isFinite(ground) && from.y < ground + 2) from.y = ground + 2;
+            let ok = 0; let n = 0;
+            for (let m = 6; m <= 46; m += 5) { n += 1; if (sees(from, spot(x.p + (12 - m) / arc).pos.add(new Vector3(0, 0.5, 0)))) ok += 1; }
+            if (!best || ok / n > best.clear) best = { side, clear: ok / n };
+          }
+          out.push({ ...x, ...best });
+        }
+        return out;
+      })(),
       // When the leader first reaches share p of the track (ms after GO): for placing cuts.
       leaderAt: Object.fromEntries([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 1].map((p) => {
         const f = race.frames.find((fr) => Math.max(...fr.p) >= p);
