@@ -1556,8 +1556,10 @@ export function champLive(info, race, { champ = {} } = {}) {
   const tvAt = m.tv.map((c) => c.t).filter((t) => t > 4000 && t < W - 7000);
   // The events to show, in order: overtakes (P1–P10, most important first: the higher the place, the more it matters), hits.
   const events = [
-    ...overs.map((o) => ({ t: o.t, kind: 'over', i: o.i, prio: 20 - o.to })),
-    ...hits.map((h) => ({ t: h.t, kind: 'hit', members: h.members, i: h.members[0], prio: 8 + h.contacts })),
+    // (Moses, 29 Nov 2026: the leader and the top three are the story; overtakes for P1–P5 get their own cut, those
+    // further back only the caption; the two biggest hits.)
+    ...overs.filter((o) => o.to <= 5).map((o) => ({ t: o.t, kind: 'over', i: o.i, prio: 20 - o.to })),
+    ...hits.slice(0, 2).map((h) => ({ t: h.t, kind: 'hit', members: h.members, i: h.members[0], prio: 8 + h.contacts })),
   ].sort((a, b) => a.t - b.t);
   // 2. The live race (Moses, 29 Nov 2026): the leader and the top-three battles are the story. Cuts every 3–4.5 s
   // between the game's own follow camera on one marble (the view a player has of their own marble: the leader, then
@@ -1575,7 +1577,7 @@ export function champLive(info, race, { champ = {} } = {}) {
   const leaderReach = (q) => { const f = race.frames.find((fr) => Math.max(...fr.p) >= q); return f ? (f.t ?? race.frames.indexOf(f) * race.tickMs) : Infinity; };
   const fronts = [];
   // (Drops first, the side of the track with the clearest view: recorder.js info().spots.)
-  for (const sp of (info.spots ?? []).filter((x) => x.clear >= 0.85)) {
+  for (const sp of (info.spots ?? []).filter((x) => x.clear >= 0.7)) {
     if (fronts.length >= 3) break;
     const te = leaderReach(sp.p + 6 / arc); // (the shot ends as the leader is a few metres from the camera)
     if (!(te > 6000 && te < FINAL - 1500)) continue;
@@ -1587,13 +1589,15 @@ export function champLive(info, race, { champ = {} } = {}) {
   const rota = ['follow-leader', 'chase-top', 'follow-2', 'chase-leader', 'follow-3', 'chase-top', 'follow-leader', 'pack'];
   let k = 0;
   const shown = new Set();
+  let evRun = 0; // (never more than two overtake cuts in a row: the follow camera and the high chase in between)
   while (t < FINAL - 1500) {
     let len = 3500 + ((k * 7) % 3) * 500;
     let subj = null;
     const tv = tvAt.find((x) => x - 2500 >= t - 400 && x - 2500 < t + len);
     const fr = fronts.find((f) => !f.used && f.te - 3000 >= t - 400 && f.te - 3000 < t + len);
-    const ev = events.filter((e) => !shown.has(e) && e.t >= t + 600 && e.t < t + len + 1200).sort((a, b) => b.prio - a.prio)[0];
+    const ev = evRun >= 2 ? null : events.filter((e) => !shown.has(e) && e.t >= t + 600 && e.t < t + len + 1200).sort((a, b) => b.prio - a.prio)[0];
     const ord = orderAt(t);
+    evRun = !tv && !fr && ev ? evRun + 1 : 0;
     if (tv !== undefined) { subj = { type: 'race', follow: 'leader', what: 'feature (TV camera)' }; len = Math.max(len, tv + 2200 - t); tvAt.splice(tvAt.indexOf(tv), 1); }
     else if (fr) {
       fr.used = true;
