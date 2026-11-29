@@ -104,14 +104,14 @@ export function iapProducts({ coinPacks, trackPacks, packList, complete = COMPLE
       productId: p.id.replace(/-/g, '_'), type: 'CONSUMABLE', referenceName: name, familySharable: false,
       price: usd(p.storeAmountCents), name, description: 'Coins for the shop: looks, never speed',
       reviewNote: `${name} for the Marble Spins shop (marble looks; coins never make a marble faster). Shown in the app's shop; the server checks the signed transaction and adds the coins once.`,
-      screenshot: 'store-assets/app-store/iphone-6.9/04-shop.png',
+      screenshot: 'store-assets/app-store/iap-review/coins.png',
     });
   }
   out.push({
     productId: 'holiday_pass_2026', type: 'NON_CONSUMABLE', referenceName: 'Holiday Season Pass 2026', familySharable: false,
     price: '9.99', name: 'Holiday Season Pass 2026', description: 'All holiday tracks, daily bonus, a marble.',
     reviewNote: 'Every holiday track from 1 Dec 2026 to 7 Jan 2027, the Track of the Day bonus (+50% race coins) and the Winter Solstice marble. Activates 1 December. One payment, not a subscription. Sandbox and TestFlight purchases are accepted before the sale starts so the purchase can be reviewed.',
-    screenshot: 'store-assets/app-store/iphone-6.9/10-holiday-pass.png',
+    screenshot: 'store-assets/app-store/iap-review/holiday_pass_2026.png',
   });
   const coins = thousands(trackPacks.withCoins.coins);
   for (const key of complete) {
