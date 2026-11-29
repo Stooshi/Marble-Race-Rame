@@ -27,7 +27,7 @@ module.exports = track({
   signature: 'The bubble loop',
   tvCameras: [
     // (Round the ceiling sweep, low, looking back at the field out of the loop.)
-    { section: 'Ceiling sweep', at: 0.6, side: 'right', distance: 7, height: 5 },
+    { section: 'Ceiling sweep', at: 0.6, side: 'right', distance: 6, height: 5 },
   ],
   start: { landmark: 'bubble-cannon', gate: 'paddle', shots: { countdown: 'low-front', launch: 'high-side' } },
   finish: {},

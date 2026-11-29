@@ -27,7 +27,7 @@ module.exports = track({
   signature: 'The pinata swing',
   tvCameras: [
     // (At the end of the half-pipe, looking back at the field swinging wall to wall.)
-    { section: 'The pinata swing', at: 0.75, side: 'left', distance: 6, height: 5 },
+    { section: 'The pinata swing', at: 0.75, side: 'left', distance: 8, height: 5 },
   ],
   start: { landmark: 'giant-pinata', gate: 'trapdoor', shots: { countdown: 'chase', launch: 'side' } },
   finish: {},

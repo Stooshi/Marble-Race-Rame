@@ -24,6 +24,8 @@ module.exports = track({
   pinball: { art: 'dino', display: 'DIG IT!', finish: 'FOSSIL FINDER' },
   signature: 'Round the skeleton',
   tvCameras: [
+    // (Mid race, the pack shot's camera: looking back at the bunch coming through.)
+    { section: 'Tar-pit sweep', at: 0.88, side: 'left', distance: 7, height: 7 },
     // (Out of the spiral, looking back at the field coming off its last turn.)
     { section: 'Valley bends', at: 0.2, side: 'right', distance: 8, height: 8 },
   ],

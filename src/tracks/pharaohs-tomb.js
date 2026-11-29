@@ -43,7 +43,7 @@ module.exports = track({
     },
     { name: 'Dune sweep', shape: sweep({ side: 'left', radius: 90, degrees: 90, grade: 0.13 }), billboards: 1, obstacles: pegs('right', 'left') },
     { name: 'Down the dune', shape: plunge(50, { grade: 0.32, from: 0.12 }), obstacles: drops() },
-    { name: 'Into the tomb', shape: straight(40, { grade: 0.12 }), billboards: 1, obstacles: [parked({ costume: 'camel', at: 0.5, side: 'left', length: 6 })] },
+    { name: 'Into the tomb', shape: straight(40, { grade: 0.12 }), billboards: 1, obstacles: [parked({ costume: 'resting-camels', at: 0.5, side: 'left', length: 6 })] },
     { name: 'The sand falls', shape: waterfall(45, { grade: 0.4, curtain: true }) },
     { name: 'Hall of pillars', shape: straight(75, { grade: 0.12 }), obstacles: pegs('center', 'left') },
     { name: 'Scarab bends', shape: sBends({ first: 'left', radius: 65, degrees: 65, grade: 0.13 }), billboards: 1, features: [boost({ at: 0.1, kick: 4 })], obstacles: pegs('right', 'left') },

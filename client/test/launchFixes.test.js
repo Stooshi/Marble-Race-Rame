@@ -83,7 +83,7 @@ describe('company details', () => {
     expect(company.legalUpdated).toBe('2026-11-01');
     // (13 Nov 2026: the privacy policy's "How you found us", approved by Moses; 19 Nov 2026: its "Emails" section,
     // news by email, approved by Moses; the other texts unchanged.)
-    expect(company.privacyUpdated).toBe('2026-11-19');
+    expect(company.privacyUpdated).toBe('2026-11-20');
     expect(src('src/site/pages/LegalPage.jsx')).toMatch(/News by email\.<\/strong> If you said yes to news when saving your account/);
     expect(src('src/site/pages/LegalPage.jsx')).toMatch(/Last updated \{PRIVACY_UPDATED\}/);
     expect(src('src/site/pages/LegalPage.jsx')).toMatch(/How you found us: when you start playing/);

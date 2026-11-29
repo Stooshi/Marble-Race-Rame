@@ -26,7 +26,7 @@ module.exports = track({
   signature: 'The big wave',
   tvCameras: [
     // (At the end of the half-pipe, looking back at the field swinging wall to wall.)
-    { section: 'The big wave', at: 0.75, side: 'right', distance: 6, height: 5 },
+    { section: 'The big wave', at: 0.75, side: 'right', distance: 6, height: 10 },
   ],
   start: { landmark: 'fish-tank', gate: 'stalls', shots: { countdown: 'low-front', launch: 'look-back' } },
   finish: {},

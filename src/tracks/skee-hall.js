@@ -26,7 +26,7 @@ module.exports = track({
   signature: 'The skee loop',
   tvCameras: [
     // (Round the ticket sweep, low, looking back at the field out of the loop.)
-    { section: 'Ticket sweep', at: 0.6, side: 'right', distance: 7, height: 5 },
+    { section: 'Ticket sweep', at: 0.6, side: 'right', distance: 6, height: 5 },
   ],
   start: { landmark: 'skee-lanes', gate: 'trapdoor', shots: { countdown: 'crane', launch: 'high-behind' } },
   finish: {},

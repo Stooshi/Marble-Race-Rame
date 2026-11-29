@@ -21,7 +21,7 @@ module.exports = track({
   signature: 'The trapeze',
   tvCameras: [
     // (At the end of the half-pipe, looking back at the field swinging wall to wall.)
-    { section: 'The trapeze', at: 0.75, side: 'left', distance: 6, height: 5 },
+    { section: 'The trapeze', at: 0.75, side: 'left', distance: 6, height: 10 },
     // (Before the loop, looking back: a camera just past a loop draws the whole table on a computer.)
     { section: 'The globe of death', at: 0.25, side: 'right', distance: 9, height: 7 },
   ],

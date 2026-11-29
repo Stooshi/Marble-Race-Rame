@@ -25,8 +25,10 @@ module.exports = track({
   arcade: { art: 'karts', finish: 'POLE POSITION!' },
   signature: 'The kart loop',
   tvCameras: [
+    // (Mid race, the pack shot's camera: looking back at the bunch coming through.)
+    { section: 'Grandstand sweep', at: 0.07, side: 'left', distance: 7, height: 7 },
     // (Through the chicane, low, looking back at the field out of the loop.)
-    { section: 'The chicane', at: 0.6, side: 'right', distance: 7, height: 5 },
+    { section: 'The chicane', at: 0.6, side: 'right', distance: 6, height: 5 },
   ],
   start: { landmark: 'kart-podium', gate: 'stalls', shots: { countdown: 'swing', launch: 'low-chase' } },
   finish: {},

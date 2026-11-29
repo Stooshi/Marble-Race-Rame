@@ -151,6 +151,29 @@ function camel(add, mat, group, point, q) {
   return [{ part: head, base: q.clone(), axis: new Vector3(0, 1, 0), swing: 0.45, period: 5.1 }];
 }
 
+/** Two camels resting on a striped rug, saddle packs between them (Pharaoh's Tomb; a parked piece). Stands still. */
+function restingCamels(add, mat, group, rimCentre, q, { len, width, drop = 0 }) {
+  const W = 1.6;
+  const centre = rimCentre.clone().add(new Vector3(-(width - W) / 2, -drop, 0).applyQuaternion(q));
+  const L = Math.max(4, len - 0.4);
+  add('camelBlanket', new BoxGeometry(W, 0.12, L), local(centre, q, 0, 0.06, 0));
+  for (const dz of [-L / 3, 0, L / 3]) add('camelDark', new BoxGeometry(W + 0.02, 0.13, 0.12), local(centre, q, 0, 0.065, dz)); // the rug's stripes
+  const s = Math.min(1.7, (W - 0.1) / 0.85, L / 3.4);
+  for (const dz of [-L / 2 + 1.0 * s, L / 2 - 1.0 * s]) {
+    const at = (x, y, z, sx = 1, sy = 1, sz = 1) => local(centre, q, x * s, 0.12 + y * s, dz + z * s, sx * s, sy * s, sz * s);
+    add('camel', new IcosahedronGeometry(0.5, 1), at(0, 0.5, -0.15, 0.85, 0.8, 1.5));   // body, kneeling low
+    add('camel', new IcosahedronGeometry(0.36, 1), at(0, 1.0, -0.25, 0.9, 0.95, 1.1));  // hump
+    add('camelBlanket', new BoxGeometry(0.98, 0.32, 0.55), at(0, 0.78, -0.25));         // a red blanket over it
+    for (const x of [-0.32, 0.32]) for (const z of [0.4, -0.58]) add('camelDark', new BoxGeometry(0.2, 0.18, 0.5), at(x, 0.09, z)); // folded legs
+    add('camel', new CylinderGeometry(0.12, 0.19, 0.9, 6), at(0, 0.98, 0.62).multiply(new Matrix4().makeRotationX(0.55))); // neck
+    add('camel', new BoxGeometry(0.22, 0.24, 0.5), at(0, 1.4, 1.02));                   // head
+    add('camelDark', new BoxGeometry(0.18, 0.12, 0.16), at(0, 1.32, 1.28));             // muzzle
+  }
+  // Saddle packs between the two.
+  for (const [x, dz] of [[-0.35, -0.35], [0.35, 0.3], [0, 0]]) add('cartWood', new BoxGeometry(0.6, 0.5, 0.6), local(centre, q, x, 0.37, dz));
+  return [];
+}
+
 /** A Paris café table with two chairs, out on the cobbles (Paris Eiffel Tower Run). Stands still. */
 function cafeTable(add, mat, group, point, q) {
   add('cafeTop', new CylinderGeometry(0.5, 0.5, 0.06, 16), local(point, q, 0, 0.92, 0));
@@ -1973,6 +1996,7 @@ export const KIT_COSTUMES = {
   'firework-bumper': { places: 'block', build: fireworkBumper },
   panda: { places: 'block', build: panda },
   camel: { places: 'block', build: camel },
+  'resting-camels': { places: 'parked', build: restingCamels },
   'cafe-table': { places: 'block', upright: true, build: cafeTable },
   reindeer: { places: 'block', upright: true, build: reindeer },
   cow: { places: 'block', upright: true, build: cow },

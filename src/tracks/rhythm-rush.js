@@ -24,6 +24,8 @@ module.exports = track({
   arcade: { art: 'rhythm', finish: 'FULL COMBO!' },
   signature: 'The beat drop',
   tvCameras: [
+    // (Mid race, the pack shot's camera: looking back at the bunch coming through.)
+    { section: 'Down the drop', at: 0.38, side: 'left', distance: 7, height: 7 },
     // (Out of the speaker spiral, looking back at the field coming off its last turn.)
     { section: 'Combo bends', at: 0.2, side: 'right', distance: 8, height: 8 },
   ],

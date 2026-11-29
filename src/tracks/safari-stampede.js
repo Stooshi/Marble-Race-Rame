@@ -24,6 +24,8 @@ module.exports = track({
   pinball: { art: 'safari', display: 'STAMPEDE!', finish: 'PLAINS KING' },
   signature: 'The watering-hole jump',
   tvCameras: [
+    // (Mid race, the pack shot's camera: looking back at the bunch coming through.)
+    { section: 'The watering-hole jump', at: 0.62, side: 'left', distance: 7, height: 7 },
     // (Through the sunset bends, looking back at the field out of the baobab loop: cameras early on a table, looking
     // back, draw the whole table on a computer.)
     { section: 'Sunset bends', at: 0.5, side: 'right', distance: 9, height: 8 },

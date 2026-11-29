@@ -26,7 +26,7 @@ module.exports = track({
   tvCameras: [
     // (Round the toffee sweep, low, looking back at the field out of the loop: a camera before the loop, looking back
     // over the table, drew 71 calls on a computer, limit 60.)
-    { section: 'Toffee sweep', at: 0.6, side: 'right', distance: 7, height: 5 },
+    { section: 'Toffee sweep', at: 0.6, side: 'right', distance: 6, height: 5 },
   ],
   start: { landmark: 'giant-cupcake', gate: 'stalls', shots: { countdown: 'low-front', launch: 'low-chase' } },
   finish: {},

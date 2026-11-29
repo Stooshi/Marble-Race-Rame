@@ -26,6 +26,8 @@ module.exports = track({
   arcade: { art: 'wheel', finish: 'BIG WIN!' },
   signature: 'The wheel spiral',
   tvCameras: [
+    // (Mid race, the pack shot's camera: looking back at the bunch coming through.)
+    { section: 'The jackpot drop', at: 0.42, side: 'left', distance: 7, height: 7 },
     // (Out of the spiral, looking back at the field coming off its last turn.)
     { section: 'Bonus sweep', at: 0.2, side: 'left', distance: 8, height: 8 },
   ],

@@ -26,7 +26,7 @@ module.exports = track({
   signature: 'The dungeon swing',
   tvCameras: [
     // (At the end of the half-pipe, looking back at the field swinging wall to wall.)
-    { section: 'The dungeon swing', at: 0.75, side: 'right', distance: 6, height: 5 },
+    { section: 'The dungeon swing', at: 0.75, side: 'right', distance: 10, height: 5 },
   ],
   start: { landmark: 'pixel-keep', gate: 'barrier', shots: { countdown: 'low-front', launch: 'overhead' } },
   finish: {},

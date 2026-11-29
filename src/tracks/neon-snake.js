@@ -25,6 +25,8 @@ module.exports = track({
   arcade: { art: 'snake', finish: 'LONGEST SNAKE!' },
   signature: 'The snake coil',
   tvCameras: [
+    // (Mid race, the pack shot's camera: looking back at the bunch coming through.)
+    { section: 'Apple sweep', at: 0.69, side: 'left', distance: 7, height: 7 },
     // (Out of the coil, looking back at the field coming off its last turn.)
     { section: 'Long tail sweep', at: 0.2, side: 'left', distance: 8, height: 8 },
   ],

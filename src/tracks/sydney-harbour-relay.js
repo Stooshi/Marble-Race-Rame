@@ -23,7 +23,7 @@ module.exports = track({
   signature: 'The surf swell',
   tvCameras: [
     // (At the end of the swell, looking back at the field coming down the drop and rocking wall to wall.)
-    { section: 'The surf swell', at: 0.85, side: 'right', distance: 9, height: 9 },
+    { section: 'The surf swell', at: 0.85, side: 'right', distance: 6, height: 11 },
     { section: 'Through the gum trees', at: 0.65, side: 'left', distance: 9, height: 10 },
   ],
   start: { landmark: 'warm-up-track', type: 'lighthouse', gate: 'paddle', shots: { countdown: 'low-front', launch: 'high-side' } },

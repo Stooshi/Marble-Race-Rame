@@ -25,6 +25,8 @@ module.exports = track({
   arcade: { art: 'bricks', finish: 'WALL CLEARED!' },
   signature: 'The paddle split',
   tvCameras: [
+    // (Mid race, the pack shot's camera: looking back at the bunch coming through.)
+    { section: 'Ball sweep', at: 0.25, side: 'left', distance: 7, height: 7 },
     // (Out of the split, looking back at the field coming through its two channels.)
     { section: 'Down the chute', at: 0.6, side: 'left', distance: 8, height: 7 },
   ],

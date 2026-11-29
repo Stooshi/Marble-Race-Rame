@@ -26,7 +26,7 @@ module.exports = track({
   signature: 'The longship\'s swell',
   tvCameras: [
     // (At the end of the half-pipe, looking back at the field swinging wall to wall.)
-    { section: 'The longship\'s swell', at: 0.75, side: 'left', distance: 6, height: 5 },
+    { section: 'The longship\'s swell', at: 0.75, side: 'left', distance: 6, height: 10 },
   ],
   start: { landmark: 'viking-longship', gate: 'paddle', shots: { countdown: 'crane', launch: 'high-side' } },
   finish: {},

@@ -24,6 +24,8 @@ module.exports = track({
   pinball: { art: 'volcano', display: 'ERUPTION!', finish: 'FIRE KING' },
   signature: 'The lava jump',
   tvCameras: [
+    // (Mid race, the pack shot's camera: looking back at the bunch coming through.)
+    { section: 'Tiki bends', at: 0.33, side: 'left', distance: 7, height: 7 },
     // (Round the lagoon, looking back at the field out of the fire hairpin; a camera on the jump straight looking back
     // drew the whole table on a computer.)
     { section: 'Lagoon sweep', at: 0.4, side: 'right', distance: 9, height: 8 },
