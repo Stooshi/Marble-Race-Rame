@@ -26,7 +26,7 @@ import {
   InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, PlaneGeometry, Quaternion, SRGBColorSpace, SphereGeometry, Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { channelLipAt, channelRadiusAt, forkAt, placeOnChannel } from '../iceChannel';
+import { channelLipAt, channelRadiusAt, forkAt, loopAt, placeOnChannel } from '../iceChannel';
 import { piece } from './parts';
 
 const UP = new Vector3(0, 1, 0);
@@ -287,6 +287,54 @@ export function insideSide(centerline, kit) {
 }
 
 /**
+ * How far up the wall the floor reaches at s, as a share of the wall's angle: in a loop, the loop's own U, drawn
+ * shallower than the track's (Moses, 29 Nov 2026: the outer lane lines, placed by the track's taller wall, ran
+ * past the loop's edge and hung in the air inside it).
+ */
+export function laneLipShare(channel, s) {
+  const L = channel.loops?.length ? loopAt(channel, s) : null;
+  if (L) return L.shape.lipAt((s - L.s0) * L.stretch, channel.maxAngle) / channel.maxAngle;
+  return channelLipAt(channel, s) / channel.maxAngle;
+}
+
+/** How far a lane line's straight piece may stand off the floor in its middle (metres). */
+export const LANE_SAG = 0.015;
+
+/**
+ * Where a lane line's straight pieces start and end along the track (metres from the start), for lane
+ * line l (a share of the wall's angle, LANE_LINES): 3 m pieces (phones 6 m) on gentle stretches, shorter
+ * wherever the floor curves (a loop, a spiral, a banked turn, the bottom of a drop) until each piece's
+ * middle is within LANE_SAG of the floor, so the line lies on the track through every section.
+ */
+export function laneStations(centerline, channel, l, { lite = false } = {}) {
+  const arc = channel.arc;
+  const end = arc - 0.3;
+  const most = lite ? 6 : 3;
+  const least = 0.2;
+  const a = new Vector3();
+  const b = new Vector3();
+  const m = new Vector3();
+  const nrm = new Vector3();
+  const on = (s, out) => placeOnChannel(centerline, channel, Math.min(1, Math.max(0, s / arc)), l * laneLipShare(channel, s), 0, 0, 0.012, out, nrm);
+  const out = [START_AT];
+  let s = START_AT;
+  while (s + 0.01 < end) {
+    let h = Math.min(most, end - s);
+    on(s, a);
+    for (;;) {
+      on(s + h, b);
+      on(s + h / 2, m);
+      const sag = m.distanceTo(a.clone().add(b).multiplyScalar(0.5));
+      if (sag <= LANE_SAG || h <= least) break;
+      h /= 2;
+    }
+    s += h;
+    out.push(s);
+  }
+  return out;
+}
+
+/**
  * The lane lines, the start and finish lines and the lane numbers on the tartan:
  * { lines (one white mesh), numbers (a mesh of number squares at the start, or null) }.
  * The numbers are painted as on a real track (Moses, 30 Oct 2026): readable from behind the start line
@@ -298,15 +346,21 @@ export function buildLaneMarkings(centerline, channel, { lite = false } = {}) {
   const arc = channel.arc;
   const out = new Vector3();
   const nrm = new Vector3();
-  const at = (s, l, lift = 0.012) => placeOnChannel(centerline, channel, Math.min(1, Math.max(0, s / arc)), l, 0, 0, lift, out, nrm).clone();
-  const lipShare = (s) => channelLipAt(channel, s) / channel.maxAngle;
+  // (In a loop a little higher: its floor is drawn in flat panels that stand a couple of centimetres inside the
+  // true curve, and a line on the curve would show through them only in dashes.)
+  const inLoop = (s) => (channel.loops?.length ? loopAt(channel, s) : null);
+  const at = (s, l, lift = 0.012) => placeOnChannel(centerline, channel, Math.min(1, Math.max(0, s / arc)), l, 0, 0, lift + (inLoop(s) ? 0.035 : 0), out, nrm).clone();
+  const lipShare = (s) => laneLipShare(channel, s);
   const t = triangles();
   const white = '#f4f1ea';
-  const step = lite ? 6 : 3;
-  // Along: each lane line, a thin strip a few centimetres off the floor (none through a splitter's two channels).
+  // Along: each lane line, a thin strip a few centimetres off the floor (none through a splitter's two channels),
+  // in straight pieces that follow the floor: laneStations (Moses, 29 Nov 2026: through a loop, 3 m pieces cut
+  // across the inside of the curve and stood off it as a white cage).
   for (const l of LANE_LINES) {
-    for (let s = START_AT; s + 0.01 < arc - 0.3; s += step) {
-      const s1 = Math.min(arc - 0.3, s + step);
+    const st = laneStations(centerline, channel, l, { lite });
+    for (let k = 0; k + 1 < st.length; k += 1) {
+      const s = st[k];
+      const s1 = st[k + 1];
       if (forkAt(channel, s) || forkAt(channel, s1)) continue;
       // (About 7 cm either side of the line: as a share of the wall's angle, at each end's radius.)
       const wa = 0.07 / (channelRadiusAt(channel, s) * channel.maxAngle);
