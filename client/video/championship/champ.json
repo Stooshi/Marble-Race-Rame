@@ -81,8 +81,74 @@
       ],
       "tune": 5,
       "raceFile": "saint-tropez.video-10369988"
+    },
+    {
+      "n": 6,
+      "slug": "phantom-peak",
+      "name": "Phantom Peak",
+      "series": "Coasters",
+      "place": "A spooky theme park at dusk",
+      "facts": [
+        "Airtime hills over a misty swamp",
+        "Through the graveyard crypt and round the volcano",
+        "Wildness: Wild"
+      ],
+      "tune": 12
+    },
+    {
+      "n": 7,
+      "slug": "niagara-cube-falls",
+      "name": "Niagara Cube Falls",
+      "series": "Blocks",
+      "place": "Niagara Falls, built from cubes",
+      "facts": [
+        "Over the horseshoe falls in the mist",
+        "Down the gorge through the whirlpool rapids",
+        "Wildness: Extreme"
+      ],
+      "tune": 13
+    },
+    {
+      "n": 8,
+      "slug": "stockholm-1912-relay",
+      "name": "Stockholm 1912 Relay",
+      "series": "Track and Field",
+      "place": "Stockholm Olympic Stadium, Sweden",
+      "facts": [
+        "Four legs round the 1912 brick stadium",
+        "Hand-overs in the marked exchange zones",
+        "Wildness: Extreme"
+      ],
+      "tune": 14
+    },
+    {
+      "n": 9,
+      "slug": "k2-concordia",
+      "name": "K2 Concordia",
+      "series": "Peaks",
+      "place": "Concordia, below K2",
+      "facts": [
+        "Where two great glaciers meet",
+        "A split round the rock island at the junction",
+        "Wildness: Extreme"
+      ],
+      "tune": 8
+    },
+    {
+      "n": 10,
+      "slug": "kill-screen",
+      "name": "Kill Screen",
+      "series": "Arcade",
+      "place": "A neon maze at level 256",
+      "facts": [
+        "The screen splits into clean and glitched halves",
+        "Long corridors over glowing dots",
+        "Wildness: Extreme"
+      ],
+      "tune": 9
     }
   ],
   "_music": "The intro song (approved by Moses, 28 Nov 2026): tune-7, under every episode's intro (episode.mjs INTRO_SONG). Race music: the game's race tunes, a different one each race (races[].tune). The ceremony song: the game's ceremony song, always.",
-  "introSong": "tune-7"
+  "introSong": "tune-7",
+  "finale": 10
 }

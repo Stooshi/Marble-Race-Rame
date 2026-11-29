@@ -1582,7 +1582,7 @@ export function champLive(info, race, { champ = {} } = {}) {
     const te = leaderReach(sp.p + 6 / arc); // (the shot ends as the leader is a few metres from the camera)
     if (!(te > 6000 && te < FINAL - 1500)) continue;
     if (fronts.some((f) => Math.abs(f.te - te) < 7000) || tvAt.some((x) => Math.abs(x - te) < 6000)) continue;
-    if ([1 / 3, 2 / 3].some((q) => { const x = leaderReach(q); return te > x - 1000 && te < x + 6500; })) continue; // (not under a timing board)
+    if ([0.5].some((q) => { const x = leaderReach(q); return te > x - 1000 && te < x + 6500; })) continue; // (not under a timing board)
     fronts.push({ te, p: sp.p, side: sp.side });
   }
   fronts.sort((a, b) => a.te - b.te);
@@ -1659,8 +1659,8 @@ export function champLive(info, race, { champ = {} } = {}) {
   const bc = [[cdAt + 0.2, rp], [rp, p.v, { label: TEMPLATE.broadcast.replay }]];
   p.lift(vOf(W - 3000), vOf(W + 2000));
   p.lift(rp, p.v);
-  // The timing boards (Moses, 28 Nov 2026): at 1/3 and 2/3 of the way and on the final stretch, the top 5 at that point
-  // of the track: each one's race time there and its gap to the leader, shown as the 5th marble passes it, 4 s.
+  // The timing board (Moses, 28–29 Nov 2026): the top 5 at halfway, each one's race time there and its gap to the
+  // leader, shown as the 5th marble passes, 4 s.
   const splitOf = (i, q) => {
     for (let n = 1; n < race.frames.length; n += 1) {
       const b = race.frames[n].p[i] ?? 0;
@@ -1673,7 +1673,8 @@ export function champLive(info, race, { champ = {} } = {}) {
     return Infinity;
   };
   const leadP = (t) => Math.max(...frameAt(t).p);
-  const points = [[1 / 3, '1/3 distance'], [2 / 3, '2/3 distance'], [leadP(W - 6800), 'Final stretch']];
+  // (One board, at halfway, Moses 29 Nov 2026: nothing covers the run-in to the finish.)
+  const points = [[0.5, 'Halfway']];
   const timing = [];
   for (const [q, name] of points) {
     const rows = race.entries.map((e, i) => ({ i, ms: splitOf(i, q) })).filter((r) => Number.isFinite(r.ms)).sort((a, b) => a.ms - b.ms).slice(0, 5);

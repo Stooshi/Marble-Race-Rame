@@ -124,7 +124,8 @@ export function standingsHtml(dir, n, races) {
     const move = r.prev == null ? '' : r.prev > r.pos ? `<span class="up">▲${r.prev - r.pos}</span>` : r.prev < r.pos ? `<span class="dn">▼${r.pos - r.prev}</span>` : '<span class="eq">–</span>';
     return `<div class="row${r.pos <= 3 ? ' top' : ''}"><span class="p">${r.pos}</span>${marble(dir, r.lane, 46)}<span class="n">${esc(r.name)}</span><span class="m">${move}</span><span class="pts">${r.pts}</span></div>`;
   };
-  return page(`<div class="kicker">${esc(C.title)}</div><h1>STANDINGS AFTER RACE ${n}</h1><div class="sub">${n} of 10 races · points</div>
+  const final = n === (C.finale ?? 10);
+  return page(`<div class="kicker">${esc(C.title)}</div><h1>${final ? 'FINAL STANDINGS' : `STANDINGS AFTER RACE ${n}`}</h1><div class="sub">${final ? 'all 10 races' : `${n} of 10 races`} · points</div>
 <div class="grid"><div class="col">${rows.slice(0, half).map(row).join('')}</div><div class="col">${rows.slice(half).map(row).join('')}</div></div>`, `
 .sub { position: absolute; right: 140px; top: 150px; font-size: 34px; color: var(--orange); letter-spacing: .06em; }
 .grid { position: absolute; left: 120px; right: 120px; top: 262px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
@@ -133,6 +134,27 @@ export function standingsHtml(dir, n, races) {
 .row .p { color: var(--orange); } .row.top .p, .row.top .n { color: var(--yellow); }
 .row .pts { text-align: right; } .row .m { text-align: center; font-size: 26px; }
 .up { color: #57E389; } .dn { color: #FF6B6B; } .eq { color: rgba(242,244,248,.45); }`);
+}
+/**
+ * The championship winner's ceremony (Moses, 29 Nov 2026: episode 10, the finale): the champion on top, the final top
+ * 3 on the podium with their points and race wins. Made-up racers; no prize is claimed.
+ */
+export function championHtml(dir, races) {
+  const rows = standings(races).slice(0, 3);
+  const winsOf = (lane) => races.filter((r) => r.entries[r.results[0].index].lane === lane).length;
+  const col = (x, h) => {
+    const w = winsOf(x.lane);
+    return `<div class="col p${x.pos}">${x.pos === 1 ? '<div class="crown">CHAMPION</div>' : ''}${marble(dir, x.lane, x.pos === 1 ? 250 : 180)}<div class="nm">${esc(x.name)}</div><div class="tm">${x.pts} points${w ? ` · ${w} win${w === 1 ? '' : 's'}` : ''}</div><div class="step" style="height:${h}px"><div class="pl">${x.pos}</div></div></div>`;
+  };
+  return page(`<div class="kicker">${esc(C.title)} · FINAL</div><h1>THE CHAMPION</h1><div class="pod">${col(rows[1], 230)}${col(rows[0], 320)}${col(rows[2], 170)}</div>`, `
+.pod { position: absolute; left: 300px; right: 300px; bottom: 0; display: grid; grid-template-columns: 1fr 1.2fr 1fr; align-items: end; gap: 18px; }
+.col { display: flex; flex-direction: column; align-items: center; }
+.crown { font-size: 46px; color: var(--navy, #0e1320); background: var(--yellow); padding: 6px 26px 4px; border-radius: 10px; letter-spacing: .12em; margin-bottom: 18px; }
+.nm { margin-top: 14px; font-size: 54px; } .p1 .nm { color: var(--yellow); font-size: 76px; }
+.tm { font-size: 34px; color: rgba(242,244,248,.85); margin: 4px 0 18px; }
+.step { width: 100%; border-radius: 14px 14px 0 0; background: linear-gradient(#2c3a6a, #1a2240); border-top: 8px solid var(--orange); display: flex; flex-direction: column; align-items: center; padding-top: 14px; }
+.p1 .step { border-top-color: var(--yellow); }
+.pl { font-size: 120px; line-height: 1; color: var(--yellow); }`);
 }
 export function nextHtml(next) {
   const image = join(CLIENT, 'public', 'tracks', `${next.slug}@2x.webp`);
@@ -175,6 +197,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await shoot(browser, ceremonyHtml(dir, n, races[n - 1], info), join(out, 'ceremony.png'));
   await shoot(browser, standingsHtml(dir, n, races), join(out, 'standings.png'));
   if (next) await shoot(browser, nextHtml(next), join(out, 'next.png'));
+  if (n === (C.finale ?? 10)) await shoot(browser, championHtml(dir, races), join(out, 'champion.png'));
   await browser.close();
   console.log(standings(races).slice(0, 5).map((r) => `${r.pos}. ${r.name} ${r.pts}`).join(' · '));
 }

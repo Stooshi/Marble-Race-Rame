@@ -63,6 +63,8 @@ part.ceremony = scenes.length;
 scenes.push(still(path.join(C, 'ceremony.png'), 7.5));
 scenes.push(still(path.join(C, 'standings.png'), 9));
 if (fs.existsSync(path.join(C, 'next.png'))) scenes.push(still(path.join(C, 'next.png'), 5));
+// (The finale: the championship winner's ceremony after the final standings.)
+if (fs.existsSync(path.join(C, 'champion.png'))) scenes.push(still(path.join(C, 'champion.png'), 9));
 
 // The picture, joined in one pass: each crossfade overlaps the scenes by XF.
 const lens = scenes.map(dur);
