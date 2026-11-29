@@ -1,6 +1,6 @@
 // The championship's race music (Moses, 29 Nov 2026: "the music selects songs from the entire database onwards").
-// Every race tune in the music library (music-inbox/: RACE MUSIC 1–14 and RACE SOUND 1–8, the game's 12 race tunes
-// and the ones not in the game), not only the game's. The intro song (tune-7) and the ceremony song stay as approved
+// Every race tune in the music library (music-inbox/: RACE MUSIC 3–14 and RACE SOUND 1–8, the game's 12 race tunes
+// and the RACE SOUND loops not in the game), not only the game's; RACE MUSIC 1 and 2 stay out, as in the game. The intro song (tune-7) and the ceremony song stay as approved
 // and are never a race's tune. Races already made keep theirs (champ.json races[].tune); a race without one gets
 // the next pick: a tune the series hasn't used yet, the whole library through before any repeats, never the
 // previous race's.
@@ -19,6 +19,8 @@ const AUDIO = path.join(here, '..', '..', 'public', 'audio');
 // The game's race tunes: their game file (tune-N, trimmed and levelled) and exact loop length (record.mjs).
 export const GAME_LOOP = { 1: 71.316542, 3: 43.139458, 4: 37.716083, 5: 30.733125, 6: 50.521917, 7: 48.228708, 8: 27.382583, 9: 27.513625, 10: 54.095521, 11: 53.579333, 12: 32.22, 13: 28.548729, 14: 28.138437 };
 export const INTRO = 7; // the intro song (approved 28 Nov 2026): never a race's tune
+// Taken out of the game by Moses (RACE MUSIC 2 on 28 Oct, RACE MUSIC 1 on 30 Oct 2026) and kept out of the videos too (29 Nov 2026).
+export const LEFT_OUT = [1, 2];
 
 const seconds = (file) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' }).trim());
 
@@ -35,7 +37,7 @@ export function library() {
     seen.add(id);
     const music = f.startsWith('RACE MUSIC');
     const n = num(f);
-    if (music && n === INTRO) continue;
+    if (music && (n === INTRO || LEFT_OUT.includes(n))) continue;
     const game = music && fs.existsSync(path.join(AUDIO, `tune-${n}.m4a`));
     out.push(game
       ? { key: n, name: `RACE MUSIC ${n}`, file: path.join(AUDIO, `tune-${n}.m4a`), loop: GAME_LOOP[n] }

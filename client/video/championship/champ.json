@@ -148,7 +148,7 @@
       "tune": 9
     }
   ],
-  "_music": "The intro song (approved by Moses, 28 Nov 2026): tune-7, under every episode's intro (episode.mjs INTRO_SONG). Race music (Moses, 29 Nov 2026: from the entire library onwards): every race tune in music-inbox/ (RACE MUSIC 1-14 and RACE SOUND 1-8, the game's and the rest; championship/music.mjs), a different one each race; races 1-10 keep theirs (races[].tune); a new race without a tune gets the next pick, one the series hasn't used yet (`node video/championship/music.mjs pick <n>`, passed to record.mjs --tune). The ceremony song: the game's ceremony song, always.",
+  "_music": "The intro song (approved by Moses, 28 Nov 2026): tune-7, under every episode's intro (episode.mjs INTRO_SONG). Race music (Moses, 29 Nov 2026: from the entire library onwards): every race tune in music-inbox/ (RACE MUSIC 3-14 and RACE SOUND 1-8, the game's and the rest; RACE MUSIC 1 and 2 stay out, as in the game; championship/music.mjs), a different one each race; races 1-10 keep theirs (races[].tune); a new race without a tune gets the next pick, one the series hasn't used yet (`node video/championship/music.mjs pick <n>`, passed to record.mjs --tune). The ceremony song: the game's ceremony song, always.",
   "introSong": "tune-7",
   "finale": 10
 }
