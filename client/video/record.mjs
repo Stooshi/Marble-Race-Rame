@@ -15,6 +15,7 @@ import { chromium } from 'playwright-core';
 import { TEMPLATE, TEXTS, SOUNDS, LANDS } from './assets.mjs';
 import * as PLANS from './plans.mjs';
 import { soundTimes } from './collisions.js';
+import { tuneFile } from './championship/music.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const FPS = Number(process.env.VIDEO_FPS ?? 60); // (VIDEO_FPS=30: the championship episodes, Moses 28 Nov 2026)
@@ -43,7 +44,9 @@ export function mix(plan, length, { tune }, file) {
   try {
     // The tune, cut to its exact loop length (as the game loops it), so it repeats with no gap.
     const loop = path.join(tmp, 'tune.wav');
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', SOUNDS.tune(tune).file, '-t', String(TUNE_SECONDS[tune]), '-ar', '48000', '-ac', '2', loop]);
+    // (A game tune by number; any other tune of the music library by its key, e.g. 'sound-4': championship/music.mjs.)
+    const t = typeof tune === 'number' && TUNE_SECONDS[tune] ? { file: SOUNDS.tune(tune).file, loop: TUNE_SECONDS[tune] } : tuneFile(tune);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', t.file, '-t', String(t.loop), '-ar', '48000', '-ac', '2', loop]);
     const inputs = [];
     const parts = [];
     const add = (src, { at, dur = null, offset = 0, gain = 1, fadeIn = 0, fadeOut = 0, loop: looped = false, lift = null }) => {
@@ -291,7 +294,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const opt = (n, d) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : d);
   const num = (n) => (opt(n, null) === null ? null : Number(opt(n)));
   await record({
-    champ: num('champ'), slug, race, kind: opt('kind', 'production'), format: opt('format', 'wide'), tune: Number(opt('tune', 7)), logo: opt('logo', TEMPLATE.intro.logo),
+    champ: num('champ'), slug, race, kind: opt('kind', 'production'), format: opt('format', 'wide'), tune: /^\d+$/.test(String(opt('tune', 7))) ? Number(opt('tune', 7)) : opt('tune', 7), logo: opt('logo', TEMPLATE.intro.logo),
     variant: opt('variant', 'A'), opening: opt('opening', 'old'), text: { hook: opt('hook', null), curve: opt('curve', null), feature: opt('feature-line', null), line: opt('line', null), end: opt('end', null), dur: num('dur'), lead: num('lead') }, clip: opt('clip', null), at: num('at'), fly: num('fly'), promoStart: num('promos'),
     out: opt('out', path.join(process.cwd(), `${slug}-${opt('kind', 'production')}-${opt('format', 'wide')}.mp4`)), from: num('from'), to: num('to'), stills: opt('stills', null) === 'shots' ? 'shots' : opt('stills', null)?.split(',').map(Number) ?? null,
   });
