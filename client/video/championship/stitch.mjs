@@ -26,6 +26,7 @@ const stamp = (s) => { const t = Math.floor(s); const h = Math.floor(t / 3600); 
 let at = 0;
 const chapters = C.races.map((r, k) => { const c = { at, title: `Race ${r.n} · ${r.name} (${r.series})${r.n === (C.finale ?? 10) ? ' · the finale' : ''}` }; at += dur(files[k]); return c; });
 const total = at;
+fs.mkdirSync(path.dirname(out), { recursive: true });
 const list = `${out}.list.txt`;
 fs.writeFileSync(list, files.map((f) => `file '${f.replace(/'/g, "'\\''")}'`).join('\n'));
 const meta = `${out}.meta.txt`;
