@@ -45,6 +45,7 @@ Pushing to `Main` does **not** deploy the server. Moses deploys it by uploading 
    - Open `https://marble-race-rame-production.up.railway.app/health` and note `version.codeFingerprint`.
    - In the same folder, run `node -e "console.log(require('./src/version').VERSION.codeFingerprint)"`.
    - The two must match.
+   - **They don't, or a fresh ZIP gives another fingerprint than Claude names for Main:** run `node scripts/fingerprint-parts.js` in the folder (since 30 Nov 2026). It prints the fingerprint, the number of `.js` files in `src/` and a short hash per folder of `src/`; the folder whose hash differs from Main's (Claude runs the same on Main) holds the file that differs, and `--files` names it. Usually a file left over from an earlier download in the same folder: unzip into a new, empty folder.
 
 **What happens at start:**
 1. The database is checked.
