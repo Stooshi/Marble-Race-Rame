@@ -12,6 +12,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { measure } from './measure.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const AUDIO = path.join(here, '..', '..', 'public', 'audio');
@@ -90,6 +91,14 @@ run(['-stream_loop', '-1', '-i', song(INTRO_SONG), '-i', path.join(dir, 'race.mp
   '-map', '[a]', '-ar', '48000', '-c:a', 'pcm_s16le', audio]);
 const tmpOut = `${out}.part.mp4`;
 run(['-i', pic, '-i', audio, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...A, '-movflags', '+faststart', '-shortest', tmpOut]);
+// The speed check (Moses, 29 Nov 2026): the race must play at real speed in the finished file. Measured from the file
+// itself (measure.mjs: the race clock read off the frames against the video's own timestamps, gates open to the
+// winner crossing); more than 1% off and the episode is not built.
+const speed = measure(tmpOut);
+if (!(speed.offBy <= 0.01)) {
+  fs.rmSync(tmpOut, { force: true });
+  throw new Error(`the race plays ${speed.videoSeconds} s of video for ${speed.raceSeconds} s of race clock (${(speed.offBy * 100).toFixed(1)}% off, more than 1%): episode not built`);
+}
 fs.renameSync(tmpOut, out);
 fs.rmSync(tmp, { recursive: true, force: true });
-console.log(`${out}: ${dur(out).toFixed(1)} s (${scenes.length} scenes: ${lens.map((x) => x.toFixed(1)).join(' + ')}; the race from ${raceAt.toFixed(1)} s)`);
+console.log(`${out}: ${dur(out).toFixed(1)} s; the race: gates open ${speed.gatesAt} s, winner crosses ${speed.winnerAt} s, ${speed.videoSeconds} s of video for ${speed.raceSeconds} s of race clock (${(speed.offBy * 100).toFixed(2)}% off) (${scenes.length} scenes: ${lens.map((x) => x.toFixed(1)).join(' + ')}; the race from ${raceAt.toFixed(1)} s)`);
