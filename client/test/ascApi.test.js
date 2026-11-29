@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 // The App Store Connect API helpers (scripts/asc-api.mjs) and the iPhone build's signing settings
 // (scripts/app-release-lib.mjs setPbxprojBuildSettings), Moses 23 Nov 2026.
 import crypto from 'node:crypto';
@@ -30,17 +31,19 @@ describe('App Store Connect token', () => {
 
 describe('the App Store products', () => {
   const list = productsFromRepo();
-  it('are the same 21 ids as Google Play, with _', () => {
+  it('are the same 27 ids as Google Play, with _ (all 11 packs complete since 29 Nov 2026)', () => {
     expect(list).toHaveLength(5 + 2 * COMPLETE_PACKS.length);
-    expect(list.length).toBe(21);
-    expect(list.map((p) => p.productId)).toEqual(expect.arrayContaining(['coins_5000', 'coins_10500', 'coins_27500', 'coins_57500', 'holiday_pass_2026', 'trackpack_grand_prix', 'trackpack_blocks_2_coins', 'trackpack_coasters_coins']));
+    expect(list.length).toBe(27);
+    expect(list.map((p) => p.productId)).toEqual(expect.arrayContaining(['coins_5000', 'coins_10500', 'coins_27500', 'coins_57500', 'holiday_pass_2026', 'trackpack_grand_prix', 'trackpack_blocks_2_coins', 'trackpack_coasters_coins', 'trackpack_pinball', 'trackpack_arcade_coins', 'trackpack_track_and_field', 'trackpack_track_and_field_coins']));
     expect(list.every((p) => !p.productId.includes('-'))).toBe(true);
   });
   it("keep Apple's limits and the prices", () => {
     expect(checkProducts(list)).toEqual([]);
     expect(list.every((p) => [...p.name].length <= LIMITS.displayName && [...p.description].length <= LIMITS.description)).toBe(true);
     const price = Object.fromEntries(list.map((p) => [p.productId, p.price]));
-    expect(price).toMatchObject({ coins_5000: '4.99', coins_10500: '9.99', coins_27500: '24.99', coins_57500: '49.99', holiday_pass_2026: '9.99', trackpack_rivers: '6.99', trackpack_rivers_coins: '4.99' });
+    expect(price).toMatchObject({ coins_5000: '4.99', coins_10500: '9.99', coins_27500: '24.99', coins_57500: '49.99', holiday_pass_2026: '9.99', trackpack_rivers: '6.99', trackpack_rivers_coins: '4.99', trackpack_pinball: '6.99', trackpack_arcade_coins: '4.99', trackpack_track_and_field: '6.99', trackpack_track_and_field_coins: '4.99' });
+    // (Every pack product has its review screenshot in the repository.)
+    for (const p of list) expect(existsSync(new URL(`../../${p.screenshot}`, import.meta.url)), p.screenshot).toBe(true);
   });
   it('coins are consumable; the pass and the packs non-consumable with Family Sharing off', () => {
     for (const p of list) {

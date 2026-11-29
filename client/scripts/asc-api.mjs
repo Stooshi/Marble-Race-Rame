@@ -75,9 +75,19 @@ export function ascClient(env = process.env) {
 export const LIMITS = Object.freeze({ referenceName: 64, displayName: 30, description: 45, reviewNote: 4000 });
 
 /** The packs complete on 23 Nov 2026 (Moses): 20 live paid tracks each. */
-export const COMPLETE_PACKS = ['grand-prix', 'blocks-2', 'rivers', 'canyons', 'peaks', 'blocks-1', 'world-tour', 'coasters'];
+// (All 11 since 29 Nov 2026: Pinball, Arcade and Track and Field switched on with 20 live tracks each, Moses.)
+export const COMPLETE_PACKS = ['grand-prix', 'blocks-2', 'rivers', 'canyons', 'peaks', 'blocks-1', 'world-tour', 'coasters', 'pinball', 'arcade', 'track-and-field'];
 
 const usd = (cents) => (cents / 100).toFixed(2);
+/**
+ * A store name or description within Apple's limit (Track and Field's coins product): when too long, "and" is
+ * written "&", then " pack" is left out ("Track & Field (with coins)").
+ */
+const fit = (text, max) => {
+  if (text.length <= max) return text;
+  const amp = text.replace(/ and /g, ' & ');
+  return amp.length <= max ? amp : amp.replace(' pack ', ' ');
+};
 const thousands = (n) => n.toLocaleString('en-US');
 
 /**
@@ -117,7 +127,7 @@ export function iapProducts({ coinPacks, trackPacks, packList, complete = COMPLE
     });
     out.push({
       productId: `${id}_coins`, type: 'NON_CONSUMABLE', referenceName: `${pack.name} track pack (with ${coins} coins)`, familySharable: false,
-      price: usd(trackPacks.withCoins.storeAmountCents), name: `${pack.name} pack (with coins)`, description: `All ${pack.name} tracks, part-paid in coins.`,
+      price: usd(trackPacks.withCoins.storeAmountCents), name: fit(`${pack.name} pack (with coins)`, LIMITS.displayName), description: fit(`All ${pack.name} tracks, part-paid in coins.`, LIMITS.description),
       reviewNote: `${full} Paid partly with ${coins} coins from the player's Marble Spins account: the server holds the coins before the App Store sheet opens and uses them once the purchase is checked. Shown on the pack's page in the app.`,
       screenshot: `store-assets/app-store/iap-review/${id}.png`, // one picture of the pack page serves both
     });
