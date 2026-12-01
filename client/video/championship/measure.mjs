@@ -10,12 +10,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-export function measure(file, { every = 3 } = {}) {
+// (crop: where the clock's digits are; the reels' tall frame has them lower, below the apps' top band: REEL_CLOCK.)
+export const REEL_CLOCK = '260:64:680:310';
+export function measure(file, { every = 3, crop = '240:64:1555:48' } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'clock-'));
   try {
     // (The clock's digits, top right of the 1920×1080 frame; white on dark, made black on white and doubled for OCR.)
     execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-vf',
-      `select='not(mod(n\\,${every}))',crop=240:64:1555:48,format=gray,lut=y='if(gt(val\,150)\,0\,255)',scale=480:-1`, '-vsync', '0', '-frame_pts', '1', path.join(dir, '%d.png')]);
+      `select='not(mod(n\\,${every}))',crop=${crop},format=gray,lut=y='if(gt(val\,150)\,0\,255)',scale=480:-1`, '-vsync', '0', '-frame_pts', '1', path.join(dir, '%d.png')]);
     const fps = Number(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', file], { encoding: 'utf8' }).trim().split('/').reduce((a, b) => a / b));
     const names = fs.readdirSync(dir).filter((f) => f.endsWith('.png')).sort((x, y) => parseInt(x, 10) - parseInt(y, 10));
     // (In batches; tesseract can crash on a blank picture, so a batch that fails is read one picture at a time.)

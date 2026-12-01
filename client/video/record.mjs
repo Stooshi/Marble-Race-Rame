@@ -90,7 +90,7 @@ export function mix(plan, length, { tune }, file) {
   }
 }
 
-export async function record({ champ: champArg = null, variant = 'A', opening = 'old', text = null, slug, race: raceName, kind = 'production', format = 'wide', tune = 7, logo = TEMPLATE.intro.logo, out, from = null, to = null, fly = null, stills = null, clip = null, at = null, promoStart = null, hits: wantHits = false }) {
+export async function record({ reel = false, champ: champArg = null, variant = 'A', opening = 'old', text = null, slug, race: raceName, kind = 'production', format = 'wide', tune = 7, logo = TEMPLATE.intro.logo, out, from = null, to = null, fly = null, stills = null, clip = null, at = null, promoStart = null, hits: wantHits = false }) {
   fly ??= kind === 'clip' || kind === 'champFly' ? 12 : kind === 'broadcast' ? 4.5 : 15; // (seconds: the flyover's length)
   const [W, H] = SIZES[format];
   const race = JSON.parse(fs.readFileSync(path.join(here, '..', 'dev', '.tracks', `${raceName}.json`), 'utf8'));
@@ -104,7 +104,7 @@ export async function record({ champ: champArg = null, variant = 'A', opening = 
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
     page.on('pageerror', (e) => log('page error:', e.message));
     page.on('crash', () => { log('the page crashed'); process.exit(2); });
-    await page.goto(`http://localhost:${port}/video/recorder.html?${new URLSearchParams({ track: slug, race: raceName, fly: String(fly * 1000) })}`);
+    await page.goto(`http://localhost:${port}/video/recorder.html?${new URLSearchParams({ track: slug, race: raceName, fly: String(fly * 1000), ...(reel && { reel: '1' }) })}`);
     await page.waitForFunction(() => window.rec, null, { timeout: 300_000 });
     await page.evaluate(() => window.rec.ready);
     const info = await page.evaluate(() => window.rec.info());
@@ -112,7 +112,7 @@ export async function record({ champ: champArg = null, variant = 'A', opening = 
     const series = JSON.parse(fs.readFileSync(path.join(here, '..', 'src', 'shared', 'trackBanners.json'), 'utf8')).banners?.[slug]?.series ?? null;
     // (The championship's race and track intro: champ.json's entry for --champ <n>.)
     const champ = champArg ? (() => { const C = JSON.parse(fs.readFileSync(path.join(here, 'championship', 'champ.json'), 'utf8')); return { ...C.races.find((r) => r.n === champArg), total: 10 }; })() : null;
-    const plan = PLANS[kind](info, race, { logo, fly, clip, at, promoStart, variant, slug, opening, series, text, champ });
+    const plan = PLANS[kind](info, race, { logo, fly, clip, at, promoStart, variant, slug, opening, series, text, champ, reel });
     // (The plan beside the video: swap-logo.mjs uses it to put another logo version in.)
     fs.writeFileSync(`${out}.plan.json`, JSON.stringify({ slug, race: raceName, kind, format, tune, logo, length: plan.length, marks: plan.marks, timing: plan.timing, resultsTall: plan.resultsTall, shots: plan.shots, sound: plan.sound, texts: plan.texts, captions: plan.captions, hooks: plan.hooks, lines: plan.lines, endBig: plan.endBig, dim: plan.dim, markers: plan.markers, bc: plan.bc, intro: plan.intro, results: plan.results }));
     // (A collision montage's shot: the hits in it, for its clicks; collisions.js.)
@@ -138,7 +138,7 @@ export async function record({ champ: champArg = null, variant = 'A', opening = 
     // The rows on the podium card.
     await page.evaluate(([title]) => { document.getElementById('podiumTitle').textContent = title; }, [TEXTS.podiumTitle]);
     const rows = info.podium.map((r) => ({ name: r.name, look: r.look, ms: r.ms }));
-    if (plan.bc) await page.evaluate((o) => window.rec.setBroadcast(o), { city: plan.city.toUpperCase(), towerTitle: process.env.VIDEO_TOWER_TITLE ?? plan.towerTitle ?? 'GRAND PRIX', ...(plan.tall && { towerRows: plan.tall.towerRows, compact: true }) });
+    if (plan.bc) await page.evaluate((o) => window.rec.setBroadcast(o), { city: plan.city.toUpperCase(), towerTitle: process.env.VIDEO_TOWER_TITLE ?? plan.towerTitle ?? 'GRAND PRIX', ...(plan.tall && { towerRows: plan.tall.towerRows, compact: true }), ...(reel && { towerRows: 5, compact: true }) });
     // (The broadcast's overlay, intro card and results board at video second v: shown with short fades.)
     const fade = (v, a, d, fin = 0.3, fout = 0.3) => Math.max(0, Math.min(1, (v - a) / fin, (a + d - v) / fout));
     const overlayAt = (v) => {
@@ -294,7 +294,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const opt = (n, d) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : d);
   const num = (n) => (opt(n, null) === null ? null : Number(opt(n)));
   await record({
-    champ: num('champ'), slug, race, kind: opt('kind', 'production'), format: opt('format', 'wide'), tune: /^\d+$/.test(String(opt('tune', 7))) ? Number(opt('tune', 7)) : opt('tune', 7), logo: opt('logo', TEMPLATE.intro.logo),
+    reel: args.includes('--reel'), champ: num('champ'), slug, race, kind: opt('kind', 'production'), format: opt('format', 'wide'), tune: /^\d+$/.test(String(opt('tune', 7))) ? Number(opt('tune', 7)) : opt('tune', 7), logo: opt('logo', TEMPLATE.intro.logo),
     variant: opt('variant', 'A'), opening: opt('opening', 'old'), text: { hook: opt('hook', null), curve: opt('curve', null), feature: opt('feature-line', null), line: opt('line', null), end: opt('end', null), dur: num('dur'), lead: num('lead') }, clip: opt('clip', null), at: num('at'), fly: num('fly'), promoStart: num('promos'),
     out: opt('out', path.join(process.cwd(), `${slug}-${opt('kind', 'production')}-${opt('format', 'wide')}.mp4`)), from: num('from'), to: num('to'), stills: opt('stills', null) === 'shots' ? 'shots' : opt('stills', null)?.split(',').map(Number) ?? null,
   });

@@ -40,6 +40,7 @@ const T = await (await fetch('./template.json')).json();
   css.setProperty('--font', `'${T.font}'`);
   css.setProperty('--text-size', `${T.text.sizeVmin}vmin`);
   css.setProperty('--text-top', tall ? T.text.topTall : T.text.topWide);
+  if (params.get('reel')) document.documentElement.classList.add('reel'); // (the reels' safe zones: recorder.html)
   css.setProperty('--mark-size', `${T.mark.sizeVmin}vmin`);
   css.setProperty('--mark-margin', `${T.mark.marginVmin}vmin`);
   css.setProperty('--mark-opacity', String(T.mark.opacity));

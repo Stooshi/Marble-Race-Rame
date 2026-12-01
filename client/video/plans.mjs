@@ -1507,7 +1507,7 @@ export function champFly(info, race, { fly = 12, champ = {} } = {}) {
  * the standings tower (1 to 10, usernames, live) on screen throughout. One slow-motion replay, only after the 10th
  * marble is home: the photo finish from beside the line, marked "Replay". No speed-up, nothing slowed in the live race.
  */
-export function champLive(info, race, { champ = {} } = {}) {
+export function champLive(info, race, { champ = {}, reel = false } = {}) {
   const G = info.countdownMs;
   const W = info.winnerMs;
   const arc = info.arc;
@@ -1524,6 +1524,9 @@ export function champLive(info, race, { champ = {} } = {}) {
   const orderAt = (t) => frameAt(t).s ?? [];
   const p = builder('broadcast');
   // (From behind: high and well back, so the track ahead and the marbles' speed along it show, Moses, 29 Nov 2026.)
+  // (The reels, 1 Dec 2026, render with the same cameras: a closer chase for the tall frame was tried and only crowded
+  // the start; the tall frame is the recorder's, record.mjs --format tall --reel.)
+  void reel;
   const CL = { back: 13, up: 7.5, ahead: 16, fov: 58 };
   // The marbles around marble i (from `behind` m behind it to `ahead` m ahead), nearest first, up to n.
   const around = (i, t, ahead = 8, behind = 6, n = 7) => {
