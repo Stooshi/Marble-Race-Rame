@@ -37,11 +37,13 @@ export function measure(file, { every = 3, crop = '240:64:1555:48' } = {}) {
       if (m) reads.push({ v: Number(path.basename(f, '.png')) / fps, c: Number(m[1]) * 60 + Number(m[2]) + Number(m[3]) / 1000 });
     });
     // The running clock: readings that rise with the video (the countdown shows 0:00.000, the finish a frozen time).
+    // (A race is far under 5 minutes: a reading over that is the OCR reading something else, such as the reels' intro
+    // over a city at night, 1 Dec 2026.)
     // (The winner's time: the clock's most common top reading, where it stops; the slow-motion replay after it and
     // anything else after the clock first stops is left out.)
     const counts = {};
     for (const r of reads) counts[r.c.toFixed(3)] = (counts[r.c.toFixed(3)] ?? 0) + 1;
-    const max = Number(Object.entries(counts).filter(([c, n]) => n >= 3 && Number(c) > 5).sort((a, b) => Number(b[0]) - Number(a[0]))[0][0]);
+    const max = Number(Object.entries(counts).filter(([c, n]) => n >= 3 && Number(c) > 5 && Number(c) < 300).sort((a, b) => Number(b[0]) - Number(a[0]))[0][0]);
     const stopAt = reads.find((r) => Math.abs(r.c - max) < 0.0005)?.v ?? Infinity;
     const running = reads.filter((r) => r.v < stopAt && r.c > 0.2 && r.c < max - 0.05);
     const n = running.length;
