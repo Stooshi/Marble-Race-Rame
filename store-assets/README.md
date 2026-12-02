@@ -43,3 +43,22 @@ Made on 23 Nov 2026 for App Store Connect's in-app purchase review (one per comp
 
 
 `coins.png` (the coin packs' review picture) and `holiday_pass_2026.png` (the pass's) are the old `04-shop.png` and `10-holiday-pass.png` of the 16 Oct iPhone 6.9" set, moved here on 29 Nov 2026 when that set was replaced.
+
+## Store preview videos (`previews/`)
+
+Made on 2 Dec 2026 (branch `wip/app-previews`). Real game footage only: the game's own race replay viewer (`/preview/3d/race/<id>`) filled to the screen and filmed frame by frame at real speed (1.0x, 30 fps), on a local copy of the site and server with demo accounts. The app screens are the real friend room, league creation and results pages, with no room code, link, QR, prices or holiday tracks. Captions are in Lilita One. The music is the game's own race music (RACE MUSIC 11 and 6), with no voice.
+
+| File | For | Size | Length |
+|---|---|---|---|
+| `race-your-friends-iphone-886x1920.mp4` | App Store, iPhone 6.9"/6.5" | 886 × 1920 | 25.1 s |
+| `race-your-friends-ipad-1200x1600.mp4` | App Store, iPad 13"/12.9" | 1200 × 1600 | 25.1 s |
+| `your-own-championship-iphone-886x1920.mp4` | App Store, iPhone 6.9"/6.5" | 886 × 1920 | 24.7 s |
+| `your-own-championship-ipad-1200x1600.mp4` | App Store, iPad 13"/12.9" | 1200 × 1600 | 24.7 s |
+| `race-your-friends-google-play-1920x1080.mp4` | Google Play (unlisted YouTube video) | 1920 × 1080 | 38.1 s |
+
+- **Video 1, "Race your friends":** Delhi Red Fort Marble Grand Prix (top 3 within 0.09 s). It shows the pack at the gates, the start, overtakes, the 3-way finish and the end card.
+- **Video 2, "Your own championship":** friend room, then league creation, then Tokyo Photo Finish (top 3 within 0.06 s), then the results podium and the end card.
+- **Encoding:** H.264 High profile, level 4.0, 30 fps, AAC stereo 256 kbps at 48 kHz, faststart. Apple's spec: 15–30 s, at most 30 fps, at most 500 MB.
+- **Poster frames:** `*-poster.png`. Video 1 uses 16.2 s and video 2 uses 16.5 s. App Store Connect picks the poster time itself (5 s by default), so set it there.
+- **Stills:** `stills/*-stills.jpg`, 4 per video.
+- **How they were made:** `make/`, kept as a record. `races.cjs` runs friend-room races, with the demo password taken from `DEMO_PASSWORD`. `capture.cjs` films one race. `screens.cjs` takes the app screens. `compose.mjs <spec.json>` cuts, captions and adds the music.
