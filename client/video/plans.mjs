@@ -1712,6 +1712,20 @@ export function champLive(info, race, { champ = {}, reel = false } = {}) {
     captions.push({ at: w.v, dur: w.dur, key: w.big ? 'photoFinish' : 'c', text: w.text });
   }
   captions.sort((a, b) => a.at - b.at);
+  // The launch videos (Moses, 2 Dec 2026): no track named anywhere, nothing about the championship.
+  //   VIDEO_LAUNCH=race   the race as here, its tower titled with the series only; no "Race n of 10 · <track>", no
+  //                       "Lining up" (the video's own intro text is over the gates); the timing board without the track;
+  //   VIDEO_LAUNCH=clean  the footage alone: no tower, clock, captions or timing board (the video's own text goes over it).
+  const launch = process.env.VIDEO_LAUNCH;
+  if (launch === 'clean') return { shots: p.shots, texts: [], captions: [], timing: [], podium: null, length: p.v, bc: [], city: '', marks: { goAt }, sound: { goAt, beeps: true, music: [[cdAt, p.v]], lifts: p.lifts, crowd: [[goAt - 0.5, p.v]], extra: [] } };
+  if (launch === 'race') {
+    return {
+      shots: p.shots, texts: [], captions: captions.filter((c) => !/^Race \d+ of |^Lining up/.test(c.text)), timing: timing.map((b) => ({ ...b, sub: champ.series ?? '' })), podium: null, length: p.v, bc, city: '',
+      towerTitle: (champ.series ?? '').toUpperCase(),
+      marks: { goAt, liveSeconds: (END + G) / 1000, tenthMs: T10 },
+      sound: { goAt, beeps: true, music: [[cdAt, p.v]], lifts: p.lifts, crowd: [[goAt - 0.5, p.v]], extra: [] },
+    };
+  }
   return {
     shots: p.shots, texts: [], captions, timing, podium: null, length: p.v, bc, city: '',
     towerTitle: `RACE ${champ.n ?? 1} · ${(champ.series ?? '').toUpperCase()}`,
