@@ -1,0 +1,149 @@
+{
+  "_about": "The three speed clips (Moses, 3 Dec 2026), see make.mjs. music: the game's race tune, its beat (s, from its tempo), firstBeat (a strong beat of the tune, s) and start (where the music begins: firstBeat minus the intro). shots: clip (rendered by shot.mjs), from (s into the 3 s clip), beats (how long). lines: [text, first shot, last shot].",
+  "1": {
+    "music": {
+      "tune": "tune-6",
+      "beat": 0.39474,
+      "firstBeat": 5.201,
+      "start": 4.001
+    },
+    "shots": [
+      {
+        "clip": "v1-saopaulo",
+        "from": 0.0,
+        "beats": 6
+      },
+      {
+        "clip": "v1-seoul",
+        "from": 0.3,
+        "beats": 6
+      },
+      {
+        "clip": "v1-everest",
+        "from": 0.0,
+        "beats": 6
+      },
+      {
+        "clip": "v1-irrawaddy",
+        "from": 0.4,
+        "beats": 6
+      },
+      {
+        "clip": "v1-stockholm",
+        "from": 0.0,
+        "beats": 6
+      }
+    ],
+    "lines": [
+      [
+        "Is your marble the fastest?",
+        0,
+        2
+      ],
+      [
+        "Race your friends",
+        3,
+        4
+      ]
+    ]
+  },
+  "2": {
+    "music": {
+      "tune": "tune-14",
+      "beat": 0.44118,
+      "firstBeat": 4.853,
+      "start": 3.653
+    },
+    "shots": [
+      {
+        "clip": "v2-frostmere",
+        "from": 0.3,
+        "beats": 5
+      },
+      {
+        "clip": "v2-hongkong",
+        "from": 0.2,
+        "beats": 6
+      },
+      {
+        "clip": "v2-bavarian",
+        "from": 0.2,
+        "beats": 5
+      },
+      {
+        "clip": "v2-mekong",
+        "from": 0.0,
+        "beats": 6
+      },
+      {
+        "clip": "v2-como",
+        "from": 0.2,
+        "beats": 6
+      }
+    ],
+    "lines": [
+      [
+        "Make a league",
+        0,
+        1
+      ],
+      [
+        "Race your friends",
+        2,
+        3
+      ],
+      [
+        "Crown a champion",
+        4,
+        4
+      ]
+    ]
+  },
+  "3": {
+    "music": {
+      "tune": "tune-12",
+      "beat": 0.4644,
+      "firstBeat": 6.594,
+      "start": 5.394
+    },
+    "shots": [
+      {
+        "clip": "v3-nairobi",
+        "from": 0.0,
+        "beats": 4
+      },
+      {
+        "clip": "v3-kopaonik",
+        "from": 0.1,
+        "beats": 6
+      },
+      {
+        "clip": "v3-okavango",
+        "from": 0.3,
+        "beats": 4
+      },
+      {
+        "clip": "v3-saopaulo",
+        "from": 0.1,
+        "beats": 6
+      },
+      {
+        "clip": "v3-seoul",
+        "from": 0.4,
+        "beats": 4
+      }
+    ],
+    "lines": [
+      [
+        "20 marbles. One winner.",
+        0,
+        2
+      ],
+      [
+        "Is yours the fastest?",
+        3,
+        4
+      ]
+    ]
+  }
+}
