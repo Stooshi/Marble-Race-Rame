@@ -109,6 +109,7 @@ describe('no app-only layout anywhere', () => {
       'site/pages/LegalPage.jsx': 'no website prices in the apps\' terms (store rules)',
       'site/pages/LegalTrackPacks.jsx': 'no website prices in the apps\' terms (store rules)',
       'site/pages/RedeemPage.jsx': 'no gift codes in the apps (store rules)',
+      'site/tv/ShowOnTv.jsx': 'content: the TV help in the apps says to open the link on a TV (no cast menu in the apps)',
     };
     const root = new URL('../src/', import.meta.url).pathname;
     const files = [];

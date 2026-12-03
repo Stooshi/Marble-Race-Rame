@@ -409,6 +409,7 @@ Built and **switched off twice**: the apps don't ask until `client/src/shared/pu
 
 - Pages, sitemap and share pictures are made by `npm run build` (see `docs/02-code-map.md`, `scripts/prerender.mjs`). A track switched on gets its page at the next website build: after a data update that switches tracks on, **redeploy the website** in Vercel too.
 - Check: `https://marblespins.com/sitemap.xml`, `/robots.txt`, and a page's preview in Facebook's Sharing Debugger. Submit the sitemap once in Google Search Console.
+- `/tv/…` (Big-screen mode) is noindex, sends `X-Robots-Tag: noindex, nofollow` (`client/vercel.json`) and is disallowed in `robots.txt`.
 - A new track's share picture: `public/share/tracks/<slug>.jpg`, 1200 × 630 (cut from its `@2x.webp`); without one its picker picture is used.
 
 ## Season, store buttons and the iPhone silent switch
@@ -740,3 +741,10 @@ There is no paging or uptime monitor yet (see [gaps](07-gaps-roadmap.md)). Check
 - `/health` (the database state and the version).
 - The back office Economy page (daily players, races, coins, possible coin farming).
 - Stripe's dashboard (payments, webhooks, disputes).
+
+## Big-screen mode: checking it (3 Dec 2026)
+
+- What it needs: the server deploy with `tv:watch` (`src/sockets/index.js`); without it the TV page still shows the room and its races (it only can't count screens). The website deploy brings `/tv/CODE` and the room's "Show on TV". The apps get the button with their next build (no native change).
+- The limit: `TV_SCREENS_PER_ROOM` on Railway (default 5). Changed with `railway variables --set … --skip-deploys` and then `railway up`.
+- A check by hand: make a friend room on a phone, tap "Show on TV", open the link on a computer: the waiting room with the players; start the race: it plays full screen in step with the phone (press a key for sound); the podium; back to the waiting room. A sixth screen shows "This room has enough screens".
+- The two-browser run (a phone in a room and a TV watching), with screenshots, against a local server and `npx vite`: `NODE_PATH=$(npm root -g) node client/report/tvTwoBrowsers.mjs <outDir>`. The socket test: `test/tvScreens.test.js` (needs `ROOMS_TEST_DATABASE_URL`).
