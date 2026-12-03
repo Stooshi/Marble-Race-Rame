@@ -12,6 +12,7 @@ import { BUILD_TRACK_COUNT, roundedTracks, tracksHeading, tracksWords } from '..
 import { FREE_AND_PACKS, FREE_TRACKS, PACKS_LIVE } from '../../shared/packWording';
 import { FREE_TO_PLAY, holidayPassNeeded } from '../../shared/holidayWording';
 import { CollectCase, HowItWorks, StarterBag } from './LandingV2Sections';
+import StoreBadges from '../StoreBadges';
 
 const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
@@ -42,7 +43,7 @@ const FAQ = [
     : PACKS_LIVE
       ? `Yes, to play. Every race is free and unlimited on ${FREE_TRACKS} free tracks; more tracks come in track packs. You can buy extra marble looks in the shop if you want to.`
       : 'Yes. Every race is free and unlimited. You can buy extra marble looks in the shop if you want to.'],
-  ['Do I need to download anything?', 'No. It plays in your browser on phone or computer. Apps for iPhone and Android are on the way.', true],
+  ['Do I need to download anything?', 'No. It plays in your browser on phone or computer, and it\'s on iPhone and Android too.', true],
   ['Can money make my marble faster?', 'Never. Every player\'s marble races at the same level, whatever it looks like: the race itself decides who wins. Purchases only change how it looks.'],
   ['How long is a race?', 'About a minute. Perfect for a quick break, or ten in a row.'],
 ];
@@ -85,6 +86,8 @@ export default function LandingPage({ v2 = false }) {
               <Link to="/play/friends" className="ms-btn ms-btn--lg ms-btn--ghost">Race with friends</Link>
             </div>
             <span className="ms-note">Your first race needs no signup.</span>
+            {/* (The apps, under the call to action, in view without scrolling; the website only.) */}
+            <StoreBadges className="ms-stores--hero" />
           </div>
         </div>
         <Suspense fallback={<div className="ms-heroplay"><div className="ms-heroplay__view"><div className="ms-heroplay__fallback" /></div></div>}>

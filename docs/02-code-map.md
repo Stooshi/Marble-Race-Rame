@@ -15,7 +15,7 @@
 | Change which links open the app (app links) | `client/app-links.json` (paths, fingerprints, Team ID) → `npm run app:links` (`client/scripts/app-links.mjs`) → `client/public/.well-known/`; the intent filter in `client/android/app/src/main/AndroidManifest.xml`, `client/ios/App/App/App.entitlements`, `linkPath` in `client/src/app/native.js`; `client/test/appLinks.test.js` (docs/05-runbook.md, App links) |
 | Change how a player's name shows to others (the chosen name, else the player name, else a guest's `guest_<number>`; 25 Oct 2026) | `src/names/shown.js` (`shownName`, the server: race data `user.name`, results `player_name`, scoreboards `name`, country records `player`, rooms, push) and `client/src/shared/playerName.js` (`shownName`, `plainName`, `entryLabel`: the lists show the player's name, a computer player's marble name); a test keeps the two the same. Choosing a name: `src/names` `assertShownName` (PATCH `/api/users/me` `display_name`), the top bar's `client/src/site/account/NameChip.jsx` (guests and saved accounts, admins too) and Settings' "Your name" (`SettingsPage.jsx` `YourName`, the same `ChooseNameForm`; a saved account can go back to its player name) |
 | Change the social media links | `client/src/shared/socialLinks.json` (icons from the `simple-icons` package, CC0) |
-| Show the App Store / Google Play buttons on the website | `client/src/shared/storeLinks.json` (`appStore`, `googlePlay`: the store page's https link; empty hides the button). Never shown inside the apps |
+| Show the App Store / Google Play badges on the website | `client/src/shared/storeLinks.json` (`appStore`, `googlePlay`: the store page's https link; empty hides the badge). The official badge files are `client/public/badges/`; `client/src/site/StoreBadges.jsx` shows them, with "Now on iPhone and Android", under the landing page's call to action and in the footer. The phone's own store comes first. Never shown inside the apps |
 | Change marble prices, designs, shades or the collection | `client/src/shared/marbles/catalog.json`, then `client/src/shared/marbles/badge.js` for how a design looks |
 | Change coin packs (amounts and prices) | `client/src/shared/payments/packs.json` |
 | Change the checkout consent wording | `client/src/shared/payments/consent.json` (and bump its `version`) |
@@ -398,7 +398,7 @@ Defined in `src/sockets/index.js`. The client may send a JWT in `auth.token`; an
   - `OfflineScreen.jsx` (links to the Help Centre; on `/help` itself it shrinks to a bar so the answers stay readable offline).
 - `shared/`: data and code **shared with the server**:
   - `economy.json` (also the scoreboard `season`);
-  - `storeLinks.json` (the website footer's App Store and Google Play links; empty = hidden);
+  - `storeLinks.json` (the App Store and Google Play links behind the website's store badges, `site/StoreBadges.jsx`; empty = hidden);
   - `socialLinks.json` (YouTube, Instagram, TikTok profile links: the footer's icon links via `site/SocialLinks.jsx`, the Help Centre's "Follow Marble Spins", and `sameAs` in the landing page's Organization data; website only, an empty link hides its icon);
   - `company.json` (who runs Marble Spins: Voltron Robotics AB, org.nr, VAT no., address, support and privacy email, the legal texts' effective date (`legalUpdated`, shown on `/legal` and `/cookies`); `client/src/site/company.js` formats it);
   - `nameFilter.js` (the offensive-name filter and its word list, by language; used by the forms and the server; how to add words is at its top);

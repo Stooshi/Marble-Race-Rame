@@ -1,12 +1,10 @@
 import { Link } from 'react-router-dom';
 import { openCookieSettings } from './consent/consent';
 import { isNativeApp } from '../app/native';
-import storeLinks from '../shared/storeLinks.json';
 import { CONTACT_PATH, OPERATED_BY } from './company';
 import SocialLinks from './SocialLinks';
+import StoreBadges from './StoreBadges';
 
-// The app store buttons: on the website only, and only once a real store link is set.
-const STORES = [['App Store', storeLinks.appStore], ['Google Play', storeLinks.googlePlay]].filter(([, url]) => /^https:\/\//.test(url ?? ''));
 
 export default function SiteFooter() {
   const app = isNativeApp();
@@ -24,9 +22,8 @@ export default function SiteFooter() {
         <p className="ms-footer__company">{OPERATED_BY} · <Link to={CONTACT_PATH}>Contact us</Link> · <Link to="/legal#contact">Legal</Link></p>
         {/* (Which build this is: the apps and the website alike; vite.config.js BUILD_STAMP.) */}
         <p className="ms-footer__build">Build {import.meta.env.VITE_BUILD_STAMP || 'dev'}{app ? ' · app' : ''}</p>
-        {!app && STORES.length > 0 && (
-          <div className="ms-footer__stores">{STORES.map(([name, url]) => <a key={name} href={url} target="_blank" rel="noopener noreferrer">{name}</a>)}</div>
-        )}
+        {/* (The official store badges: the website only, never inside the apps; StoreBadges.jsx.) */}
+        <StoreBadges height={40} className="ms-footer__stores" />
       </div>
     </footer>
   );

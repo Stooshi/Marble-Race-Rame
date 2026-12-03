@@ -414,7 +414,13 @@ Built and **switched off twice**: the apps don't ask until `client/src/shared/pu
 ## Season, store buttons and the iPhone silent switch
 
 - **Start a season:** add a row to the `seasons` table with a data update (`key`, `name`, `starts_at`, `ends_at`, `free_from`, `badge_top`) and deploy the server. The "This season" board, the season name and the days left follow its dates by themselves (`src/routes/scoreboard.js` `currentSeason`; the Holiday Season 2026 is in that table). Only when no season in the table is on or has ended is `season` in `client/src/shared/economy.json` used (`number`, `startsAt`, `endsAt`, e.g. `2026-11-01T00:00:00Z`; all empty today, 25 Oct 2026): set it, push, and deploy the server too (it reads the same file).
-- **App Store / Google Play buttons on the website:** put each store page's https link in `client/src/shared/storeLinks.json` and push. An empty link hides its button. The apps never show them.
+- **App Store / Google Play badges on the website:** each store page's https link is in `client/src/shared/storeLinks.json`.
+  - Apple: `https://apps.apple.com/app/id<Apple ID>`.
+  - Google: `https://play.google.com/store/apps/details?id=com.marblespins.app`.
+  - An empty link hides its badge.
+  - The badges are Apple's and Google's own files, unchanged (`client/public/badges/`), at the same height with each one's clear space (`site/StoreBadges.jsx`).
+  - They show under the landing page's call to action and in the footer of every page. The phone's own store comes first (iPhone: Apple; Android: Google); a computer shows Apple, then Google.
+  - The apps never show them.
 - **iPhone silent switch:** the app uses an "ambient" audio session, so the switch mutes the game's music and sounds and the player's own music keeps playing. Since the native audio plugin (28 Oct 2026) the game sets it with `NativeAudio.configure({ focus: false })` at start-up (the plugin itself would choose "playback", which ignores the switch). Check it on a real iPhone after each app build (switch on and off during a race, and with Spotify or Apple Music playing).
 
 ## Race sound: checking it on a device (28 Oct 2026)
