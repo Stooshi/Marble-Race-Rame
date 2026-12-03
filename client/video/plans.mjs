@@ -1507,7 +1507,9 @@ export function champFly(info, race, { fly = 12, champ = {} } = {}) {
  * the standings tower (1 to 10, usernames, live) on screen throughout. One slow-motion replay, only after the 10th
  * marble is home: the photo finish from beside the line, marked "Replay". No speed-up, nothing slowed in the live race.
  */
-export function champLive(info, race, { champ = {}, reel = false } = {}) {
+export function champLive(info, race, { champ: champIn = {}, reel = false, series = '' } = {}) {
+  // (Any race will do, not only the championship's: the launch videos, Moses 3 Dec 2026, run on the 13 tracks.)
+  const champ = { series, ...(champIn ?? {}) };
   const G = info.countdownMs;
   const W = info.winnerMs;
   const arc = info.arc;
