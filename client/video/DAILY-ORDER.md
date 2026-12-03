@@ -127,7 +127,7 @@ One race from the start to a cliffhanger, when Moses asks for it (the first: Que
   - follow the `template.json` rules, see `README.md`.
 - **Champion Shooter** appears nowhere: not in the field, not on the standings or results boards. Its trademark check is still open; `houseLooksExclude` handles this.
 - **End card:** "Follow for a new race every day".
-- **Tracks:**
+- **Tracks:** only the 13 tracks (next section; Moses, 3 Dec 2026). It replaces the two points below, kept for the record:
   - use live tracks only;
   - use only tracks never used in a video before (list below), except Grand Prix tracks (next point);
   - every day includes at least one Grand Prix track: Sahara on 7 Nov 2026, the last one never used. From 8 Nov a Grand Prix track may be used again, always on a new seed: **never a seed already used on any Grand Prix track** (list below; the shared-layout tracks run the same race on the same seed). Add every Grand Prix video's seed to the list (Moses, 6 Nov 2026).
@@ -219,6 +219,31 @@ One row per video. Keep at least the last 7 days. The YouTube Shorts copies coun
 | 2026-11-23 | 20:00 (Moses's order) | TikTok + Instagram + YouTube Short (vertical only) | Thrill: Abisko Aurora Run, seed 94959897 (1 of 4,600 seeds passed: Abisko's field strings out, so close finishes with a pack are rare); the second banked switchbacks down the fell, then the last stretch; winner gate 14 by 0.021 s, 3 within 0.081 s (5 within 0.237 s); 4 overtakes, 3 collision moments | INVITE | "Is your marble good enough to cross the line first?" · "Race your friends" · "Who wins?" · end card "Invite your friends. Race them." / "marblespins.com" |
 | 2026-11-24 | 20:00 (Moses's order) | TikTok + Instagram + YouTube Short (vertical only) | Thrill: Munich Tent Roof Run, seed 50490979 (1 of 1,600 seeds passed); the loop by the tower with 8 marbles, then the last stretch; winner gate 18 by 0.003 s, 3 within 0.036 s (5 within 0.396 s); 4 overtakes, 2 collision moments | LEAGUE | "Pick your marble. Trust your gut." · "Your friends think they'd win…" · "Prove them wrong." · end card "Start a league. Race your friends." / "marblespins.com" |
 | 2026-11-27 | 20:00 (Moses's order) | TikTok + Instagram + YouTube Short (vertical only) | Pack breakout: Helsinki Tower Lap, seed 1956749 (60 seeds on each of Helsinki, Rome, Brussels and Doha; Munich left out, used 24 Nov): the front 9 within ~12 m, 10 place swaps, then one marble (entry 3) breaks out from 13.3 s; race 3.4–14.5 s, then 1.5 s of it at half speed (the gap 3.4 → 4.6 m), 17.1 s in all | PACK | "20 marbles. One pack." · "Who breaks out first?" · "Is it yours?" · end card "Pick your marble." / "marblespins.com" |
+
+## The 13 tracks (Moses, 3 Dec 2026, standing for ALL videos and ads)
+
+Every video and ad uses **only these 13 tracks**, never one picked at random. The exact names in the game, with their slugs:
+
+1. Everest Icefall Run (`everest-icefall-run`)
+2. Lake Como Villa Run (`lake-como-villa-run`)
+3. Irrawaddy Balloon Dawn (`irrawaddy-balloon-dawn`)
+4. São Paulo Rain Circuit (`sao-paulo-rain-circuit`)
+5. Bavarian Castle Run (`bavarian-castle-run`)
+6. Frostmere Marble Grand Prix (`frostmere-marble-grand-prix`)
+7. Okavango Park (`okavango-park`)
+8. Hong Kong Crossing (`hong-kong-crossing`)
+9. Seoul Namsan Run (`seoul-namsan-run`)
+10. Mekong Market Spins (`mekong-market-spins`)
+11. Kopaonik Spins (`kopaonik-spins`)
+12. Stockholm Marble Grand Prix (`stockholm-marble-grand-prix`)
+13. Nairobi Marble Grand Prix (`nairobi-marble-grand-prix`)
+
+- **Within a video,** each shot is on a different track from the list.
+- **Across videos,** rotate through the list so the same few don't keep coming back. The last section, "Tracks already used in a video", is the rotation log: add each video's tracks to it.
+- **Each track's best moments:** its flyover highlight, the section named in its track file (`claude/flyover-highlights.md` in the project), plus the start, the packs and the finish.
+- **If a track isn't live or doesn't work for a shot,** tell Moses. Never swap in a track from outside the list.
+- **Tracks are never shown or named** in videos and ads: no name on screen, in a caption, on a board or in a tower.
+- **What this replaces:** the earlier track rules under "Rules for every video" (only tracks never used before; a Grand Prix track every day). The Grand Prix seed rule still holds: never a seed already used on any Grand Prix track.
 
 ## Tracks already used in a video
 
