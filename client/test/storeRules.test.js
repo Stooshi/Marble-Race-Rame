@@ -82,7 +82,7 @@ describe('deleting an account', () => {
 
 describe('other app-only texts', () => {
   it('the landing page\'s "download anything" answer is website only; gift codes never in the apps', () => {
-    expect(src('src/site/landing/LandingPage.jsx')).toMatch(/Apps for iPhone and Android are on the way\.', true\]/);
+    expect(src('src/site/landing/LandingPage.jsx')).toMatch(/it\\'s on iPhone and Android too\.', true\]/);
     expect(src('src/site/landing/LandingPage.jsx')).toMatch(/!\(webOnly && isNativeApp\(\)\)/);
     expect(src('src/site/pages/RedeemPage.jsx')).toMatch(/giftCodesOn = \(\) => giftCodes\.enabled === true && !isNativeApp\(\)/);
   });
