@@ -63,7 +63,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       { frames, from: g - 1.6, to: g + 3.6, captions: [['Race for the win', 0.2, 3.2, 720]] },
       { frames, from: f - 4.6, to: f + 1.6 },
       { png: png.podium, secs: 3 },
-      { end: true, bg: path.join(CLIENT, 'public', 'tracks', 'chiang-mai@2x.webp'), line: 'Create your own championship', secs: 3.4 },
+      { end: true, bg: path.join(CLIENT, 'public', 'tracks', `${JSON.parse(fs.readFileSync(R('room.json'), 'utf8')).slug}@2x.webp`), line: 'Create your own championship', secs: 3.4 },
     ],
     sound: [{ file: path.join(AUDIO, 'tune-9.m4a'), at: 0, fadeIn: 0.05 }],
   };
