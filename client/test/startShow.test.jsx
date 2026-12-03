@@ -185,7 +185,7 @@ describe('the show on screen', () => {
     expect(viewer).toContain('const GO_SHOWN_MS = 1000;');
     expect(viewer).toContain('holdBack?.(lag, go, { stay: true });');
     // (Standings only from GO; the camera buttons and the corner view only once the race is on.)
-    expect(viewer).toContain("hidden={phase !== 'race'}");
+    expect(viewer).toContain("hidden={broadcast || phase !== 'race'}"); // (Big-screen mode: no camera buttons on a TV)
     expect(viewer).toContain("visible={inset !== null && phase === 'race'}");
     expect(src('src/hooks/useRaceStream.js')).toContain('decayFrom: stay ? Infinity');
   });
