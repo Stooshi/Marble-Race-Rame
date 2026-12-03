@@ -22,7 +22,8 @@ const FPS = 30;
   await p.addStyleTag({ content: `body * { visibility: hidden !important; } .preview3d__stage, .preview3d__stage * { visibility: visible !important; }
     .preview3d__stage { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; max-width: none !important; max-height: none !important; aspect-ratio: auto !important; border-radius: 0 !important; margin: 0 !important; z-index: 99999 !important; }
     footer, [class*="consent"], [class*="cookie"] { display: none !important; }
-    /* (The launch videos: everything the viewer draws on top kept out of the apps' bands, 125 px CSS at the top, 200 at the bottom.) */
+    /* (The launch videos, vertical: everything the viewer draws on top kept out of the apps' bands, 125 px CSS at the top, 200 at the bottom.) */
+    @media (orientation: portrait) {
     .replay3d__standings { top: 135px !important; left: 14px !important; }
     .replay3d__clock { top: 135px !important; right: 14px !important; }
     .replay3d__nowplaying { top: 180px !important; right: 14px !important; }
@@ -30,7 +31,8 @@ const FPS = 30;
     .cornerview { bottom: 212px !important; left: 14px !important; }
     .replay3d__tvstanding { bottom: 280px !important; }
     .finish__medals, .finish__banner { top: 135px !important; }
-    .finish__ticker { bottom: 212px !important; }` });
+    .finish__ticker { bottom: 212px !important; }
+    }` });
   for (let k = 0; k < 900; k += 1) {
     if (await p.$('.replay3d__clock, .replay3d__countdownwrap')) break;
     await p.clock.runFor(100);

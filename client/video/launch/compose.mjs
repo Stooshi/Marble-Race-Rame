@@ -41,9 +41,9 @@ ${extra}</style>${body}`;
 export const bands = (W, H) => (H > W ? { top: 250, bottom: 400 } : { top: 0, bottom: 0 });
 
 /** A caption: one line, centred, on a dark pill with the yellow border, its top at `top` px. */
-export function captionHtml(W, H, text, top) {
+export function captionHtml(W, H, text, top, big = 1) {
   const land = W > H;
-  const size = land ? 84 : 92;
+  const size = Math.round((land ? 84 : 92) * big);
   const y = top ?? (land ? Math.round(H * 0.12) : bands(W, H).top + 80);
   // (A long line shrinks until the pill sits at least 64 px inside each edge.)
   const fit = `<script>window.fit=()=>{const p=document.querySelector('.p');let s=${size};while(p.getBoundingClientRect().width>${W - 128}&&s>40){s-=2;p.style.fontSize=s+'px';}};</script>`;
@@ -142,7 +142,7 @@ export async function compose(spec) {
         let last = '[0:v]';
         for (const [j, [text, a, b, top]] of s.captions.entries()) {
           const p = path.join(dir, `cap-${k}-${j}.png`);
-          await shoot(browser, W, H, captionHtml(W, H, text, top), p);
+          await shoot(browser, W, H, captionHtml(W, H, text, top, spec.capSize), p);
           ins.push('-loop', '1', '-framerate', String(FPS), '-t', String(dur(f)), '-i', p);
           fl.push(`[${j + 1}:v]format=rgba,fade=t=in:st=${a}:d=0.2:alpha=1,fade=t=out:st=${b - 0.2}:d=0.2:alpha=1[c${j}]`, `${last}[c${j}]overlay=0:0:enable='between(t,${a},${b})'[v${j}]`);
           last = `[v${j}]`;
@@ -167,6 +167,29 @@ export async function compose(spec) {
   }
   const pic = path.join(dir, 'pic.mp4');
   run([...scenes.flatMap((x) => ['-i', x.f]), '-filter_complex', fl.length ? fl.join(';') : 'null', '-map', fl.length ? prev : '0:v', ...V, pic]);
+  // Captions on the whole video's clock ([text, from, to, top]; a time can be 'sceneN' or 'sceneN+1.2'), so a line can
+  // run on across a cut.
+  if (spec.captions?.length) {
+    const t = (x) => { const m = String(x).match(/^scene(\d+)([+-][\d.]+)?$/); return m ? startOf(Number(m[1])) + Number(m[2] ?? 0) : Number(x); };
+    const b2 = await chromium.launch();
+    const ins = [];
+    const cl = [];
+    let last = '[0:v]';
+    try {
+      for (const [j, [text, a0, b0, top]] of spec.captions.entries()) {
+        const a = t(a0);
+        const b = t(b0);
+        const p = path.join(dir, `gcap-${j}.png`);
+        await shoot(b2, W, H, captionHtml(W, H, text, top, spec.capSize), p);
+        ins.push('-loop', '1', '-framerate', String(FPS), '-t', total.toFixed(3), '-i', p);
+        cl.push(`[${j + 1}:v]format=rgba,fade=t=in:st=${a.toFixed(3)}:d=0.2:alpha=1,fade=t=out:st=${(b - 0.2).toFixed(3)}:d=0.2:alpha=1[g${j}]`, `${last}[g${j}]overlay=0:0:enable='between(t,${a.toFixed(3)},${b.toFixed(3)})'[w${j}]`);
+        last = `[w${j}]`;
+      }
+    } finally { await b2.close(); }
+    const g = path.join(dir, 'picc.mp4');
+    run(['-i', pic, ...ins, '-filter_complex', cl.join(';'), '-map', last, ...V, g]);
+    fs.renameSync(g, pic);
+  }
   // The sound: each piece on the video's clock, mixed, levelled once, faded out at the very end.
   const starts = scenes.map((_, k) => startOf(k));
   const at = (x) => (typeof x === 'string' && x.startsWith('scene') ? starts[Number(x.slice(5))] : Number(x));
