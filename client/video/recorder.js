@@ -120,6 +120,12 @@ function place({ from, to, fov }) {
   scene.camera.updateMatrixWorld();
 }
 /** A spot on the track (share of the way down): its centre, sideways and forward directions. */
+/** The track's length in metres (the physics tracks have no channel: measured along the centre line once). */
+let arcCache = null;
+function trackArc() {
+  if (!arcCache) arcCache = scene.channel?.arc ?? scene.centerline.samples.reduce((a, x, i, all) => a + (i ? x.pos.distanceTo(all[i - 1].pos) : 0), 0);
+  return arcCache;
+}
 function spot(p) {
   const { samples, segments } = scene.centerline;
   const f = Math.min(1, Math.max(0, p)) * segments;
@@ -366,6 +372,14 @@ const broadcastApi = {
 
 window.rec = {
   ready: (async () => { beginRace(); await scene.whenReady?.(); await new Promise((r) => setTimeout(r, 600)); await document.fonts.ready; return true; })(),
+  /** (A check: where marble i is at race ms t, and where the centre line puts its progress.) */
+  where(t, i) {
+    advanceTo(t);
+    const f = frameAt(t);
+    const m = scene.marbles.positionOf(i);
+    const out = { p: f.p[i], marble: m?.toArray(), spot: spot(f.p[i]).pos.toArray(), arc: trackArc() };
+    return out;
+  },
   info() {
     const fin = race.results.map((r) => r.finishTimeMs).filter(Number.isFinite).sort((a, b) => a - b);
     const tv = (scene.tvCams ?? []).map((c) => ({ p: c.p, s: c.s, pos: c.pos.toArray() }));
@@ -414,15 +428,21 @@ window.rec = {
     const p = members.reduce((a, i) => a + Math.min(1, f.p[i] ?? 0), 0) / members.length;
     const s = spot(p);
     // (back < 0: in front of the group, looking back at it; side: metres to the side, e.g. alongside the leaders)
-    // (along: a backward-facing camera on the track itself, `along` metres down it from the group, `up` above its
+    // (along: a backward-facing camera on the track itself, `along` metres down it from the race's front marble (any marble, so none ever reaches the lens), `up` above its
     // surface, looking back at the group as it races towards the lens (Moses, 3 Dec 2026): it stays over the track
     // through bends and drops, where one placed straight ahead of the group would stand in a wall.)
     const cam = along !== null
-      ? spot(p + along / (scene.channel?.arc ?? 1000)).pos.addScaledVector(s.side, side).add(new Vector3(0, up, 0))
+      ? spot(f.p.reduce((a, x) => (x < 1 ? Math.max(a, x) : a), 0) + along / trackArc()).pos.addScaledVector(s.side, side).add(new Vector3(0, up, 0))
       : c.clone().addScaledVector(s.ahead, -back).addScaledVector(s.side, side).add(new Vector3(0, up, 0));
+    // (The backward camera on a drop: as high as the pack's front plus `up`, so it looks across at the marbles
+    // coming down at it rather than up a slope at their undersides; still never lower than `up` over the track.)
+    if (along !== null) {
+      const front = f.p.map((x, i) => [x, scene.marbles.positionOf(i)]).filter(([x, q]) => q && x < 1).sort((a, b) => b[0] - a[0])[0];
+      if (front) cam.y = Math.max(cam.y, front[1].y + up);
+    }
     const ground = scene.scenery?.userData?.groundAt?.(cam.x, cam.z);
     if (Number.isFinite(ground) && cam.y < ground + 3) cam.y = ground + 3;
-    const aim = c.clone().addScaledVector(s.ahead, ahead);
+    const aim = c.clone().addScaledVector(s.ahead, ahead).add(new Vector3(0, along !== null ? 0.6 : 0, 0));
     // (A jump in time, e.g. a still for checking: placed afresh rather than eased from the last picture.)
     if (!groupState || groupState.shot !== shot || Math.abs(t - (groupState.t ?? t)) > 400) groupState = { shot, cam: cam.clone(), aim: aim.clone() };
     else { groupState.cam.lerp(cam, 0.08); groupState.aim.lerp(aim, 0.12); }

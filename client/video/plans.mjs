@@ -1072,7 +1072,7 @@ export function speedShot(info, race, { text = null } = {}) {
   if (X.front) members = LEAD_GROUP_AT(race, info, from + dur * 500).slice(0, 8);
   const p = builder('speedShot');
   const shot = X.front
-    ? { type: 'group', members, shot: 'front', from, dur, speed, back: 0, ahead: 0, side: 0, up: X.front.up ?? 2.6, fov: X.front.fov ?? 50, along: X.front.along ?? 9 }
+    ? { type: 'group', members, shot: 'front', from, dur, speed, back: X.front.back ?? 0, ahead: 0, side: 0, up: X.front.up ?? 2.6, fov: X.front.fov ?? 50, along: X.front.back !== undefined ? null : (X.front.along ?? 9) }
     : X.start
     ? { type: 'race', from, dur, speed }
     : X.follow ? { type: 'race', follow: X.follow, from, dur, speed } // (the game's own camera on the leader: a wide pipe spreads a group too far for the low chase)
