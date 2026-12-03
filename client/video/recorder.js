@@ -405,7 +405,7 @@ window.rec = {
    * indexes; the pack, or the whole field leaving the gate), looking on down the track at them:
    * the broadcast's wide chase. Eased, so it glides; `shot` (any key) snaps it when a new shot starts.
    */
-  group(t, { members, shot, back = 11, up = 6.5, ahead = 6, side = 0, fov = 46, step }) {
+  group(t, { members, shot, back = 11, up = 6.5, ahead = 6, side = 0, fov = 46, along = null, step }) {
     advanceTo(t, step, 'leader');
     const pts = members.map((i) => scene.marbles.positionOf(i)).filter(Boolean);
     if (!pts.length) { draw(t); return; }
@@ -414,7 +414,12 @@ window.rec = {
     const p = members.reduce((a, i) => a + Math.min(1, f.p[i] ?? 0), 0) / members.length;
     const s = spot(p);
     // (back < 0: in front of the group, looking back at it; side: metres to the side, e.g. alongside the leaders)
-    const cam = c.clone().addScaledVector(s.ahead, -back).addScaledVector(s.side, side).add(new Vector3(0, up, 0));
+    // (along: a backward-facing camera on the track itself, `along` metres down it from the group, `up` above its
+    // surface, looking back at the group as it races towards the lens (Moses, 3 Dec 2026): it stays over the track
+    // through bends and drops, where one placed straight ahead of the group would stand in a wall.)
+    const cam = along !== null
+      ? spot(p + along / (scene.channel?.arc ?? 1000)).pos.addScaledVector(s.side, side).add(new Vector3(0, up, 0))
+      : c.clone().addScaledVector(s.ahead, -back).addScaledVector(s.side, side).add(new Vector3(0, up, 0));
     const ground = scene.scenery?.userData?.groundAt?.(cam.x, cam.z);
     if (Number.isFinite(ground) && cam.y < ground + 3) cam.y = ground + 3;
     const aim = c.clone().addScaledVector(s.ahead, ahead);

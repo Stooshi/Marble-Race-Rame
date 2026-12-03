@@ -215,7 +215,7 @@ export async function record({ variant = 'A', opening = 'old', text = null, slug
           r.podium(pod, rows);
           if (s.type === 'fly') r.flyover(t);
           else if (s.type === 'race') r.race(t, { step, follow: s.follow ?? 'leader' });
-          else if (s.type === 'group') r.group(t, { step, members: s.members, shot: s.shot, back: s.back, up: s.up, ahead: s.ahead, side: s.side, fov: s.fov });
+          else if (s.type === 'group') r.group(t, { step, members: s.members, shot: s.shot, back: s.back, up: s.up, ahead: s.ahead, side: s.side, fov: s.fov, along: s.along ?? null });
           else {
             const eye = s.eye.from ? s.eye : r.eye(s.eye);
             if (s.type === 'look') r.look(t, eye);

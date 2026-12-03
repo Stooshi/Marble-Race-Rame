@@ -1055,19 +1055,25 @@ export function speedShot(info, race, { text = null } = {}) {
   const C = V?.collision ?? null;
   if (!V?.feature && !C) throw new Error('speedShot needs a race picked by scripts/video-pick.js --feature <section> or scripts/collision-pick.js');
   const dur = X.dur ?? T.shotSeconds;
-  if (!(dur >= T.minShot && dur <= T.maxShot)) throw new Error(`A montage shot lasts ${T.minShot}–${T.maxShot} s, not ${dur}`);
+  // (A backward-facing shot (X.front: metres down the track from the leading group, Moses 3 Dec 2026) may run 3–5 s.)
+  const maxShot = X.front ? 5 : T.maxShot;
+  if (!(dur >= T.minShot && dur <= maxShot)) throw new Error(`A montage shot lasts ${T.minShot}–${maxShot} s, not ${dur}`);
   // (Slow motion: speed 0.5 shows half as much race in the same seconds; Moses, 10 Nov 2026.)
   const speed = X.speed ?? 1;
   if (!(speed >= 0.25 && speed <= 1)) throw new Error(`A montage shot runs at 0.25–1 speed, not ${speed}`);
   const line = X.line ? montageLine(X.line) : null;
   const F = V.feature;
-  const members = C ? C.members.slice(0, 5) : F.busiest.members.slice(0, 5);
+  let members = C ? C.members.slice(0, 5) : F.busiest.members.slice(0, 5);
   // (A track montage's shots (Moses, 13 Nov 2026): "start" is the game's own countdown camera, the lights and the start
   // shots, from `startAt` ms (negative: before GO); "p" starts the chase where the group reaches that place on the track.)
   const atP = X.p !== undefined && X.p !== null ? reaches(race, members[0], X.p) : null;
   const from = X.start ? (X.startAt ?? -2000) : C ? C.at - (X.lead ?? 0) : (X.at ?? atP ?? reaches(race, members[0], F.p0) ?? F.busiest.t) - (X.lead ?? T.leadMs);
+  // (The backward-facing shot rides ahead of the leading group, so no marble ever passes the lens.)
+  if (X.front) members = LEAD_GROUP_AT(race, info, from + dur * 500).slice(0, 8);
   const p = builder('speedShot');
-  const shot = X.start
+  const shot = X.front
+    ? { type: 'group', members, shot: 'front', from, dur, speed, back: 0, ahead: 0, side: 0, up: X.front.up ?? 2.6, fov: X.front.fov ?? 50, along: X.front.along ?? 9 }
+    : X.start
     ? { type: 'race', from, dur, speed }
     : X.follow ? { type: 'race', follow: X.follow, from, dur, speed } // (the game's own camera on the leader: a wide pipe spreads a group too far for the low chase)
     : { type: 'group', members, shot: 'speed', from, dur, speed, ...T.chase, ...(C ? TEMPLATE.collisionMontage.chase : {}), ...(X.chase ?? {}) }; // (a shot's own camera, e.g. higher where the low chase would go into a bank)
