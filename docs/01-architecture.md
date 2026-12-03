@@ -54,6 +54,7 @@
 - socket.io runs on the same address. The client sends `race:watch` with a race id.
 - The server streams `race:countdown`, `race:start`, `race:frame` (10–20 a second), `race:finished` and `race:next`.
 - A room page sends `room:watch` with the room code and gets `room:updated` whenever the room changes (players, track, start timer, the next race).
+- A TV screen (Big-screen mode, `/tv/CODE`, 3 Dec 2026) sends `tv:watch` instead: the same room news, no login, never a place in a race; at most `TV_SCREENS_PER_ROOM` screens per room (counted in the one server's memory).
 - The full event list is in the [code map](02-code-map.md#sockets).
 
 **The race's sound (28 Oct 2026).**
@@ -175,6 +176,7 @@ There is no separate staging server. Vercel makes a preview build for every bran
 | `REPLAY_TRIM` | no | Replays kept 30 days (`src/game/replayRetention.js`, 27 Oct 2026): unset (the default) the daily job only logs what it would delete (`[replays] DRY RUN: … would be deleted`); `on` deletes them. Results are never deleted |
 | `PAYMENTS_TEST` | never in production | `true`: instant fake payments, for local development |
 | `RACE_COUNTDOWN_MS`, `RACE_START_SHOW_MS` (4000: the start show's extra countdown in rooms and Quick race, the flyover's 4 s; 26 Oct 2026), `RACE_MIN_DURATION_MS`, `RACE_MAX_DURATION_MS`, `RACE_DEFAULT_MARBLES`, `RACE_TICK_RATE_HZ`, `RACE_NEXT_DELAY_MS` | no | Race timing defaults (see the root README) |
+| `TV_SCREENS_PER_ROOM` | no | Big-screen mode (3 Dec 2026): how many TV screens (`/tv/CODE`) may watch one friend room at a time. Default 5 |
 | `RAILWAY_GIT_COMMIT_SHA`, `SOURCE_COMMIT` | set by the platform | Shown on `/health` as the commit, when known |
 
 ### Vercel (website)

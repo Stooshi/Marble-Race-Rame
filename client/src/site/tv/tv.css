@@ -1,0 +1,98 @@
+/* Big-screen mode (/tv/CODE, TvPage.jsx; Moses, 3 Dec 2026): a TV, laptop or tablet, full screen, nothing to press.
+   One dark look (a TV room), sized from the screen's width, so a 1080p TV and a 4K one show the same picture,
+   sharp on both. */
+html.is-tv, html.is-tv body { margin: 0; height: 100%; overflow: hidden; background: #0B1020; cursor: none; }
+html.is-tv #root { height: 100%; }
+
+.tv {
+  --tv-u: calc(100vw / 96); /* (20 px on a 1920-wide screen, 40 px on 3840) */
+  --tv-navy: #0B1020;
+  --tv-card: #161E38;
+  --tv-line: rgba(242, 244, 248, 0.14);
+  --tv-text: #F2F4F8;
+  --tv-soft: #AAB3CC;
+  --tv-yellow: #FFD21F;
+  --tv-orange: #FF7A1A;
+  position: fixed; inset: 0; overflow: hidden;
+  background: radial-gradient(120% 80% at 50% 0%, #24305A 0%, var(--tv-navy) 62%);
+  color: var(--tv-text);
+  font-family: var(--ms-sans, 'Source Sans 3', system-ui, sans-serif);
+  font-size: calc(var(--tv-u) * 1.2);
+}
+@media (min-aspect-ratio: 16/9) { .tv { --tv-u: calc(100vh / 54); } } /* (a wider screen: sized from its height) */
+
+.tv__eyebrow { display: block; font-family: var(--ms-cond, 'Barlow Condensed', sans-serif); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tv-orange); font-size: calc(var(--tv-u) * 1.1); }
+.tv__title { margin: calc(var(--tv-u) * 0.3) 0 0; font-family: 'Lilita One', var(--ms-cond, sans-serif); font-weight: 400; line-height: 1.02; font-size: calc(var(--tv-u) * 3.4); text-wrap: balance; }
+.tv__text { margin: calc(var(--tv-u) * 0.8) 0 0; color: var(--tv-soft); font-size: calc(var(--tv-u) * 1.4); }
+.tv__logo { font-family: 'Lilita One', sans-serif; font-size: calc(var(--tv-u) * 2.2); line-height: 1; white-space: nowrap; }
+.tv__logo-i { position: relative; display: inline-block; }
+.tv__logo-dot { position: absolute; left: 50%; top: -0.12em; width: 0.32em; height: 0.32em; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0%, var(--tv-yellow) 30%, #E8580C 100%); }
+.tv__sound {
+  position: absolute; z-index: 30; right: calc(var(--tv-u) * 1.5); bottom: calc(var(--tv-u) * 1.5);
+  padding: calc(var(--tv-u) * 0.45) calc(var(--tv-u) * 0.9); border-radius: 999px;
+  background: rgba(11, 16, 32, 0.78); border: 1px solid var(--tv-line); color: var(--tv-soft); font-size: calc(var(--tv-u) * 0.95);
+}
+
+.tv--message { display: grid; place-content: center; justify-items: center; text-align: center; padding: calc(var(--tv-u) * 4); }
+.tv--message .tv__title { margin-top: calc(var(--tv-u) * 2); }
+
+/* The waiting room */
+.tv-wait { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr auto; gap: calc(var(--tv-u) * 1.6); padding: calc(var(--tv-u) * 2.2) calc(var(--tv-u) * 3); box-sizing: border-box; }
+.tv-wait__top { display: flex; align-items: center; justify-content: space-between; }
+.tv-wait__room { font-size: calc(var(--tv-u) * 1.5); color: var(--tv-soft); }
+.tv-wait__room strong { color: var(--tv-text); letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+.tv-wait__main { display: grid; grid-template-columns: 1.15fr 1fr; gap: calc(var(--tv-u) * 2.4); min-height: 0; }
+.tv-wait__track { position: relative; display: grid; align-content: end; min-height: 0; border-radius: calc(var(--tv-u) * 1.2); overflow: hidden; background: var(--tv-card); }
+.tv-wait__pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tv-wait__next { position: relative; padding: calc(var(--tv-u) * 1.6) calc(var(--tv-u) * 1.8); background: linear-gradient(transparent, rgba(11, 16, 32, 0.92) 40%); }
+.tv-wait__when { margin: calc(var(--tv-u) * 0.5) 0 0; font-size: calc(var(--tv-u) * 1.6); color: var(--tv-soft); }
+.tv-wait__when strong { color: var(--tv-yellow); font-variant-numeric: tabular-nums; }
+.tv-wait__players { display: grid; grid-template-rows: auto 1fr; gap: calc(var(--tv-u) * 0.8); min-height: 0; }
+.tv-wait__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: min-content; gap: calc(var(--tv-u) * 0.6) calc(var(--tv-u) * 1.2); align-content: start; overflow: hidden; }
+.tv-wait__player { display: flex; align-items: center; gap: calc(var(--tv-u) * 0.7); min-width: 0; padding: calc(var(--tv-u) * 0.45) calc(var(--tv-u) * 0.7); border-radius: calc(var(--tv-u) * 0.6); background: var(--tv-card); }
+.tv-wait__player .marble-ball { width: calc(var(--tv-u) * 2.6) !important; height: calc(var(--tv-u) * 2.6) !important; flex: none; }
+.tv-wait__name { font-weight: 700; font-size: calc(var(--tv-u) * 1.3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv-wait__host { margin-left: auto; flex: none; font-size: calc(var(--tv-u) * 0.8); font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tv-navy); background: var(--tv-yellow); border-radius: 999px; padding: 0.15em 0.6em; }
+.tv-wait__join { display: flex; align-items: center; gap: calc(var(--tv-u) * 1.2); }
+.tv-wait__qr { width: calc(var(--tv-u) * 6); height: calc(var(--tv-u) * 6); border-radius: calc(var(--tv-u) * 0.4); background: #fff; }
+.tv-wait__link { font-size: calc(var(--tv-u) * 1.8); font-weight: 800; letter-spacing: 0.01em; }
+
+/* The race: the 3D view on the whole screen (as html.is-race-full does on a phone), its overlays sized for a TV */
+.tv-race { position: absolute; inset: 0; }
+.tv-race .live3d { position: absolute; inset: 0; }
+.tv-race .preview3d__stage { position: absolute; inset: 0; height: auto; min-height: 0; border: 0; border-radius: 0; }
+.tv-race .segmented--camera, .tv-race .race-skip, .tv-race .replay3d__nowplaying { display: none !important; }
+/* The view's own overlays (the position tower, the clock, the corner camera, the finish) are drawn in px for a phone
+   or a computer: on a TV they are zoomed with the screen, the same size on a 1080p TV and a 4K one, never stretched. */
+.tv-race .cornerview__swap { display: none; }
+/* (The corner camera is drawn into the race's own canvas at the box's place, so it is sized, not zoomed.) */
+.tv-race .cornerview { left: calc(var(--tv-u) * 0.8); bottom: calc(var(--tv-u) * 0.8); width: calc(var(--tv-u) * 15); border-width: calc(var(--tv-u) * 0.1); cursor: none; }
+@media (min-width: 1600px) {
+  .tv-race .replay3d__standings, .tv-race .replay3d__clock, .tv-race .replay3d__speed, .tv-race .cornerview__label,
+  .tv-race .replay3d__countdownwrap, .tv-race .replay3d__tvstanding, .tv-race .finish__banner, .tv-race .finish__ticker, .tv-race .finish__medals { zoom: 1.5; }
+}
+@media (min-width: 3200px) {
+  .tv-race .replay3d__standings, .tv-race .replay3d__clock, .tv-race .replay3d__speed, .tv-race .cornerview__label,
+  .tv-race .replay3d__countdownwrap, .tv-race .replay3d__tvstanding, .tv-race .finish__banner, .tv-race .finish__ticker, .tv-race .finish__medals { zoom: 3; }
+}
+
+/* The podium */
+.tv-podium {
+  position: absolute; inset: 0; z-index: 20; display: grid; align-content: center; justify-items: center; text-align: center;
+  background: radial-gradient(110% 80% at 50% 20%, #24305A 0%, var(--tv-navy) 65%);
+  animation: tv-in 0.5s ease-out both;
+}
+.tv-podium .tv__title { color: var(--tv-yellow); font-size: calc(var(--tv-u) * 4.2); }
+.tv-podium__row { display: grid; grid-template-columns: repeat(3, calc(var(--tv-u) * 18)); align-items: end; gap: calc(var(--tv-u) * 1.2); margin-top: calc(var(--tv-u) * 2.4); }
+.tv-podium__col { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.tv-podium__col .marble-ball { width: calc(var(--tv-u) * 6.4) !important; height: calc(var(--tv-u) * 6.4) !important; }
+.tv-podium__col--1 .marble-ball { width: calc(var(--tv-u) * 8.4) !important; height: calc(var(--tv-u) * 8.4) !important; }
+.tv-podium__name { margin-top: calc(var(--tv-u) * 0.8); font-weight: 800; font-size: calc(var(--tv-u) * 1.7); line-height: 1.1; max-width: 100%; text-wrap: balance; }
+.tv-podium__col--1 .tv-podium__name { color: var(--tv-yellow); font-size: calc(var(--tv-u) * 2); }
+.tv-podium__time { margin: calc(var(--tv-u) * 0.2) 0 calc(var(--tv-u) * 0.8); color: var(--tv-soft); font-size: calc(var(--tv-u) * 1.3); font-variant-numeric: tabular-nums; }
+.tv-podium__step { width: 100%; display: flex; justify-content: center; padding-top: calc(var(--tv-u) * 0.8); border-radius: calc(var(--tv-u) * 0.7) calc(var(--tv-u) * 0.7) 0 0; background: linear-gradient(#2C3A6A, #1A2240); border-top: calc(var(--tv-u) * 0.35) solid var(--tv-orange); font-family: 'Lilita One', sans-serif; font-size: calc(var(--tv-u) * 5); color: var(--tv-yellow); line-height: 1; }
+.tv-podium__col--1 .tv-podium__step { height: calc(var(--tv-u) * 13); border-top-color: var(--tv-yellow); }
+.tv-podium__col--2 .tv-podium__step { height: calc(var(--tv-u) * 9.5); }
+.tv-podium__col--3 .tv-podium__step { height: calc(var(--tv-u) * 7); }
+@keyframes tv-in { from { opacity: 0; transform: scale(1.02); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tv-podium { animation: none; } }

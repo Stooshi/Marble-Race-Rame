@@ -71,6 +71,8 @@ module.exports = Object.freeze({
   isProduction,
   isTest: env === 'test',
   port: int('PORT', 5000),
+  // Big-screen mode (/tv/CODE, 3 Dec 2026): at most this many TV screens watch one friend room at a time.
+  tvScreensPerRoom: int('TV_SCREENS_PER_ROOM', 5),
   corsOrigin: corsCheck,
   siteOrigins,
   publicSiteUrl,

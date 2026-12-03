@@ -11,4 +11,5 @@ Disallow: /pass/reminder
 Disallow: /confirm-email
 Disallow: /play/
 Disallow: /r/
+Disallow: /tv/
 Sitemap: https://marblespins.com/sitemap.xml

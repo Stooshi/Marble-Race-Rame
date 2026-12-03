@@ -11,6 +11,7 @@ import { RoomPrivacy, useRacer, useTracks } from './RaceFlow';
 import pushSwitch from '../../shared/push.json';
 import { NAME_NOT_ALLOWED, checkName } from '../../shared/nameFilter';
 import { preloadScene } from '../../three/scenePool';
+import ShowOnTv from '../tv/ShowOnTv';
 
 /**
  * The host invites friends with a notification on their phone (once push is switched on,
@@ -405,6 +406,7 @@ export default function RoomPage() {
             ? `Friends open the link or scan the code before it starts: no account needed, up to ${view.room.size} players.`
             : `Friends open the link or scan the code: no account needed, up to ${view.room.size} players. The room stays open for two hours after the last race.`}</p>}
           {me?.isHost && open && <PushInvites code={code} />}
+          {open && !quick && <ShowOnTv code={code} />}
         </section>
       </div>
     </div>

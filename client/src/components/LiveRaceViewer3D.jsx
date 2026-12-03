@@ -86,6 +86,7 @@ export default function LiveRaceViewer3D({
   meta, sample, frame, startsAt, countdownMs = COUNTDOWN_MS, highlight = NOBODY, footer = null,
   finishes = NONE, complete = false, clock = null, next = null, canSkip = false,
   track = null, onPrepared = null, holdBack = null, lagNow = null, intro = false, raceId = null, takeStreamed = null,
+  broadcast = false,
 }) {
   // (A scene the room page built during the wait, for this race: taken over, not built again.)
   const { wrapRef, canvasRef, sceneRef, status, failure, fail, adopted } = useTrackScene({ adoptFor: raceId });
@@ -174,7 +175,10 @@ export default function LiveRaceViewer3D({
     return () => { live = false; };
   }, [status, theTrack?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
   const meter = useFrameMeter();
-  const tv = useTvMoments();
+  const tvSetting = useTvMoments();
+  // Big-screen mode (/tv/CODE, 3 Dec 2026): the broadcast look on a TV, no controls. The leader camera with the TV
+  // moments always on, and none of the buttons (camera, skip). Looks only.
+  const tv = broadcast ? { on: true, toggle: () => {} } : tvSetting;
   useEffect(() => { sceneRef.current?.setTvMoments(tv.on); }, [tv.on, sceneRef, status]);
   const dirty = useRef(true);
 
@@ -496,8 +500,8 @@ export default function LiveRaceViewer3D({
           </>
         )}
       </div>
-      <SkipToResults show={show} allowed={canSkip} onSkip={show.skip} />
-      <div className="segmented segmented--camera" role="group" aria-label="Camera" hidden={phase !== 'race'}>
+      {!broadcast && <SkipToResults show={show} allowed={canSkip} onSkip={show.skip} />}
+      <div className="segmented segmented--camera" role="group" aria-label="Camera" hidden={broadcast || phase !== 'race'}>
         <button type="button" aria-pressed={camera === 'follow' && follow === 'leader'} onClick={() => { setFollow('leader'); setCamera('follow'); }}>
           <span className="ms-wide-only">Follow the leader</span><span className="ms-narrow-only">Leader</span>
         </button>

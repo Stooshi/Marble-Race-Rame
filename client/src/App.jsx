@@ -63,6 +63,8 @@ const LandingV2Preview = lazy(() => importOrReload(() => import('./site/pages/La
 const PhysicsPreview = lazy(() => importOrReload(() => import('./pages/PhysicsPreview')));
 // The back office (/admin): its own chunk, never linked from the site; the server checks every request.
 const AdminApp = lazy(() => importOrReload(() => import('./admin/AdminApp')));
+// Big-screen mode (/tv/CODE, 3 Dec 2026): a friend room's races on a TV, full screen, no header, footer or menus.
+const TvPage = lazy(() => importOrReload(() => import('./site/tv/TvPage')));
 
 // (The router's navigate, for a tapped notification: set on every draw.)
 const navigateRef = { current: null };
@@ -93,6 +95,15 @@ export default function App() {
   useSoundUnlock((pathname === '/' && !isAuthenticated) || admin);
   if (admin) {
     return <Suspense fallback={<div className="page"><Spinner /></div>}><AdminApp /></Suspense>;
+  }
+  if (pathname.startsWith('/tv/')) {
+    return (
+      <ErrorBoundary resetKey={pathname}>
+        <Suspense fallback={null}>
+          <Routes><Route path="/tv/:code" element={<TvPage />} /><Route path="*" element={<NotFound />} /></Routes>
+        </Suspense>
+      </ErrorBoundary>
+    );
   }
   return (
     <SavePromptProvider>
