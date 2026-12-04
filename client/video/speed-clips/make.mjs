@@ -58,7 +58,9 @@ export async function make(n, clips, cards, out) {
     beats += s.beats;
     const end = round(beatAt(beats));
     const len = round(end - t);
-    if (len < 1.5 - 1e-6 || len > 3 + 1e-6) throw new Error(`shot ${k} lasts ${len.toFixed(2)} s: cuts are 1.5–3 s`);
+    // (Cuts are 1.5–3 s; the backward-facing shot (`back`, videos 4–6, Moses 3 Dec 2026) runs 3–5 s.)
+    const [lo, hi] = s.back ? [3, 5] : [1.5, 3];
+    if (len < lo - 1e-6 || len > hi + 1e-6) throw new Error(`shot ${k} lasts ${len.toFixed(2)} s: ${s.back ? 'the backward shot runs 3–5 s' : 'cuts are 1.5–3 s'}`);
     const f = path.join(dir, `shot${k}.mp4`);
     const src = path.join(clips, `${s.clip}.mp4`);
     if (s.from + len > dur(src) + 1e-3) throw new Error(`shot ${k}: ${s.clip} is ${dur(src)} s, not enough from ${s.from}`);
