@@ -282,8 +282,11 @@ a.ms-chip:hover { text-decoration: none; border-color: var(--ms-muted); }
 .ms-footer__nav a { color: var(--ms-soft); }
 .ms-footer__link { background: none; border: 0; padding: 0; color: var(--ms-soft); font: inherit; cursor: pointer; text-decoration: none; }
 .ms-footer__link:hover, .ms-footer__link:focus-visible { color: var(--ms-text); text-decoration: underline; }
-.ms-footer__stores { margin-left: auto; }
-@media (max-width: 720px) { .ms-footer__stores { margin-left: 0; } } /* (phones: in line with the rest of the footer) */
+/* The footer's badges (Moses, 4 Dec 2026): on a computer left-aligned under the company line, before the build line;
+   on a phone where they were, last. */
+.ms-footer__stores { flex-basis: 100%; }
+@media (min-width: 721px) { .ms-footer__build { order: 1; } }
+.ms-stores--bottom { flex-basis: 100%; }
 /* The official store badges (StoreBadges.jsx): the files as Apple and Google publish them, the same height, their clear space kept. */
 .ms-stores { display: grid; gap: 10px; justify-items: start; min-width: 0; }
 .ms-stores__line { font-family: var(--ms-cond); font-weight: 800; font-size: 1.05rem; letter-spacing: .02em; color: var(--ms-text, inherit); }
