@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { adminApi, saveCsv } from './adminApi';
 import { BASE, Card, Icon, Pill, ReasonAction, Rows, when } from './Crm';
+import { RACE_TRACKS, TRACK_SECONDS } from '../sound/engine';
 
 /**
  * The CRM's Tools (Moses, 17 Nov 2026: the rest of the classic back office, moved): four tabs, each behind its own
@@ -10,12 +11,14 @@ import { BASE, Card, Icon, Pill, ReasonAction, Rows, when } from './Crm';
  *   gift-codes  Gift codes (gift-codes:read; making and switching off: gift-codes:make)
  *   economy     Economy (reports:read): coins earned, bought and spent, sales, possible farming
  *   emails      Email list (emails:read): who said yes to news by email; the CSV export is audited
+ *   music       Race music (reports:read; Moses, 4 Dec 2026): every tune the races pick from, to play by ear
  */
 export const TOOLS = [
   { key: 'names', title: 'Name reports', need: 'names:moderate' },
   { key: 'gift-codes', title: 'Gift codes', need: 'gift-codes:read' },
   { key: 'economy', title: 'Economy', need: 'reports:read' },
   { key: 'emails', title: 'Email list', need: 'emails:read' },
+  { key: 'music', title: 'Race music', need: 'reports:read' },
 ];
 const n = (v) => Number(v ?? 0).toLocaleString('en-GB');
 const customer = (id, label) => <Link to={`${BASE}/customers/${id}`}>{label}</Link>;
@@ -42,6 +45,7 @@ export function ToolsPage({ tab, sub, can }) {
       {cur?.key === 'gift-codes' && (sub ? <GiftCode id={sub} can={can} /> : <GiftCodes can={can} />)}
       {cur?.key === 'economy' && <Economy />}
       {cur?.key === 'emails' && <EmailList />}
+      {cur?.key === 'music' && <RaceMusic />}
     </div>
   );
 }
@@ -352,6 +356,42 @@ function EmailList() {
       {d.data && <p><b>{n(d.data.count)}</b> players.</p>}
       <ReasonAction label="Export the list (CSV)" confirm="Export" run={exportCsv} />
       {d.data && <Rows head={['Email', 'Player', 'Age', 'Since']} rows={d.data.players.map((p) => [p.email, `@${p.username}`, p.age_group ?? '–', when(p.since)])} />}
+    </Card>
+  );
+}
+
+// ── Race music ───────────────────────────────────────────────────────────────
+
+/**
+ * Race music (Moses, 4 Dec 2026: "a simple way to check by ear"): the tunes the races pick from, straight from the
+ * game's own list (RACE_TRACKS, sound/engine.js: shuffled rounds of all of them, never the same tune twice in a row),
+ * each with its RACE MUSIC number (music-inbox/), its file and a player. The same files the website and the apps
+ * play: /audio/tune-N.webm where the browser plays WebM (Opus), else .m4a (the apps always play the .m4a). In a race,
+ * an admin account sees "♪ RACE MUSIC N" in the race screen's top right (components/NowPlaying.jsx).
+ */
+const tuneLabel = (t) => t.replace(/^tune-(\d+)$/, 'RACE MUSIC $1'); // (as components/NowPlaying.jsx shows it in a race)
+function RaceMusic() {
+  const [format, setFormat] = useState('m4a');
+  return (
+    <Card title={`Race music (${RACE_TRACKS.length} tunes)`} actions={(
+      <div className="crm-chips" role="group" aria-label="File">
+        {['m4a', 'webm'].map((f) => <button key={f} type="button" aria-pressed={format === f} onClick={() => setFormat(f)}>{f === 'm4a' ? 'M4A (apps, Safari)' : 'WebM (Chrome, Firefox)'}</button>)}
+      </div>
+    )}>
+      <p className="crm-muted">Every race picks one of these at random, in shuffled rounds of all {RACE_TRACKS.length}. To hear which one is on in a race, log in to the game with an admin account: the race screen shows "♪ RACE MUSIC N" at the top right.</p>
+      <table className="crm-table">
+        <thead><tr><th>Music</th><th>File</th><th>Loop</th><th>Play</th></tr></thead>
+        <tbody>
+          {RACE_TRACKS.map((t) => (
+            <tr key={t}>
+              <td><b>{tuneLabel(t)}</b></td>
+              <td><code>/audio/{t}.{format}</code></td>
+              <td>{TRACK_SECONDS[t]?.toFixed(1)} s</td>
+              <td><audio controls preload="none" src={`/audio/${t}.${format}`} aria-label={`Play ${tuneLabel(t)}`} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </Card>
   );
 }
