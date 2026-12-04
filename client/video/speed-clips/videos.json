@@ -145,5 +145,134 @@
         4
       ]
     ]
+  },
+  "4": {
+    "music": {
+      "tune": "tune-7",
+      "beat": 0.4644,
+      "firstBeat": 5.712,
+      "start": 4.512
+    },
+    "shots": [
+      {
+        "clip": "v4-como-back",
+        "from": 0.0,
+        "beats": 9,
+        "back": true
+      },
+      {
+        "clip": "v4-everest",
+        "from": 0.2,
+        "beats": 5
+      },
+      {
+        "clip": "v4-irrawaddy",
+        "from": 0.2,
+        "beats": 5
+      },
+      {
+        "clip": "v4-stockholm",
+        "from": 0.2,
+        "beats": 5
+      }
+    ],
+    "lines": [
+      [
+        "Here they come 👀",
+        0,
+        0
+      ],
+      [
+        "Is your marble in front?",
+        1,
+        3
+      ]
+    ]
+  },
+  "5": {
+    "music": {
+      "tune": "tune-10",
+      "beat": 0.4876,
+      "firstBeat": 4.876,
+      "start": 3.676
+    },
+    "shots": [
+      {
+        "clip": "v5-frostmere",
+        "from": 0.2,
+        "beats": 5
+      },
+      {
+        "clip": "v5-hongkong",
+        "from": 0.2,
+        "beats": 5
+      },
+      {
+        "clip": "v5-okavango-back",
+        "from": 0.0,
+        "beats": 7,
+        "back": true
+      },
+      {
+        "clip": "v5-bavarian",
+        "from": 0.2,
+        "beats": 5
+      }
+    ],
+    "lines": [
+      [
+        "Race your friends",
+        0,
+        1
+      ],
+      [
+        "Make it a championship",
+        2,
+        3
+      ]
+    ]
+  },
+  "6": {
+    "music": {
+      "tune": "tune-11",
+      "beat": 0.8591,
+      "firstBeat": 4.365,
+      "start": 3.165
+    },
+    "shots": [
+      {
+        "clip": "v6-nairobi",
+        "from": 0.2,
+        "beats": 3
+      },
+      {
+        "clip": "v6-mekong-back",
+        "from": 0.0,
+        "beats": 5,
+        "back": true
+      },
+      {
+        "clip": "v6-kopaonik",
+        "from": 0.2,
+        "beats": 3
+      },
+      {
+        "clip": "v6-saopaulo",
+        "from": 0.2,
+        "beats": 3
+      }
+    ],
+    "lines": [
+      [
+        "Who's leading your league?",
+        0,
+        1
+      ],
+      [
+        "Find out tonight",
+        2,
+        3
+      ]
+    ]
   }
 }
