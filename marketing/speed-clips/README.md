@@ -1,4 +1,4 @@
-# Speed clips (Moses, 3 Dec 2026)
+# Speed clips (Moses, 3 and 4 Dec 2026)
 
 Three short marketing videos, vertical 1080×1920, 30 fps, H.264 High + AAC 48 kHz stereo. **Not posted**: they wait for Moses's OK.
 
@@ -23,3 +23,21 @@ The races were picked by `scripts/collision-pick.js --hard` (the biggest pile-up
 Stills (`stills/`): per video, the intro, the middle, the last speed shot and the end card.
 
 The game's own billboards appear in some shots ("MARBLE SPINS", "NEW MARBLES: Fresh colours and finishes every season", "CLIMB THE LADDER"): no prices, codes or free coins.
+
+## Videos 4–6 (4 Dec 2026): the backward-facing camera
+
+| File | Length | Lines | Music |
+|---|---|---|---|
+| `speed-clip-4.mp4` | 14.6 s | "Here they come 👀" → "Is your marble in front?" | RACE MUSIC 7 (`tune-7`, 129 bpm) |
+| `speed-clip-5.mp4` | 13.9 s | "Race your friends" → "Make it a championship" | RACE MUSIC 10 (`tune-10`, 123 bpm) |
+| `speed-clip-6.mp4` | 14.9 s | "Who's leading your league?" → "Find out tonight" | RACE MUSIC 11 (`tune-11`, 70 bpm in half time) |
+
+The same intro, end card, badges and rules as videos 1–3. Each has one backward-facing shot (3.4–3.8 s): the camera rides on the track 20 m ahead of the race's front marble, 3 m above it, looking back as all 20 marbles race at the lens in the first seconds of the race; video 4 opens on it. The other shots are the biggest pile-ups in the first part of a race (`collision-pick.js --hard --p 0.04-0.22`), the chase camera as before, hard cuts on the beat.
+
+| Video | Shots, in order (race seed) |
+|---|---|
+| 4 | **Lake Como Villa Run, backward (1002948)**, Everest Icefall Run (923758), Irrawaddy Balloon Dawn (1010867), Stockholm Marble Grand Prix (10742543) |
+| 5 | Frostmere Marble Grand Prix (11088032), Hong Kong Crossing (1264275), **Okavango Park, backward (915839)**, Bavarian Castle Run (1248437) |
+| 6 | Nairobi Marble Grand Prix (11029652), **Mekong Market Spins, backward (1137571)**, Kopaonik Spins (1026705), São Paulo Rain Circuit (995029) |
+
+Stills: `clip4-…` to `clip6-…` (intro, the backward shot, the last speed shot, the end card).

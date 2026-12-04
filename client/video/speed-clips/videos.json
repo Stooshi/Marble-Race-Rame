@@ -157,12 +157,12 @@
       {
         "clip": "v4-como-back",
         "from": 0.0,
-        "beats": 9,
+        "beats": 8,
         "back": true
       },
       {
         "clip": "v4-everest",
-        "from": 0.2,
+        "from": 0.6,
         "beats": 5
       },
       {
@@ -214,9 +214,9 @@
         "back": true
       },
       {
-        "clip": "v5-bavarian",
-        "from": 0.2,
-        "beats": 5
+        "clip": "v5-bavarian-b",
+        "from": 0.0,
+        "beats": 4
       }
     ],
     "lines": [
@@ -241,14 +241,14 @@
     },
     "shots": [
       {
-        "clip": "v6-nairobi",
-        "from": 0.2,
+        "clip": "v6-nairobi-b",
+        "from": 0.0,
         "beats": 3
       },
       {
         "clip": "v6-mekong-back",
         "from": 0.0,
-        "beats": 5,
+        "beats": 4,
         "back": true
       },
       {
