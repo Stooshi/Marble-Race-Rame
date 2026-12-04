@@ -274,5 +274,224 @@
         3
       ]
     ]
+  },
+  "7": {
+    "music": {
+      "tune": "tune-9",
+      "beat": 0.428,
+      "firstBeat": 6.681,
+      "start": 5.481
+    },
+    "shots": [
+      {
+        "clip": "v7-marrakesh-back",
+        "from": 0.0,
+        "beats": 8,
+        "back": true
+      },
+      {
+        "clip": "v9-niagara",
+        "from": 0.2,
+        "beats": 6
+      },
+      {
+        "clip": "v7-wadi",
+        "from": 0.2,
+        "beats": 6
+      },
+      {
+        "clip": "v7-amalfi",
+        "from": 0.2,
+        "beats": 6
+      }
+    ],
+    "lines": [
+      [
+        "Pick your marble",
+        0,
+        1
+      ],
+      [
+        "Beat your friends",
+        2,
+        3
+      ]
+    ],
+    "twoRows": true
+  },
+  "8": {
+    "music": {
+      "tune": "tune-10",
+      "beat": 0.484,
+      "firstBeat": 14.292,
+      "start": 13.092
+    },
+    "shots": [
+      {
+        "clip": "v8-vatna",
+        "from": 1.0,
+        "beats": 4
+      },
+      {
+        "clip": "v8-congo",
+        "from": 0.2,
+        "beats": 5
+      },
+      {
+        "clip": "v8-taroko",
+        "from": 0.0,
+        "beats": 4
+      },
+      {
+        "clip": "v8-yellowstone",
+        "from": 0.05,
+        "beats": 6
+      }
+    ],
+    "lines": [
+      [
+        "Every race is a fight for first",
+        0,
+        1
+      ],
+      [
+        "Are you in?",
+        2,
+        3
+      ]
+    ],
+    "twoRows": true
+  },
+  "9": {
+    "music": {
+      "tune": "tune-12",
+      "beat": 0.465,
+      "firstBeat": 8.94,
+      "start": 7.74
+    },
+    "shots": [
+      {
+        "clip": "v9-rwenzori-l0",
+        "from": 0.1,
+        "beats": 6
+      },
+      {
+        "clip": "v9-amalfi-back",
+        "from": 0.0,
+        "beats": 8,
+        "back": true
+      },
+      {
+        "clip": "v9-marrakesh",
+        "from": 0.2,
+        "beats": 6
+      },
+      {
+        "clip": "v10-yellowstone",
+        "from": 0.1,
+        "beats": 6
+      }
+    ],
+    "lines": [
+      [
+        "Your friends. Your league.",
+        0,
+        1
+      ],
+      [
+        "Your championship",
+        2,
+        3
+      ]
+    ],
+    "twoRows": true
+  },
+  "10": {
+    "music": {
+      "tune": "tune-13",
+      "beat": 0.429,
+      "firstBeat": 8.601,
+      "start": 7.401
+    },
+    "shots": [
+      {
+        "clip": "v11-vatna-back",
+        "from": 0.0,
+        "beats": 8,
+        "back": true
+      },
+      {
+        "clip": "v10-rwenzori",
+        "from": 1.25,
+        "beats": 4
+      },
+      {
+        "clip": "v10-congo",
+        "from": 0.2,
+        "beats": 6
+      },
+      {
+        "clip": "v11-taroko",
+        "from": 0.2,
+        "beats": 6
+      }
+    ],
+    "lines": [
+      [
+        "Only one marble wins",
+        0,
+        1
+      ],
+      [
+        "Will it be yours?",
+        2,
+        3
+      ]
+    ],
+    "twoRows": true
+  },
+  "11": {
+    "music": {
+      "tune": "tune-14",
+      "beat": 0.441,
+      "firstBeat": 11.865,
+      "start": 10.665
+    },
+    "shots": [
+      {
+        "clip": "v11-niagara-back",
+        "from": 0.0,
+        "beats": 8,
+        "back": true
+      },
+      {
+        "clip": "v11-wadi",
+        "from": 0.2,
+        "beats": 6
+      },
+      {
+        "clip": "v11-amalfi",
+        "from": 0.3,
+        "beats": 6
+      },
+      {
+        "clip": "v11-yellowstone",
+        "from": 0.2,
+        "beats": 6
+      }
+    ],
+    "lines": [
+      [
+        "Race. Compete. Win.",
+        0,
+        1
+      ],
+      [
+        "Bragging rights on the line",
+        2,
+        3
+      ]
+    ],
+    "twoRows": true
   }
 }

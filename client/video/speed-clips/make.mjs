@@ -28,6 +28,16 @@ export const SHOT_CHASE = { back: 7, up: 3, ahead: 4, fov: 64 };
 // ([text, first shot, last shot], shots counted from 0).
 export const VIDEOS = JSON.parse(fs.readFileSync(path.join(here, 'videos.json'), 'utf8'));
 
+// A long line (videos 7–11: "Every race is a fight for first") goes on two rows at the full size rather than one row
+// shrunk to fit (a video's `twoRows`): split at the space nearest its middle. Still one line on screen at a time.
+export function twoRows(text, max = 18) {
+  if (text.length <= max || !text.includes(' ')) return text;
+  const mid = text.length / 2;
+  let at = -1;
+  for (let i = 0; i < text.length; i += 1) if (text[i] === ' ' && (at < 0 || Math.abs(i - mid) < Math.abs(at - mid))) at = i;
+  return `${text.slice(0, at)}<br>${text.slice(at + 1)}`;
+}
+
 const run = (a) => execFileSync('ffmpeg', ['-y', '-v', 'error', ...a], { stdio: 'inherit' });
 const V = ['-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-profile:v', 'high', '-level:v', '4.0'];
 const round = (x) => Math.round(x * FPS) / FPS; // (cuts on whole frames)
@@ -93,7 +103,7 @@ export async function make(n, clips, cards, out) {
       const b = (b0 + 1 < shotStarts.length ? shotStarts[b0 + 1] : speedEnd) - 0.05;
       lineTimes.push([text, +a.toFixed(2), +b.toFixed(2)]);
       const p = path.join(dir, `line${j}.png`);
-      await shoot(browser, W, H, captionHtml(W, H, text, v.lineTop ?? 330, 1.5), p);
+      await shoot(browser, W, H, captionHtml(W, H, v.twoRows ? twoRows(text) : text, v.lineTop ?? 330, 1.5), p);
       ins.push('-loop', '1', '-framerate', String(FPS), '-t', total.toFixed(3), '-i', p);
       fl.push(`[${j + 1}:v]format=rgba,fade=t=in:st=${a.toFixed(3)}:d=0.15:alpha=1,fade=t=out:st=${(b - 0.15).toFixed(3)}:d=0.15:alpha=1[c${j}]`, `${last}[c${j}]overlay=0:0:enable='between(t,${a.toFixed(3)},${b.toFixed(3)})'[v${j}]`);
       last = `[v${j}]`;

@@ -220,7 +220,7 @@ One row per video. Keep at least the last 7 days. The YouTube Shorts copies coun
 | 2026-11-24 | 20:00 (Moses's order) | TikTok + Instagram + YouTube Short (vertical only) | Thrill: Munich Tent Roof Run, seed 50490979 (1 of 1,600 seeds passed); the loop by the tower with 8 marbles, then the last stretch; winner gate 18 by 0.003 s, 3 within 0.036 s (5 within 0.396 s); 4 overtakes, 2 collision moments | LEAGUE | "Pick your marble. Trust your gut." · "Your friends think they'd win…" · "Prove them wrong." · end card "Start a league. Race your friends." / "marblespins.com" |
 | 2026-11-27 | 20:00 (Moses's order) | TikTok + Instagram + YouTube Short (vertical only) | Pack breakout: Helsinki Tower Lap, seed 1956749 (60 seeds on each of Helsinki, Rome, Brussels and Doha; Munich left out, used 24 Nov): the front 9 within ~12 m, 10 place swaps, then one marble (entry 3) breaks out from 13.3 s; race 3.4–14.5 s, then 1.5 s of it at half speed (the gap 3.4 → 4.6 m), 17.1 s in all | PACK | "20 marbles. One pack." · "Who breaks out first?" · "Is it yours?" · end card "Pick your marble." / "marblespins.com" |
 
-## The 13 tracks (Moses, 3 Dec 2026, standing for ALL videos and ads)
+## The 13 tracks (Moses, 3 Dec 2026, standing for ALL videos and ads), and list 2 (4 Dec 2026)
 
 Every video and ad uses **only these 13 tracks**, never one picked at random. The exact names in the game, with their slugs:
 
@@ -237,6 +237,18 @@ Every video and ad uses **only these 13 tracks**, never one picked at random. Th
 11. Kopaonik Spins (`kopaonik-spins`)
 12. Stockholm Marble Grand Prix (`stockholm-marble-grand-prix`)
 13. Nairobi Marble Grand Prix (`nairobi-marble-grand-prix`)
+
+**List 2 (Moses, 4 Dec 2026): tracks 14–22**, used the same way and under the same rules (list 1 and list 2 together make the tracks allowed in videos and ads):
+
+14. Niagara Cube Falls (`niagara-cube-falls`)
+15. Vatnajökull Blue Cave (`vatnajokull-blue-cave`)
+16. Rwenzori Moss Glaciers (`rwenzori-moss-glaciers`)
+17. Marrakesh Cube Souk (`marrakesh-cube-souk`)
+18. Yellowstone Frost Run (`yellowstone-frost-run`)
+19. Wadi Mujib Burst (`wadi-mujib-burst`)
+20. Taroko Marble Gorge (`taroko-marble-gorge`)
+21. Amalfi Coast Run (`amalfi-coast-run`)
+22. Congo Rapids Burst (`congo-rapids-burst`)
 
 - **Within a video,** each shot is on a different track from the list.
 - **Across videos,** rotate through the list so the same few don't keep coming back. The last section, "Tracks already used in a video", is the rotation log: add each video's tracks to it.
