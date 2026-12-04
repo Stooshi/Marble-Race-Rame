@@ -9,6 +9,7 @@ import {
   AmbientLight, BackSide, BoxGeometry, CanvasTexture, Color, NearestFilter, DirectionalLight, DoubleSide, Float32BufferAttribute, Fog,
   FrontSide, Group, HemisphereLight, Mesh, MeshBasicMaterial, MeshLambertMaterial, PerspectiveCamera, PlaneGeometry,
   Box3, BufferGeometry, Frustum, Matrix4, Plane, Scene, SphereGeometry, SRGBColorSpace, Vector3, WebGLRenderer,
+  OrthographicCamera, WebGLRenderTarget,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { buildCenterline, buildTrackGeometry, TRACK_STYLE } from './trackModel';
@@ -35,6 +36,7 @@ import { buildHolidayLayer } from './holidayLayer';
 import { apronStyle, buildFinishApron } from './finishApron';
 import { WINNER_MS } from '../utils/finishShow';
 import { CHEER_NEAR } from './scenery/grandPrix';
+import { SIDE, createSideDirector, createSidePace } from './sideCams';
 
 const LEADER_MARGIN = 3; // metres: the follow camera only switches to a new leader that is clearly ahead
 const SCENERY_LAYER = 1;  // scenery is drawn in the big view only (the small corner view skips it, for speed)
@@ -383,6 +385,10 @@ export class TrackScene {
     this.inset = followRig(new PerspectiveCamera(50, 4 / 3, 0.3, 3000));
     this.insetRect = null; // { x, y, width, height } in CSS pixels from the canvas's top left
     this.insetOn = false;
+    // Big-screen mode's side views (./sideCams.js; Moses, 4 Dec 2026): small live views beside the big picture,
+    // each its own follow camera on the race behind the leaders, drawn into a picture of its own at SIDE.fps and
+    // SIDE.scale, then laid over the canvas every frame (setSideViews).
+    this.sides = [];
   }
 
   /** Sky, haze, light and ground for a track's theme (see themes.js). */
@@ -994,7 +1000,108 @@ export class TrackScene {
         this.insetIndex = k;
       }
     }
+    this.updateSides(frame, dt);
     this.render();
+  }
+
+  /**
+   * Big-screen mode's side views: one rect per view ({ x, y, width, height }, CSS pixels from the canvas's top
+   * left), or [] for none. Each gets a follow camera and a picture of its own (drawn at SIDE.scale of its pixels).
+   */
+  setSideViews(rects = []) {
+    const ratio = this.renderer.getPixelRatio();
+    const same = rects.length === this.sides.length && rects.every((r, k) => ['x', 'y', 'width', 'height'].every((q) => r[q] === this.sides[k].rect[q]));
+    if (same) return;
+    while (this.sides.length > rects.length) {
+      const side = this.sides.pop();
+      side.target.dispose();
+      side.mesh.geometry.dispose();
+      side.mesh.material.dispose();
+      this.sideBlit?.scene.remove(side.mesh);
+    }
+    if (!this.sideBlit) {
+      const camera = new OrthographicCamera(0, 1, 0, -1, -1, 1);
+      this.sideBlit = { scene: new Scene(), camera };
+    }
+    const far = Math.min(SIDE.far, this.trackMesh ? this.trackMesh.geometry.boundingSphere.radius * 10 : 3000);
+    rects.forEach((rect, k) => {
+      const w = Math.max(16, Math.round(rect.width * ratio * SIDE.scale));
+      const h = Math.max(16, Math.round(rect.height * ratio * SIDE.scale));
+      let side = this.sides[k];
+      if (!side) {
+        const camera = new PerspectiveCamera(50, rect.width / rect.height, 0.3, far);
+        camera.layers.enable(SCENERY_LAYER); // (on a TV the views are big enough to want their landscape)
+        const rig = followRig(camera);
+        rig.closer = SIDE.closer;
+        const target = new WebGLRenderTarget(w, h, { samples: 4 });
+        const mesh = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: target.texture, depthTest: false, depthWrite: false }));
+        mesh.visible = false;
+        this.sideBlit.scene.add(mesh);
+        side = { rig, target, mesh, rect, drawn: false, dirty: false, nextAt: 0, slot: null };
+        this.sides[k] = side;
+      } else if (side.target.width !== w || side.target.height !== h) {
+        side.target.setSize(w, h);
+      }
+      side.rect = { ...rect };
+      side.rig.camera.aspect = rect.width / rect.height;
+      side.rig.camera.far = far;
+      side.rig.camera.updateProjectionMatrix();
+      side.mesh.scale.set(rect.width, rect.height, 1);
+      side.mesh.position.set(rect.x + rect.width / 2, -(rect.y + rect.height / 2), 0);
+    });
+    if (rects.length && !this.sideDirector) this.sideDirector = createSideDirector();
+    if (rects.length && !this.sidePace) this.sidePace = createSidePace();
+    this.render();
+  }
+
+  /** How many side views the screen keeps up with now (SIDE.start to start with; see sideCams.js createSidePace). */
+  sideCount() {
+    return this.sidePace?.count ?? SIDE.start;
+  }
+
+  /** What each side view shows: [{ index, label }] (null for a view with nothing to show yet). */
+  sideInfo() {
+    return this.sides.map((side) => (side.slot?.index !== null && side.slot?.index !== undefined && side.drawn ? { index: side.slot.index, label: side.slot.label } : null));
+  }
+
+  /** The track's rise per metre at a distance along it (negative: falling), over 10 m. */
+  gradeAt(metres) {
+    const { samples, segments } = this.centerline;
+    const arc = this.channel?.arc ?? (this.arcLength ||= this.measureArc());
+    const y = (m) => {
+      const f = Math.min(1, Math.max(0, m / arc)) * segments;
+      const i = Math.min(segments - 1, Math.floor(f));
+      return samples[i].pos.y + (samples[i + 1].pos.y - samples[i].pos.y) * (f - i);
+    };
+    return (y(metres + 5) - y(metres - 5)) / 10;
+  }
+
+  /** The side views' cameras, each moved on only when its picture is next due (SIDE.fps), in turn. */
+  updateSides(frame, dt) {
+    if (!this.sides.length || this.cameraMode !== 'follow' || !this.marbles || !(frame.t >= 0)) {
+      for (const side of this.sides) { side.mesh.visible = false; side.rig.ready = false; }
+      return;
+    }
+    const arc = this.channel?.arc ?? (this.arcLength ||= this.measureArc());
+    const slots = this.sideDirector.step(frame, { arc, gradeAt: (m) => this.gradeAt(m), count: this.sides.length });
+    const now = performance.now();
+    const every = 1000 / SIDE.fps;
+    this.sides.forEach((side, k) => {
+      const slot = slots[k];
+      side.slot = slot;
+      side.wait = (side.wait ?? 0) + dt;
+      if (!slot || slot.index === null) { side.mesh.visible = false; return; }
+      if (slot.cut) { side.rig.ready = false; side.nextAt = 0; }
+      // (The views take turns: each due SIDE.fps times a second, spread over the frames between.)
+      if (!side.nextAt) side.nextAt = now + (k * every) / this.sides.length;
+      if (now < side.nextAt && side.rig.ready) return;
+      const at = this.marbles.positionOf(slot.index);
+      if (!at) return;
+      this.updateFollowCamera(at, frame.p[slot.index] ?? 0, side.wait, side.rig);
+      side.wait = 0;
+      side.dirty = true;
+      side.nextAt = Math.max(side.nextAt + every, now);
+    });
   }
 
   /**
@@ -1579,7 +1686,7 @@ export class TrackScene {
       const k = Math.min(1, Math.max(0, (past + FINISH_FROM) / (FINISH_FROM + FINISH_TO)));
       finish = rig.holdFinish ? 1 : k * k * (3 - 2 * k);
     }
-    const { camera: desired, target, roadTop, clearAbove, level, sight } = this.followPose(at, progress, (rig === this.inset ? INSET_CLOSER : 1) * (rig.push ?? 1), reach, finish);
+    const { camera: desired, target, roadTop, clearAbove, level, sight } = this.followPose(at, progress, (rig.closer ?? (rig === this.inset ? INSET_CLOSER : 1)) * (rig.push ?? 1), reach, finish);
     // A loop: the camera swings out beside it, level, and watches its marble go round.
     const loop = this.channel?.loops?.length ? loopView(this.centerline, this.channel, Math.min(1, Math.max(0, progress)) * this.channel.arc) : null;
     if (loop && loop.w > 0) {
@@ -1688,8 +1795,55 @@ export class TrackScene {
         r.setScissorTest(false);
         r.setViewport(0, 0, this.size.width, this.size.height);
       }
+      if (this.sides.length) this.drawSides(now);
     };
     requestAnimationFrame(draw);
+  }
+
+  /**
+   * Big-screen mode's side views: each one due is drawn into its own picture (lower resolution, SIDE.fps), then
+   * every view's latest picture is laid over the canvas at its box (one draw call each). The frame rate decides how
+   * many views the screen keeps (sidePace).
+   */
+  drawSides(now) {
+    const r = this.renderer;
+    const live = this.sides.filter((side) => side.slot && side.slot.index !== null && this.cameraMode === 'follow');
+    if (!live.length) { for (const side of this.sides) side.mesh.visible = false; return; }
+    if (this.sidePace) {
+      const fps = (this.drawn ?? []).filter((t) => t > now - 1000).length;
+      // (The screen's own rate, from before the views came on: a 30 Hz screen is not a slow one.)
+      if (!this.sideRefreshSet) { this.sideRefreshSet = true; if (fps >= 20) this.sidePace.setRefresh(Math.min(240, fps)); }
+      this.sidePace.step(now, fps);
+    }
+    const cut = Boolean(this.finishCutOn);
+    this.finishCut?.set(this.roofless());
+    // (The sky dome, far out round the track, is brought inside a view's shorter reach, round its camera, for its picture.)
+    const skyAt = this.sky.position.clone();
+    const skyScale = this.sky.scale.x;
+    for (const side of live) {
+      if (!side.dirty) continue;
+      side.dirty = false;
+      this.sky.position.copy(side.rig.camera.position);
+      this.sky.scale.setScalar(side.rig.camera.far * 0.9);
+      const before = r.info.render.triangles; // (the counts add up over the frame's views: renderer.info.autoReset is off)
+      r.setRenderTarget(side.target);
+      r.render(this.scene, side.rig.camera);
+      side.drawn = true;
+      side.triangles = r.info.render.triangles - before; // (for the frame-rate counter, ?fps=1)
+    }
+    r.setRenderTarget(null);
+    this.sky.position.copy(skyAt);
+    this.sky.scale.setScalar(skyScale);
+    this.finishCut?.set(cut);
+    for (const side of this.sides) side.mesh.visible = side.drawn && live.includes(side);
+    const { camera } = this.sideBlit;
+    camera.right = this.size.width;
+    camera.bottom = -this.size.height;
+    camera.updateProjectionMatrix();
+    const auto = r.autoClear;
+    r.autoClear = false;
+    r.render(this.sideBlit.scene, camera);
+    r.autoClear = auto;
   }
 
   /**
@@ -1761,6 +1915,8 @@ export class TrackScene {
       triangles,
       lite: this.lite,
       scenery: this.sceneryOn,
+      sides: this.sides.filter((side) => side.mesh.visible).length, // (big-screen mode's side views drawn now)
+      sideTriangles: this.sides.reduce((n, side) => n + (side.mesh.visible ? side.triangles ?? 0 : 0), 0),
     };
   }
 
@@ -1794,6 +1950,7 @@ export class TrackScene {
 
   dispose() {
     this.disposed = true;
+    this.setSideViews([]);
     this.glow.dispose();
     this.clearRace();
     this.clearTrack();

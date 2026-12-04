@@ -44,6 +44,7 @@ export default function FrameMeter({ sceneRef }) {
       <strong className={level}>{stats.fps} fps</strong>
       <span>slowest {stats.worstMs} ms</span>
       <span>hold-ups {stats.hitches}</span>
+      {stats.sides ? <span>{stats.sides} side views · {Math.round((stats.sideTriangles ?? 0) / 1000)}k</span> : null}
       <span>{stats.lite ? 'phone' : 'full'}{stats.scenery === false ? ' · no scenery' : ''} · {stats.pixelRatio}× · {Math.round(stats.triangles / 1000)}k</span>
     </div>
   );

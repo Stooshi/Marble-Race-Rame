@@ -8,6 +8,7 @@ import MarbleBall from './MarbleBall';
 import CpuTag from './CpuTag';
 import SceneFailure from './SceneFailure';
 import CornerView, { cornerFollow, followedNow, followLabel } from './CornerView';
+import SideViews from './SideViews';
 import { Spinner } from './Status';
 import { formatTime } from '../utils/format';
 import { COUNTDOWN_MS } from '../three/startCamera';
@@ -82,6 +83,12 @@ export function holdFor(go, countdownMs, now = Date.now()) {
  * countdown, its beeps and the gates opening always show from the start, and then catches up
  * (`lagNow()`).
  */
+// (Big-screen mode: /tv/CODE?fps=1 shows the frame-rate counter, to measure a TV or laptop; there are no buttons there.)
+const FPS_PARAM = typeof window !== 'undefined' && /[?&]fps=1\b/.test(window.location?.search ?? '');
+// (…and ?sides=0–4 holds the side views at that many, to measure each; otherwise the screen decides.)
+const SIDES_MATCH = typeof window !== 'undefined' ? window.location?.search?.match(/[?&]sides=([0-4])\b/) : null;
+const SIDES_PARAM = SIDES_MATCH ? Number(SIDES_MATCH[1]) : null; // (0: none, to measure the big picture alone)
+
 export default function LiveRaceViewer3D({
   meta, sample, frame, startsAt, countdownMs = COUNTDOWN_MS, highlight = NOBODY, footer = null,
   finishes = NONE, complete = false, clock = null, next = null, canSkip = false,
@@ -295,7 +302,8 @@ export default function LiveRaceViewer3D({
   const followRef = useRef(follow);
   followRef.current = follow === 'leader' && finishing ? 'arriving' : follow;
   // The small corner view follows the other one of leader / my marble (none in the whole-track view).
-  const inset = camera === 'follow' && !finishing ? cornerFollow(follow, highlight) : null;
+  // (Big-screen mode: no corner view; the side views instead, SideViews, Moses 4 Dec 2026.)
+  const inset = camera === 'follow' && !finishing && !broadcast ? cornerFollow(follow, highlight) : null;
   const insetRef = useRef(inset);
   insetRef.current = inset;
   // Skipping the flyover: the countdown starts now (the hold shortened, the beeps re-timed).
@@ -477,7 +485,8 @@ export default function LiveRaceViewer3D({
               marble={entries[insetIndex]?.marble}
               onSwap={swapViews}
             />
-            {meter.on && <FrameMeter sceneRef={sceneRef} />}
+            {broadcast && <SideViews sceneRef={sceneRef} ready={built} fixed={SIDES_PARAM} visible={phase === 'race' && show.phase === 'racing' && gone} entries={entries} />}
+            {(meter.on || (broadcast && FPS_PARAM)) && <FrameMeter sceneRef={sceneRef} />}
             {tv.on && <TvStanding sceneRef={sceneRef} />}
             <FinishShow show={show} finishes={finishes} entries={entries} mine={highlight} raceId={meta?.raceId} trackName={meta?.track?.name} next={next} />
             {show.phase === 'racing' && !gone && phase === 'race' && <YourGate entries={entries} mine={highlight} />}
