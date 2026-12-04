@@ -81,9 +81,11 @@ export const HIT_PEAK_DB = -1.5;
 export const PAD_LEVEL = 0.25;
 /**
  * The race tunes (Moses, 4 Nov 2026, from his computer test: all 12 about 3 dB lower; round 2 the same day: 8 dB
- * lower in all than before that day, 0.398): each tune voice plays at this gain on the music bus, on the website and in the apps alike. (The ceremony song is unchanged.)
+ * lower in all than before that day, 0.398; Moses, 4 Dec 2026: "raise the music a little against the sound effects in
+ * races", about +3 dB, 0.398 x 10^(3/20) = 0.562, 5 dB under the music level): each tune voice plays at this gain on the
+ * music bus, on the website and in the apps alike. (The ceremony song, the effects and the speed pad's dip are unchanged.)
  */
-export const TUNE_LEVEL = 0.398;
+export const TUNE_LEVEL = 0.562;
 /** While a sound that dips the music plays (the speed pad), the music dips by this much more (-6 dB). */
 export const DUCK = 0.5;
 /** How many upcoming tunes are kept loaded (this race's and the next race's). */
