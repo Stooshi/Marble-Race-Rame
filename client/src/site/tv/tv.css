@@ -59,21 +59,44 @@ html.is-tv #root { height: 100%; }
 
 /* The race: the 3D view on the whole screen (as html.is-race-full does on a phone), its overlays sized for a TV */
 .tv-race { position: absolute; inset: 0; }
-.tv-race .live3d { position: absolute; inset: 0; }
+.tv-race .live3d { position: absolute; inset: 0; font-size: 24px; } /* (the overlays' own size, zoomed below with the screen: not .tv's, which already grows with it, or a 4K screen's clock came out twice as big) */
 .tv-race .preview3d__stage { position: absolute; inset: 0; height: auto; min-height: 0; border: 0; border-radius: 0; }
 .tv-race .segmented--camera, .tv-race .race-skip, .tv-race .replay3d__nowplaying { display: none !important; }
 /* The view's own overlays (the position tower, the clock, the corner camera, the finish) are drawn in px for a phone
    or a computer: on a TV they are zoomed with the screen, the same size on a 1080p TV and a 4K one, never stretched. */
 .tv-race .cornerview__swap { display: none; }
-/* (The corner camera is drawn into the race's own canvas at the box's place, so it is sized, not zoomed.) */
-.tv-race .cornerview { left: calc(var(--tv-u) * 0.8); bottom: calc(var(--tv-u) * 0.8); width: calc(var(--tv-u) * 15); border-width: calc(var(--tv-u) * 0.1); cursor: none; }
+/* The side views (Moses, 4 Dec 2026; components/SideViews.jsx): a column on the right of the big picture, under the
+   race clock, of up to four small live views of the race behind the leaders. The scene draws each view into its box
+   (so they are sized, not zoomed); the frame and the label are drawn here. (The old corner view is gone on a TV.) */
+.tv-race .sideviews {
+  position: absolute; z-index: 3; right: calc(var(--tv-u) * 0.8); top: calc(var(--tv-u) * 3.4); bottom: calc(var(--tv-u) * 0.8);
+  width: calc(var(--tv-u) * 21); display: flex; flex-direction: column; justify-content: center; gap: calc(var(--tv-u) * 0.5);
+  pointer-events: none;
+}
+.tv-race .sideviews__box {
+  position: relative; flex: none; width: 100%; aspect-ratio: 16 / 9; box-sizing: border-box; overflow: hidden;
+  border: calc(var(--tv-u) * 0.12) solid rgba(242, 244, 248, 0.9); border-radius: calc(var(--tv-u) * 0.35);
+  box-shadow: 0 calc(var(--tv-u) * 0.15) calc(var(--tv-u) * 0.6) rgba(0, 0, 0, 0.45);
+}
+.tv-race .sideviews__box.is-empty { border-color: rgba(242, 244, 248, 0.25); background: rgba(11, 16, 32, 0.55); }
+.tv-race .sideviews__label {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: calc(var(--tv-u) * 0.35);
+  padding: calc(var(--tv-u) * 0.2) calc(var(--tv-u) * 0.45); background: linear-gradient(transparent, rgba(11, 16, 32, 0.88) 35%);
+  color: var(--tv-text); font-size: calc(var(--tv-u) * 0.78); font-weight: 700; line-height: 1.2; white-space: nowrap;
+}
+.tv-race .sideviews__label .marble-ball { width: calc(var(--tv-u) * 0.85) !important; height: calc(var(--tv-u) * 0.85) !important; flex: none; }
+.tv-race .sideviews__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tv-race .sideviews__why { margin-left: auto; flex: none; color: var(--tv-yellow); font-family: var(--ms-cond, 'Barlow Condensed', sans-serif); font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; }
+/* (The speed and the frame-rate counter, ?fps=1, move to the bottom left, clear of the views.) */
+.tv-race .replay3d__speed { right: auto; left: 8px; }
+.tv-race .frame-meter { top: auto; right: auto; left: 8px; bottom: 56px; align-items: flex-start; }
 @media (min-width: 1600px) {
   .tv-race .replay3d__standings, .tv-race .replay3d__clock, .tv-race .replay3d__speed, .tv-race .cornerview__label,
-  .tv-race .replay3d__countdownwrap, .tv-race .replay3d__tvstanding, .tv-race .finish__banner, .tv-race .finish__ticker, .tv-race .finish__medals { zoom: 1.5; }
+  .tv-race .replay3d__countdownwrap, .tv-race .replay3d__tvstanding, .tv-race .finish__banner, .tv-race .finish__ticker, .tv-race .finish__medals, .tv-race .frame-meter { zoom: 1.5; }
 }
 @media (min-width: 3200px) {
   .tv-race .replay3d__standings, .tv-race .replay3d__clock, .tv-race .replay3d__speed, .tv-race .cornerview__label,
-  .tv-race .replay3d__countdownwrap, .tv-race .replay3d__tvstanding, .tv-race .finish__banner, .tv-race .finish__ticker, .tv-race .finish__medals { zoom: 3; }
+  .tv-race .replay3d__countdownwrap, .tv-race .replay3d__tvstanding, .tv-race .finish__banner, .tv-race .finish__ticker, .tv-race .finish__medals, .tv-race .frame-meter { zoom: 3; }
 }
 
 /* The podium */
