@@ -41,3 +41,27 @@ The music (Moses, 4 Dec 2026): three of RACE MUSIC 8–14, the fastest and stead
 | 6 | Nairobi Marble Grand Prix (11029652), **Mekong Market Spins, backward (1137571)**, Kopaonik Spins (1026705), São Paulo Rain Circuit (995029) |
 
 Stills: `clip4-…` to `clip6-…` (intro, the backward shot, the last speed shot, the end card).
+
+## Videos 7–11 (4 Dec 2026): list 2's tracks
+
+| File | Length | Lines | Music |
+|---|---|---|---|
+| `speed-clip-7.mp4` | 14.8 s | "Pick your marble" → "Beat your friends" | RACE MUSIC 9 (`tune-9`, 140 bpm) |
+| `speed-clip-8.mp4` | 12.9 s | "Every race is a fight for first" → "Are you in?" | RACE MUSIC 10 (`tune-10`, 124 bpm) |
+| `speed-clip-9.mp4` | 15.9 s | "Your friends. Your league." → "Your championship" | RACE MUSIC 12 (`tune-12`, 129 bpm) |
+| `speed-clip-10.mp4` | 13.6 s | "Only one marble wins" → "Will it be yours?" | RACE MUSIC 13 (`tune-13`, 140 bpm) |
+| `speed-clip-11.mp4` | 15.1 s | "Race. Compete. Win." → "Bragging rights on the line" | RACE MUSIC 14 (`tune-14`, 136 bpm) |
+
+Only the 9 tracks of list 2 (`client/video/DAILY-ORDER.md`, tracks 14–22), each in at least one video, a different track in each shot, never named on screen. The music (Moses, 4 Dec 2026): RACE MUSIC 8–14, a different tune in each video, 8, 11 and 14 avoided where the others cut well: with five videos and four others, RACE MUSIC 14 comes back once (the steadiest of the three), from a different part of the tune than videos 2 and 6. RACE MUSIC 9, 10 and 13 got constant beat grids (`beats.json`: their tempo and phase fitted to the onsets; librosa's tracker drifted on 10 and 13). Every cut on a beat. The same intro, end card, badges and rules as before. Longer lines go on two rows at full size (`videos.json` `twoRows`), still one line at a time. Four videos have a backward-facing shot (3.0–3.7 s); the other shots are the biggest pile-ups in the first part of a race (`collision-pick.js --hard`), chase camera, 1.7–2.9 s.
+
+| Video | Shots, in order (race seed) |
+|---|---|
+| 7 | **Marrakesh Cube Souk, backward (2242543)**, Niagara Cube Falls (1666300), Wadi Mujib Burst (1351384), Amalfi Coast Run (979191) |
+| 8 | Vatnajökull Blue Cave (1090057), Congo Rapids Burst (1343465), Taroko Marble Gorge (3742543, "The narrows"), Yellowstone Frost Run (900001) |
+| 9 | Rwenzori Moss Glaciers (1137571, from the pile-up's moment: the camera clears a gantry), **Amalfi Coast Run, backward (1737571)**, Marrakesh Cube Souk (3305895, past the souk arcade), Yellowstone Frost Run (1666300) |
+| 10 | **Yellowstone Frost Run, backward (4511789)**, Rwenzori Moss Glaciers (1800923, after the gantry), Congo Rapids Burst (1571272), Taroko Marble Gorge (3179191, "Drop to the river") |
+| 11 | **Niagara Cube Falls, backward (3027627)**, Wadi Mujib Burst (3750462), Amalfi Coast Run (3948437), Yellowstone Frost Run (3607920) |
+
+Left out after a look: shots where the chase camera passes through Marrakesh's souk arcade, Vatnajökull's ice cave or Rwenzori's gantry at the start, thin shots on Taroko and Niagara, and backward shots where the leader had broken away (Wadi Mujib's boost launch, Taroko, Vatnajökull, Congo).
+
+Stills: `clip7-…` to `clip11-…` (the intro, the backward shot or the middle, the last speed shot, the end card).

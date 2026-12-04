@@ -415,9 +415,9 @@
     },
     "shots": [
       {
-        "clip": "v11-vatna-back",
+        "clip": "v10-yellowstone-back",
         "from": 0.0,
-        "beats": 8,
+        "beats": 7,
         "back": true
       },
       {
