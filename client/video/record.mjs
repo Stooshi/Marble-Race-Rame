@@ -234,7 +234,7 @@ export async function record({ variant = 'A', opening = 'old', text = null, slug
             if (ov.results) r.results(ov.results.k, ov.results);
             if (ov.resultsTall) r.resultsTall(ov.resultsTall.k, ov.resultsTall);
           }
-        }, [{ type: sh.type, eye: sh.eye, follow: sh.follow, fov: sh.fov, members: sh.members, saveAim: sh.saveAim, useAim: sh.useAim, shot: sh.shot, back: sh.back, up: sh.up, ahead: sh.ahead, side: sh.side, lead: sh.lead }, t, step, textAt(plan.texts, v), pod, rows, ov]);
+        }, [{ type: sh.type, eye: sh.eye, follow: sh.follow, fov: sh.fov, members: sh.members, saveAim: sh.saveAim, useAim: sh.useAim, shot: sh.shot, back: sh.back, up: sh.up, ahead: sh.ahead, side: sh.side, lead: sh.lead, along: sh.along }, t, step, textAt(plan.texts, v), pod, rows, ov]);
         if (plan.counter) {
           const c = plan.counter.find((x) => v >= x.at && v < x.at + x.dur);
           await page.evaluate((c) => { const el = document.getElementById('counter'); el.textContent = c?.text ?? ''; el.style.opacity = c ? '1' : '0'; }, c ?? null);
