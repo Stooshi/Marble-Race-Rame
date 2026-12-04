@@ -80,7 +80,7 @@ export default function LandingPage({ v2 = false }) {
             <h1 className="ms-landing__h1">Don't just watch marble races. Race them.</h1>
           </div>
           <div style={{ display: 'grid', gap: 14, flexBasis: 380 }}>
-            <p className="ms-lede" style={{ margin: 0 }}>Pick your marble, drop it into a 20-marble race on {v2 ? `one of ${words.replace(/ tracks$/, ' wild tracks')}` : `one of ${total ? `${total} wild tracks` : 'dozens of wild tracks'}`}, and beat your friends. {isNativeApp() ? 'Free to play.' : 'Free, in your browser, no download.'}</p>
+            <p className="ms-lede" style={{ margin: 0 }}>Pick your marble, drop it into a 20-marble race on {v2 ? `one of ${words.replace(/ tracks$/, ' wild tracks')}` : `one of ${total ? `${total} wild tracks` : 'dozens of wild tracks'}`}, and beat your friends. {isNativeApp() ? 'Free to play.' : 'Free in your browser, or get the app.'}</p>
             <div className="ms-row">
               <Link to="/play/start?quick=1" className="ms-btn ms-btn--primary ms-btn--lg">PLAY NOW, FREE</Link>
               <Link to="/play/friends" className="ms-btn ms-btn--lg ms-btn--ghost">Race with friends</Link>
@@ -200,6 +200,8 @@ export default function LandingPage({ v2 = false }) {
         <div className="ms-hero" style={{ justifyContent: 'space-between' }}>
           <h2 className="ms-landing__h2" style={{ flex: '1 1 300px' }}>The next race starts soon.</h2>
           <Link to="/play/start?quick=1" className="ms-btn ms-btn--primary ms-btn--lg" style={{ flex: '0 0 auto' }}>PLAY NOW, FREE</Link>
+          {/* (The official store badges under it too: the website only, never inside the apps; StoreBadges.jsx.) */}
+          <StoreBadges height={40} className="ms-stores--bottom" />
         </div>
       </section>
     </div>

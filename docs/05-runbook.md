@@ -419,7 +419,7 @@ Built and **switched off twice**: the apps don't ask until `client/src/shared/pu
   - Google: `https://play.google.com/store/apps/details?id=com.marblespins.app`.
   - An empty link hides its badge.
   - The badges are Apple's and Google's own files, unchanged (`client/public/badges/`), at the same height with each one's clear space (`site/StoreBadges.jsx`).
-  - They show under the landing page's call to action and in the footer of every page. The phone's own store comes first (iPhone: Apple; Android: Google); a computer shows Apple, then Google.
+  - They show under the landing page's call to action, in its closing "The next race starts soon." box, and in the footer of every page (on a computer left-aligned under the company line; on a phone last). The phone's own store comes first (iPhone: Apple; Android: Google); a computer shows Apple, then Google.
   - The apps never show them.
 - **iPhone silent switch:** the app uses an "ambient" audio session, so the switch mutes the game's music and sounds and the player's own music keeps playing. Since the native audio plugin (28 Oct 2026) the game sets it with `NativeAudio.configure({ focus: false })` at start-up (the plugin itself would choose "playback", which ignores the switch). Check it on a real iPhone after each app build (switch on and off during a race, and with Spotify or Apple Music playing).
 
