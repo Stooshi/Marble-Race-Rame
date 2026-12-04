@@ -148,10 +148,10 @@
   },
   "4": {
     "music": {
-      "tune": "tune-7",
-      "beat": 0.4644,
-      "firstBeat": 5.712,
-      "start": 4.512
+      "tune": "tune-11",
+      "beat": 0.4412,
+      "firstBeat": 4.365,
+      "start": 3.165
     },
     "shots": [
       {
@@ -162,18 +162,18 @@
       },
       {
         "clip": "v4-everest",
-        "from": 0.6,
-        "beats": 5
+        "from": 0.4,
+        "beats": 6
       },
       {
         "clip": "v4-irrawaddy",
         "from": 0.2,
-        "beats": 5
+        "beats": 6
       },
       {
         "clip": "v4-stockholm",
         "from": 0.2,
-        "beats": 5
+        "beats": 6
       }
     ],
     "lines": [
@@ -191,26 +191,26 @@
   },
   "5": {
     "music": {
-      "tune": "tune-10",
-      "beat": 0.4876,
-      "firstBeat": 4.876,
-      "start": 3.676
+      "tune": "tune-8",
+      "beat": 0.418,
+      "firstBeat": 6.037,
+      "start": 4.837
     },
     "shots": [
       {
         "clip": "v5-frostmere",
         "from": 0.2,
-        "beats": 5
+        "beats": 6
       },
       {
         "clip": "v5-hongkong",
         "from": 0.2,
-        "beats": 5
+        "beats": 6
       },
       {
         "clip": "v5-okavango-back",
         "from": 0.0,
-        "beats": 7,
+        "beats": 8,
         "back": true
       },
       {
@@ -234,32 +234,32 @@
   },
   "6": {
     "music": {
-      "tune": "tune-11",
-      "beat": 0.8591,
-      "firstBeat": 4.365,
-      "start": 3.165
+      "tune": "tune-14",
+      "beat": 0.44118,
+      "firstBeat": 4.853,
+      "start": 3.653
     },
     "shots": [
       {
         "clip": "v6-nairobi-b",
         "from": 0.0,
-        "beats": 3
+        "beats": 6
       },
       {
         "clip": "v6-mekong-back",
         "from": 0.0,
-        "beats": 4,
+        "beats": 8,
         "back": true
       },
       {
         "clip": "v6-kopaonik",
         "from": 0.2,
-        "beats": 3
+        "beats": 6
       },
       {
         "clip": "v6-saopaulo",
         "from": 0.2,
-        "beats": 3
+        "beats": 6
       }
     ],
     "lines": [

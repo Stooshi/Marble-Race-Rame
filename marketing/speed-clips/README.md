@@ -28,11 +28,11 @@ The game's own billboards appear in some shots ("MARBLE SPINS", "NEW MARBLES: Fr
 
 | File | Length | Lines | Music |
 |---|---|---|---|
-| `speed-clip-4.mp4` | 14.6 s | "Here they come 👀" → "Is your marble in front?" | RACE MUSIC 7 (`tune-7`, 129 bpm) |
-| `speed-clip-5.mp4` | 13.9 s | "Race your friends" → "Make it a championship" | RACE MUSIC 10 (`tune-10`, 123 bpm) |
-| `speed-clip-6.mp4` | 14.9 s | "Who's leading your league?" → "Find out tonight" | RACE MUSIC 11 (`tune-11`, 70 bpm in half time) |
+| `speed-clip-4.mp4` | 14.9 s | "Here they come 👀" → "Is your marble in front?" | RACE MUSIC 11 (`tune-11`, 136 bpm) |
+| `speed-clip-5.mp4` | 14.0 s | "Race your friends" → "Make it a championship" | RACE MUSIC 8 (`tune-8`, 144 bpm) |
+| `speed-clip-6.mp4` | 15.1 s | "Who's leading your league?" → "Find out tonight" | RACE MUSIC 14 (`tune-14`, 136 bpm) |
 
-The same intro, end card, badges and rules as videos 1–3. Each has one backward-facing shot (3.4–3.8 s): the camera rides on the track 20 m ahead of the race's front marble, 3 m above it, looking back as all 20 marbles race at the lens in the first seconds of the race; video 4 opens on it. The other shots are the biggest pile-ups in the first part of a race (`collision-pick.js --hard --p 0.04-0.22`), the chase camera as before, hard cuts on the beat.
+The music (Moses, 4 Dec 2026): three of RACE MUSIC 8–14, the fastest and steadiest for speed footage; every cut on a beat (within 16 ms). The same intro, end card, badges and rules as videos 1–3. Each has one backward-facing shot (3.4–3.8 s): the camera rides on the track 20 m ahead of the race's front marble, 3 m above it, looking back as all 20 marbles race at the lens in the first seconds of the race; video 4 opens on it. The other shots are the biggest pile-ups in the first part of a race (`collision-pick.js --hard --p 0.04-0.22`), the chase camera as before, hard cuts on the beat.
 
 | Video | Shots, in order (race seed) |
 |---|---|
