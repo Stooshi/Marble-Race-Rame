@@ -415,7 +415,7 @@ Built and **switched off twice**: the apps don't ask until `client/src/shared/pu
 
 - **Start a season:** add a row to the `seasons` table with a data update (`key`, `name`, `starts_at`, `ends_at`, `free_from`, `badge_top`) and deploy the server. The "This season" board, the season name and the days left follow its dates by themselves (`src/routes/scoreboard.js` `currentSeason`; the Holiday Season 2026 is in that table). Only when no season in the table is on or has ended is `season` in `client/src/shared/economy.json` used (`number`, `startsAt`, `endsAt`, e.g. `2026-11-01T00:00:00Z`; all empty today, 25 Oct 2026): set it, push, and deploy the server too (it reads the same file).
 - **App Store / Google Play badges on the website:** each store page's https link is in `client/src/shared/storeLinks.json`.
-  - Apple: `https://apps.apple.com/app/id<Apple ID>`.
+  - Apple: `https://apps.apple.com/app/id<Apple ID>` (set 4 Dec 2026: Apple ID 6833831381).
   - Google: `https://play.google.com/store/apps/details?id=com.marblespins.app`.
   - An empty link hides its badge.
   - The badges are Apple's and Google's own files, unchanged (`client/public/badges/`), at the same height with each one's clear space (`site/StoreBadges.jsx`).

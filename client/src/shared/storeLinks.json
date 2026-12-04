@@ -1,5 +1,5 @@
 {
   "note": "The app store pages, shown as the official badges on the landing page (under the main call to action) and in the website's footer (src/site/StoreBadges.jsx); an empty link hides its badge. Never shown inside the apps. Apple: https://apps.apple.com/app/id<Apple ID from App Store Connect>; Google: the Android package (client/capacitor.config.json appId).",
-  "appStore": "",
+  "appStore": "https://apps.apple.com/app/id6833831381",
   "googlePlay": "https://play.google.com/store/apps/details?id=com.marblespins.app"
 }
