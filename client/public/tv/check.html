@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Marble Spins TV check</title>
+<!--
+  The TV check (Moses, 5 Dec 2026): opened in a TV's own web browser (Samsung, LG, Google TV, …), it shows whether
+  that TV can run the big-screen race page: the browser and its engine, whether the game's code can run there, 3D
+  (WebGL and WebGL 2, the graphics chip), a 20 s 3D speed test, sound (pressed with the remote) and the remote's keys.
+  One plain file, on purpose: no build step and old-style JavaScript only (var, function, XMLHttpRequest; no =>, let,
+  const, classes or template strings), so even a 2016 TV browser reads it and reports what it can't do instead of
+  showing a blank page. client/test/tvCheck.test.js keeps it that way. Looks only: it changes nothing anywhere.
+-->
+<style>
+  :root { --bg: #0d1420; --panel: #162133; --line: #2a3a55; --fg: #f2f5fa; --dim: #a9b6cc; --ok: #4fd1a5; --bad: #ff8a65; --warn: #ffd166; --focus: #ffd166; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { padding: 1.6vw 3vw; font-size: 1.3vw; line-height: 1.3; }
+  h1 { font-size: 2.4vw; margin: 0 0 0.3vw; }
+  .lead { color: var(--dim); margin: 0 0 0.8vw; }
+  .grid { display: table; width: 100%; border-collapse: separate; border-spacing: 0 0.3vw; }
+  .row { display: table-row; }
+  .row > div { display: table-cell; padding: 0.4vw 0.9vw; background: var(--panel); vertical-align: middle; }
+  .row > div:first-child { width: 30%; color: var(--dim); border-radius: 0.5vw 0 0 0.5vw; }
+  .row > div:last-child { border-radius: 0 0.5vw 0.5vw 0; }
+  .ok { color: var(--ok); font-weight: 700; }
+  .bad { color: var(--bad); font-weight: 700; }
+  .warn { color: var(--warn); font-weight: 700; }
+  .small { font-size: 1vw; color: var(--dim); word-break: break-all; }
+  .cols { display: table; width: 100%; }
+  .cols > div { display: table-cell; vertical-align: top; }
+  .cols > div:first-child { width: 58%; padding-right: 2vw; }
+  #stage { position: relative; width: 80%; height: 18vw; background: #000; border-radius: 0.6vw; overflow: hidden; }
+  #stage canvas { width: 100%; height: 100%; display: block; }
+  #fps { position: absolute; left: 1vw; top: 0.8vw; font-size: 1.6vw; font-weight: 700; text-shadow: 0 0 0.4vw #000; }
+  button { font: inherit; font-size: 1.35vw; padding: 0.55vw 1.2vw; margin: 0.3vw 0.6vw 0.3vw 0; border-radius: 0.6vw; border: 0.25vw solid var(--line); background: #22324d; color: var(--fg); cursor: pointer; }
+  button:focus, button.focus { outline: none; border-color: var(--focus); background: #2f4670; box-shadow: 0 0 0 0.3vw rgba(255, 209, 102, 0.35); }
+  button[disabled] { opacity: 0.45; }
+  h2 { font-size: 1.6vw; margin: 0.9vw 0 0.3vw; }
+  #summary { margin: 0 0 0.8vw; padding: 0.6vw 1.2vw; border: 0.25vw solid var(--warn); border-radius: 0.8vw; font-size: 1.6vw; font-weight: 700; letter-spacing: 0.03em; }
+  #keys { font-size: 1vw; color: var(--dim); margin-top: 0.6vw; }
+</style>
+</head>
+<body>
+<h1>Marble Spins TV check</h1>
+<p class="lead">Leave this page open for about 30 seconds. Then press OK on <b>Play sound</b> and answer with the arrow keys and OK. Take a photo of the whole screen at the end.</p>
+<div id="summary">Result code: testing…</div>
+
+<div class="cols">
+  <div>
+    <div class="grid" id="results"></div>
+    <div id="keys">Remote keys seen: none yet</div>
+  </div>
+  <div>
+    <div id="stage"><canvas id="gl"></canvas><div id="fps">3D test: waiting…</div></div>
+    <h2>Sound</h2>
+    <div id="soundBox">
+      <button id="play">Play sound</button>
+      <span id="soundState" class="small"></span>
+    </div>
+    <div id="heard" style="display:none">
+      <div>Did you hear three beeps, then music?</div>
+      <button id="heardYes">Yes, both</button><button id="heardBeeps">Only beeps</button><button id="heardMusic">Only music</button><button id="heardNo">Nothing</button>
+    </div>
+    <h2>A real race</h2>
+    <div id="realBox"><span class="small">After the tests: plays a recent race with the game's own code, with a frame counter in the corner.</span><br><button id="real" disabled>Play a real race</button></div>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://marble-race-rame-production.up.railway.app'; // (client/app-api.json "api"; tested)
+  var R = {}; // results, for the code line
+  var rows = {};
+
+  function el(id) { return document.getElementById(id); }
+  function row(key, label) {
+    if (rows[key]) return rows[key];
+    var r = document.createElement('div');
+    r.className = 'row';
+    var a = document.createElement('div');
+    a.textContent = label;
+    var b = document.createElement('div');
+    r.appendChild(a);
+    r.appendChild(b);
+    el('results').appendChild(r);
+    rows[key] = b;
+    return b;
+  }
+  function show(key, label, html) { row(key, label).innerHTML = html; }
+  function tag(cls, text) { return '<span class="' + cls + '">' + text + '</span>'; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // 1. The browser.
+  var ua = navigator.userAgent || '';
+  var chrome = /Chrom(e|ium)\/(\d+)/.exec(ua);
+  var chromeV = chrome ? parseInt(chrome[2], 10) : 0;
+  var maker = /Tizen/i.test(ua) ? 'Samsung (Tizen)' : /Web0S|webOS|NetCast/i.test(ua) ? 'LG (webOS)' : /CrKey/i.test(ua) ? 'Chromecast' : /Android/i.test(ua) && /TV|AFT|BRAVIA|GoogleTV/i.test(ua) ? 'Google TV / Android TV' : /Android/i.test(ua) ? 'Android' : 'Other';
+  R.tv = maker;
+  R.chrome = chromeV;
+  show('tv', 'TV', esc(maker) + (chromeV ? ' · engine Chrome ' + chromeV : ' · engine not Chrome') + '<div class="small">' + esc(ua) + '</div>');
+  var dpr = window.devicePixelRatio || 1;
+  R.screen = Math.round(window.innerWidth * dpr) + 'x' + Math.round(window.innerHeight * dpr);
+  show('screen', 'Screen', R.screen + ' pixels drawn <span class="small">(page ' + window.innerWidth + '×' + window.innerHeight + ', ratio ' + dpr + ')</span>');
+
+  // 2. Can the game's own code run here? (It is built for Chrome 111 and newer; these are features it uses.)
+  var need = [
+    ['a?.b', 'var a = {}; return a?.b === undefined;'],
+    ['a ?? b', 'return (null ?? 1) === 1;'],
+    ['class fields', 'class A { x = 1; #y = 2; get y() { return this.#y; } } return new A().y === 2;'],
+    ['Array.at', 'return [1, 2].at(-1) === 2;'],
+    ['Object.hasOwn', 'return Object.hasOwn({ a: 1 }, "a");'],
+    ['structuredClone', 'return typeof structuredClone === "function";'],
+    ['ResizeObserver', 'return typeof ResizeObserver === "function";'],
+  ];
+  var missing = [];
+  for (var i = 0; i < need.length; i += 1) {
+    var okay = false;
+    try { okay = new Function(need[i][1])() === true; } catch (e) { okay = false; }
+    if (!okay) missing.push(need[i][0]);
+  }
+  R.code = missing.length ? 'N' : 'Y';
+  show('code', 'Game code', missing.length ? tag('bad', 'Can\'t run yet') + ' <span class="small">missing: ' + esc(missing.join(', ')) + ' (an older-style TV build would be needed)</span>' : tag('ok', 'Can run'));
+
+  // 3. 3D.
+  var canvas = el('gl');
+  var gl = null;
+  var gl2 = false;
+  try { gl = canvas.getContext('webgl2', { antialias: true }); gl2 = !!gl; } catch (e) { gl = null; }
+  if (!gl) { try { gl = canvas.getContext('webgl', { antialias: true }) || canvas.getContext('experimental-webgl'); } catch (e2) { gl = null; } }
+  R.webgl = gl2 ? '2' : gl ? '1' : '0';
+  var chip = '';
+  if (gl) {
+    try {
+      var info = gl.getExtension('WEBGL_debug_renderer_info');
+      chip = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    } catch (e3) { chip = ''; }
+  }
+  show('webgl', '3D', gl2 ? tag('ok', 'WebGL 2') : gl ? tag('warn', 'WebGL 1 only') + ' <span class="small">(the game needs WebGL 2)</span>' : tag('bad', 'No 3D (WebGL)'));
+  show('chip', 'Graphics chip', esc(chip || 'not told') + (gl ? '<div class="small">largest picture ' + gl.getParameter(gl.MAX_TEXTURE_SIZE) + ' px</div>' : ''));
+
+  // 4. The 3D speed test: about the load of a race on the big screen (150 objects, about 400,000 triangles, lit,
+  //    with fog), 10 s at the screen's full size, then 10 s at 60%. Its frames per second, average and the slowest 5%.
+  R.fpsFull = '-';
+  R.fpsLow = '-';
+  show('speed', '3D speed', gl ? 'starting in 2 s…' : tag('bad', 'Not possible without 3D'));
+  if (gl) setTimeout(function () { speedTest(gl); }, 2000);
+
+  function speedTest(g) {
+    var vs = 'attribute vec3 p; attribute vec3 n; uniform mat4 m; uniform mat4 vp; varying vec3 vn; varying float vd;' +
+      'void main() { vec4 w = m * vec4(p, 1.0); vn = mat3(m) * n; gl_Position = vp * w; vd = gl_Position.z; }';
+    var fs = 'precision mediump float; varying vec3 vn; varying float vd; uniform vec3 c;' +
+      'void main() { vec3 l = normalize(vec3(0.4, 0.9, 0.3)); float d = max(dot(normalize(vn), l), 0.0);' +
+      'vec3 col = c * (0.25 + 0.75 * d) + pow(d, 24.0) * 0.4; float f = clamp((vd - 20.0) / 120.0, 0.0, 1.0);' +
+      'gl_FragColor = vec4(mix(col, vec3(0.55, 0.7, 0.9), f), 1.0); }';
+    function sh(type, src) { var s = g.createShader(type); g.shaderSource(s, src); g.compileShader(s); return s; }
+    var pr = g.createProgram();
+    g.attachShader(pr, sh(g.VERTEX_SHADER, vs));
+    g.attachShader(pr, sh(g.FRAGMENT_SHADER, fs));
+    g.linkProgram(pr);
+    if (!g.getProgramParameter(pr, g.LINK_STATUS)) { show('speed', '3D speed', tag('bad', 'The 3D drawing failed to start')); R.fpsFull = 'X'; done(); return; }
+    g.useProgram(pr);
+    // A sphere of 50 × 30 segments: about 2,900 triangles (two-byte indices, so WebGL 1 can draw it too).
+    var seg = 50, rings = 30, pos = [], nor = [], idx = [];
+    for (var y = 0; y <= rings; y += 1) {
+      for (var x = 0; x <= seg; x += 1) {
+        var u = x / seg * Math.PI * 2, v = y / rings * Math.PI;
+        var nx = Math.cos(u) * Math.sin(v), ny = Math.cos(v), nz = Math.sin(u) * Math.sin(v);
+        pos.push(nx, ny, nz); nor.push(nx, ny, nz);
+      }
+    }
+    for (y = 0; y < rings; y += 1) {
+      for (x = 0; x < seg; x += 1) {
+        var a = y * (seg + 1) + x, b = a + seg + 1;
+        idx.push(a, b, a + 1, b, b + 1, a + 1);
+      }
+    }
+    function buf(data, attr) {
+      var bo = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, bo); g.bufferData(g.ARRAY_BUFFER, new Float32Array(data), g.STATIC_DRAW);
+      var loc = g.getAttribLocation(pr, attr); g.enableVertexAttribArray(loc); g.vertexAttribPointer(loc, 3, g.FLOAT, false, 0, 0);
+    }
+    buf(pos, 'p'); buf(nor, 'n');
+    var ib = g.createBuffer(); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, ib); g.bufferData(g.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), g.STATIC_DRAW);
+    var uM = g.getUniformLocation(pr, 'm'), uVP = g.getUniformLocation(pr, 'vp'), uC = g.getUniformLocation(pr, 'c');
+    g.enable(g.DEPTH_TEST);
+    var COUNT = 150;
+    var balls = [];
+    for (var k = 0; k < COUNT; k += 1) balls.push({ lane: (k % 10) - 4.5, row: Math.floor(k / 10), hue: k * 0.618 % 1, ph: k * 1.7 });
+    function rgb(h) { var r = Math.abs(h * 6 - 3) - 1, gg = 2 - Math.abs(h * 6 - 2), bb = 2 - Math.abs(h * 6 - 4); return [Math.min(1, Math.max(0, r)), Math.min(1, Math.max(0, gg)), Math.min(1, Math.max(0, bb))]; }
+    function persp(f, asp, n, fa) { var t = 1 / Math.tan(f / 2); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (fa + n) / (n - fa), -1, 0, 0, 2 * fa * n / (n - fa), 0]; }
+    function mul(a, b) { var o = []; for (var c = 0; c < 4; c += 1) for (var r = 0; r < 4; r += 1) { var s = 0; for (var q = 0; q < 4; q += 1) s += a[q * 4 + r] * b[c * 4 + q]; o[c * 4 + r] = s; } return o; }
+    function norm(v) { var l = Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+    function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+    function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+    function look(t) { // the camera low behind the field, swaying a little, looking down the track (column-major)
+      var e = [Math.sin(t * 0.0003) * 6, 7, 14];
+      var f = norm([-e[0], 1 - e[1], -30 - e[2]]);
+      var s = norm(cross(f, [0, 1, 0]));
+      var u = cross(s, f);
+      return [s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, -dot(s, e), -dot(u, e), dot(f, e), 1];
+    }
+    var phases = [{ scale: 1, name: 'full' }, { scale: 0.6, name: '60%' }];
+    var phase = 0, start = 0, times = [], last = 0, live = 0, liveN = 0, liveT = 0;
+    function size(scale) {
+      // (The stage is a part of the screen, with the screen's shape, but drawn at a full-screen race's pixels, so it
+      // loads the TV the same as the real thing.)
+      el('stage').style.height = Math.round(el('stage').clientWidth * window.innerHeight / window.innerWidth) + 'px';
+      canvas.width = Math.round(window.innerWidth * dpr * scale);
+      canvas.height = Math.round(window.innerHeight * dpr * scale);
+      g.viewport(0, 0, canvas.width, canvas.height);
+    }
+    size(1);
+    function frame(now) {
+      if (!start) { start = now; last = now; liveT = now; }
+      var dt = now - last; last = now;
+      if (now - start > 400) times.push(dt); // (the first frames settling)
+      liveN += 1;
+      if (now - liveT >= 500) { live = Math.round(liveN * 1000 / (now - liveT)); liveN = 0; liveT = now; el('fps').textContent = '3D test (' + phases[phase].name + ' size): ' + live + ' frames/s'; }
+      g.clearColor(0.55, 0.7, 0.9, 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
+      var vp = mul(persp(0.9, canvas.width / canvas.height, 0.5, 400), look(now));
+      g.uniformMatrix4fv(uVP, false, vp);
+      for (var j = 0; j < COUNT; j += 1) {
+        var bl = balls[j];
+        var z = 10 - ((now * 0.012 + bl.row * 9 + bl.ph) % 140), xx = bl.lane * 1.6 + Math.sin(now * 0.002 + bl.ph) * 0.4;
+        g.uniformMatrix4fv(uM, false, [0.7, 0, 0, 0, 0, 0.7, 0, 0, 0, 0, 0.7, 0, xx, 0.7 + Math.abs(Math.sin(now * 0.004 + bl.ph)) * 0.6, z, 1]);
+        g.uniform3fv(uC, rgb(bl.hue));
+        g.drawElements(g.TRIANGLES, idx.length, g.UNSIGNED_SHORT, 0);
+      }
+      if (now - start < 10000) { requestAnimationFrame(frame); return; }
+      var res = stats(times);
+      if (phase === 0) { R.fpsFull = res.avg; R.lowFull = res.low; phase = 1; start = 0; times = []; size(0.6); show('speed', '3D speed', 'full size: <b>' + res.avg + '</b> frames/s (slowest ' + res.low + ') · now 60% size…'); requestAnimationFrame(frame); return; }
+      R.fpsLow = res.avg;
+      var verdict = R.fpsFull >= 50 ? tag('ok', 'Smooth') : R.fpsLow >= 30 ? tag('warn', 'OK at a lower size') : tag('bad', 'Too slow');
+      show('speed', '3D speed', verdict + ' · full size <b>' + R.fpsFull + '</b> frames/s (slowest ' + R.lowFull + ') · 60% size <b>' + res.avg + '</b> (slowest ' + res.low + ')<div class="small">150 marbles, about ' + Math.round(idx.length / 3 * COUNT / 1000) + ',000 triangles, drawn at ' + canvas.width + '×' + canvas.height + '</div>');
+      el('fps').textContent = '3D test done';
+      done();
+    }
+    requestAnimationFrame(frame);
+  }
+  function stats(ts) {
+    if (!ts.length) return { avg: 0, low: 0 };
+    var sum = 0; for (var i2 = 0; i2 < ts.length; i2 += 1) sum += ts[i2];
+    var sorted = ts.slice().sort(function (a, b) { return b - a; });
+    var worst = sorted[Math.floor(sorted.length * 0.05)] || sorted[0];
+    return { avg: Math.round(1000 * ts.length / sum), low: Math.round(1000 / worst) };
+  }
+
+  // 5. Sound: three beeps from Web Audio (the website's way), then 4 s of race music as a file (the other way).
+  R.sound = '-';
+  R.heard = '-';
+  var webAudio = !!(window.AudioContext || window.webkitAudioContext);
+  show('audio', 'Sound', (webAudio ? tag('ok', 'Web Audio there') : tag('bad', 'No Web Audio')) + ' · <span id="heardRow">not tried yet</span>');
+  el('play').onclick = function () {
+    var state = [];
+    try {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      var ctx = new Ctx();
+      if (ctx.resume) ctx.resume();
+      for (var b2 = 0; b2 < 3; b2 += 1) {
+        var o = ctx.createOscillator(), gn = ctx.createGain();
+        o.frequency.value = b2 === 2 ? 880 : 660;
+        gn.gain.setValueAtTime(0.0001, ctx.currentTime + b2 * 0.6);
+        gn.gain.linearRampToValueAtTime(0.4, ctx.currentTime + b2 * 0.6 + 0.02);
+        gn.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + b2 * 0.6 + 0.25);
+        o.connect(gn); gn.connect(ctx.destination);
+        o.start(ctx.currentTime + b2 * 0.6); o.stop(ctx.currentTime + b2 * 0.6 + 0.3);
+      }
+      state.push('beeps sent (' + ctx.state + ')');
+    } catch (e4) { state.push('beeps failed: ' + e4.message); }
+    setTimeout(function () {
+      try {
+        var au = new Audio('/audio/tune-3.m4a');
+        au.volume = 0.8;
+        var p = au.play();
+        if (p && p.then) p.then(function () { el('soundState').textContent = state.join(' · ') + ' · music playing'; }, function (err) { el('soundState').textContent = state.join(' · ') + ' · music refused: ' + err.name; });
+        setTimeout(function () { au.pause(); }, 4000);
+      } catch (e5) { state.push('music failed: ' + e5.message); }
+      el('soundState').textContent = state.join(' · ');
+    }, 2000);
+    el('heard').style.display = 'block';
+    setTimeout(function () { el('heardYes').focus(); }, 6500);
+  };
+  function answer(code, text) {
+    return function () { R.heard = code; el('heardRow').innerHTML = (code === 'Y' ? tag('ok', text) : code === 'N' ? tag('bad', text) : tag('warn', text)); summary(); el('real').disabled ? el('play').focus() : el('real').focus(); };
+  }
+  el('heardYes').onclick = answer('Y', 'heard both');
+  el('heardBeeps').onclick = answer('B', 'beeps only');
+  el('heardMusic').onclick = answer('M', 'music only');
+  el('heardNo').onclick = answer('N', 'heard nothing');
+
+  // 6. A real race with the game's own code (only where that code can run): a recent finished race, its replay at
+  //    full size, with the frame counter (?fps=1).
+  var realId = null;
+  function done() {
+    summary();
+    if (R.code !== 'Y' || R.webgl !== '2') { el('realBox').innerHTML = '<span class="small">' + tag('warn', 'Skipped') + ': the game\'s code or WebGL 2 isn\'t there on this TV.</span>'; return; }
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', API + '/api/races/showcase');
+      x.onload = function () {
+        try { realId = JSON.parse(x.responseText).race.id; } catch (e6) { realId = null; }
+        if (realId) { el('real').disabled = false; } else { el('realBox').innerHTML += '<div class="small">No race found right now.</div>'; }
+      };
+      x.onerror = function () { el('realBox').innerHTML += '<div class="small">Couldn\'t reach the race server.</div>'; };
+      x.send();
+    } catch (e7) { /* (left disabled) */ }
+  }
+  el('real').onclick = function () {
+    if (!realId) return;
+    // (The race page's frame counter, its FPS button, remembered on this device: components/FrameMeter.jsx.)
+    try { localStorage.setItem('marble-race-fps', '1'); } catch (e8) { /* (private browsing: no counter) */ }
+    window.location.href = '/race/' + encodeURIComponent(realId) + '?fps=1';
+  };
+
+  // 7. The remote: arrows move between the buttons, OK presses; every key is listed (for the TV page's controls).
+  var seen = {};
+  function buttons() { var all = document.getElementsByTagName('button'), out = []; for (var n2 = 0; n2 < all.length; n2 += 1) if (!all[n2].disabled && all[n2].offsetParent !== null) out.push(all[n2]); return out; }
+  document.addEventListener('keydown', function (ev) {
+    var name = ev.key || ('code ' + ev.keyCode);
+    seen[name + ' (' + ev.keyCode + ')'] = 1;
+    var list = []; for (var s in seen) if (seen.hasOwnProperty(s)) list.push(s);
+    el('keys').textContent = 'Remote keys seen: ' + list.join(', ');
+    R.keys = list.length;
+    var kc = ev.keyCode, bs = buttons(), at = bs.indexOf(document.activeElement);
+    if (kc === 37 || kc === 38) { ev.preventDefault(); (bs[Math.max(0, at - 1)] || bs[0]).focus(); }
+    if (kc === 39 || kc === 40) { ev.preventDefault(); (bs[Math.min(bs.length - 1, at + 1)] || bs[0]).focus(); }
+    summary();
+  });
+  el('play').focus();
+
+  // The line to send: everything above in one row.
+  function summary() {
+    el('summary').textContent = 'Result code: ' + [maker.split(' ')[0], 'C' + (R.chrome || 0), R.screen, 'code ' + R.code, 'GL' + R.webgl, 'fps ' + R.fpsFull + '/' + R.fpsLow, 'sound ' + R.heard, 'keys ' + (R.keys || 0)].join(' · ');
+  }
+  summary();
+})();
+</script>
+</body>
+</html>
