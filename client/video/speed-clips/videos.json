@@ -584,5 +584,136 @@
         3
       ]
     ]
+  },
+  "13": {
+    "music": {
+      "tune": "tune-11",
+      "beat": 0.441,
+      "firstBeat": 39.753,
+      "start": 39.253
+    },
+    "quick": true,
+    "twoRows": 20,
+    "shots": [
+      {
+        "clip": "v13-okavango-back",
+        "from": 0,
+        "beats": 4,
+        "back": true
+      },
+      {
+        "clip": "v13-frostmere",
+        "from": 0.3,
+        "beats": 5
+      },
+      {
+        "clip": "v13-taroko-b",
+        "from": 0,
+        "beats": 5
+      },
+      {
+        "clip": "v13-wadi",
+        "from": 0.6,
+        "beats": 5
+      }
+    ],
+    "lines": [
+      [
+        "Who crashes out first?",
+        0,
+        1
+      ],
+      [
+        "Race them and find out",
+        2,
+        3
+      ]
+    ]
+  },
+  "15": {
+    "music": {
+      "tune": "tune-8",
+      "beat": 0.418,
+      "firstBeat": 6.896,
+      "start": 6.396
+    },
+    "quick": true,
+    "twoRows": 20,
+    "shots": [
+      {
+        "clip": "v15-amalfi-back2",
+        "from": 0,
+        "beats": 6,
+        "back": true
+      },
+      {
+        "clip": "v15-kopaonik",
+        "from": 0.3,
+        "beats": 5
+      },
+      {
+        "clip": "v15-seoul",
+        "from": 0.5,
+        "beats": 5
+      },
+      {
+        "clip": "v12-saopaulo",
+        "from": 0,
+        "beats": 5
+      }
+    ],
+    "lines": [
+      [
+        "One race. Twenty marbles.",
+        0,
+        1
+      ],
+      [
+        "Who takes the win?",
+        2,
+        3
+      ]
+    ]
+  },
+  "14": {
+    "music": {
+      "tune": "tune-10",
+      "beat": 0.484,
+      "firstBeat": 37.034,
+      "start": 36.534
+    },
+    "quick": true,
+    "twoRows": 20,
+    "shots": [
+      {
+        "clip": "v14-mekong-back",
+        "from": 0,
+        "beats": 6,
+        "back": true
+      },
+      {
+        "clip": "v14-rwenzori",
+        "from": 0,
+        "beats": 6
+      },
+      {
+        "clip": "v14-yellowstone-back",
+        "from": 0,
+        "beats": 4,
+        "back": true
+      }
+    ],
+    "lines": [
+      [
+        "Your friends think they're faster",
+        0,
+        1
+      ],
+      [
+        "Prove it",
+        2,
+        2
+      ]
+    ]
   }
 }

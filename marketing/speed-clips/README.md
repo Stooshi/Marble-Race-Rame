@@ -65,3 +65,25 @@ Only the 9 tracks of list 2 (`client/video/DAILY-ORDER.md`, tracks 14–22), eac
 Left out after a look: shots where the chase camera passes through Marrakesh's souk arcade, Vatnajökull's ice cave or Rwenzori's gantry at the start, thin shots on Taroko and Niagara, and backward shots where the leader had broken away (Wadi Mujib's boost launch, Taroko, Vatnajökull, Congo).
 
 Stills: `clip7-…` to `clip11-…` (the intro, the backward shot or the middle, the last speed shot, the end card).
+
+## Videos 12–16 (5 Dec 2026): the fast intro, both angles in every video
+
+Moses's changes: a 0.5 s intro (a flash of black, the logo dropping in and both badges popping up under it: `cards.mjs --fast`, cards in their own folder), 10–15 s per video, only drops and pile-ups at high speed, chase and backward-facing shots mixed in every video (every cut 1.5–3 s: `videos.json` `quick`), the 22 tracks of lists 1 and 2 spread evenly (none more than twice; here each at most once), a different tune each from RACE MUSIC 8–14, new short lines. The same end card and rules.
+
+| File | Length | Music (first beat) | Lines |
+|---|---|---|---|
+| `speed-clip-12.mp4` | 11.1 s | RACE MUSIC 9 (10.1 s) | "Full speed. No brakes." → "Bring your friends" |
+| `speed-clip-13.mp4` | 11.2 s | RACE MUSIC 11 (39.8 s) | "Who crashes out first?" → "Race them and find out" |
+| `speed-clip-14.mp4` | 10.7 s | RACE MUSIC 10 (37.0 s) | "Your friends think they're faster" → "Prove it" |
+| `speed-clip-15.mp4` | 12.0 s | RACE MUSIC 8 (6.9 s) | "One race. Twenty marbles." → "Who takes the win?" |
+| `speed-clip-16.mp4` | 11.1 s | RACE MUSIC 13 (12.0 s) | "Drop in. Hold on." → "Win it with friends" |
+
+| Video | Shots, in order (race seed; ★ backward) |
+|---|---|
+| 12 | Lake Como Villa Run ★ (5218786), Everest Icefall Run (5440518), Niagara Cube Falls ★ (5361328), Congo Rapids Burst (5488032) |
+| 13 | Okavango Park ★ (5503870), Frostmere Marble Grand Prix (5147515), Taroko Marble Gorge (5226705, from 0.4 s after the pile-up: the camera clear of the arch), Wadi Mujib Burst (5535546) |
+| 14 | Mekong Market Spins ★ (5472194), Rwenzori Moss Glaciers (5290057), Yellowstone Frost Run ★ (5393004) |
+| 15 | Amalfi Coast Run ★ (5639596), Kopaonik Spins (5551384), Seoul Namsan Run (5797976), São Paulo Rain Circuit (5829652) |
+| 16 | Marrakesh Cube Souk ★ (5480113), Nairobi Marble Grand Prix (5464275), Stockholm Marble Grand Prix (5567222), Vatnajökull Blue Cave (5480113) |
+
+Not used after two tries each, the shots too thin or the camera inside a structure: Hong Kong Crossing, Bavarian Castle Run, Irrawaddy Balloon Dawn (so video 14 has three shots, longer ones). Stills: `clip12-…` to `clip16-…` (the intro, a backward shot, a chase shot, the end card).
