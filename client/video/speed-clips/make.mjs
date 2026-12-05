@@ -29,7 +29,7 @@ export const SHOT_CHASE = { back: 7, up: 3, ahead: 4, fov: 64 };
 export const VIDEOS = JSON.parse(fs.readFileSync(path.join(here, 'videos.json'), 'utf8'));
 
 // A long line (videos 7–11: "Every race is a fight for first") goes on two rows at the full size rather than one row
-// shrunk to fit (a video's `twoRows`): split at the space nearest its middle. Still one line on screen at a time.
+// shrunk to fit (a video's `twoRows`: true for lines over 18 characters, or the number): split at the space nearest its middle. Still one line on screen at a time.
 export function twoRows(text, max = 18) {
   if (text.length <= max || !text.includes(' ')) return text;
   const mid = text.length / 2;
@@ -69,7 +69,8 @@ export async function make(n, clips, cards, out) {
     const end = round(beatAt(beats));
     const len = round(end - t);
     // (Cuts are 1.5–3 s; the backward-facing shot (`back`, videos 4–6, Moses 3 Dec 2026) runs 3–5 s.)
-    const [lo, hi] = s.back ? [3, 5] : [1.5, 3];
+    // (Videos 12–16, `quick`: every cut 1.5–3 s, the backward shots too; Moses 5 Dec 2026.)
+    const [lo, hi] = s.back && !v.quick ? [3, 5] : [1.5, 3];
     if (len < lo - 1e-6 || len > hi + 1e-6) throw new Error(`shot ${k} lasts ${len.toFixed(2)} s: ${s.back ? 'the backward shot runs 3–5 s' : 'cuts are 1.5–3 s'}`);
     const f = path.join(dir, `shot${k}.mp4`);
     const src = path.join(clips, `${s.clip}.mp4`);
@@ -103,7 +104,7 @@ export async function make(n, clips, cards, out) {
       const b = (b0 + 1 < shotStarts.length ? shotStarts[b0 + 1] : speedEnd) - 0.05;
       lineTimes.push([text, +a.toFixed(2), +b.toFixed(2)]);
       const p = path.join(dir, `line${j}.png`);
-      await shoot(browser, W, H, captionHtml(W, H, v.twoRows ? twoRows(text) : text, v.lineTop ?? 330, 1.5), p);
+      await shoot(browser, W, H, captionHtml(W, H, v.twoRows ? twoRows(text, v.twoRows === true ? 18 : v.twoRows) : text, v.lineTop ?? 330, 1.5), p);
       ins.push('-loop', '1', '-framerate', String(FPS), '-t', total.toFixed(3), '-i', p);
       fl.push(`[${j + 1}:v]format=rgba,fade=t=in:st=${a.toFixed(3)}:d=0.15:alpha=1,fade=t=out:st=${(b - 0.15).toFixed(3)}:d=0.15:alpha=1[c${j}]`, `${last}[c${j}]overlay=0:0:enable='between(t,${a.toFixed(3)},${b.toFixed(3)})'[v${j}]`);
       last = `[v${j}]`;

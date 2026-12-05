@@ -493,5 +493,96 @@
       ]
     ],
     "twoRows": true
+  },
+  "12": {
+    "music": {
+      "tune": "tune-9",
+      "beat": 0.428,
+      "firstBeat": 10.109,
+      "start": 9.609
+    },
+    "quick": true,
+    "twoRows": 20,
+    "shots": [
+      {
+        "clip": "v12-como-back",
+        "from": 0,
+        "beats": 6,
+        "back": true
+      },
+      {
+        "clip": "v12-everest",
+        "from": 1.0,
+        "beats": 4
+      },
+      {
+        "clip": "v12-niagara-back",
+        "from": 0,
+        "beats": 5,
+        "back": true
+      },
+      {
+        "clip": "v12-congo",
+        "from": 1.2,
+        "beats": 4
+      }
+    ],
+    "lines": [
+      [
+        "Full speed. No brakes.",
+        0,
+        1
+      ],
+      [
+        "Bring your friends",
+        2,
+        3
+      ]
+    ]
+  },
+  "16": {
+    "music": {
+      "tune": "tune-13",
+      "beat": 0.429,
+      "firstBeat": 12.03,
+      "start": 11.53
+    },
+    "quick": true,
+    "twoRows": 20,
+    "shots": [
+      {
+        "clip": "v16-marrakesh-back",
+        "from": 0,
+        "beats": 4,
+        "back": true
+      },
+      {
+        "clip": "v16-nairobi",
+        "from": 0,
+        "beats": 5
+      },
+      {
+        "clip": "v16-stockholm",
+        "from": 0.6,
+        "beats": 5
+      },
+      {
+        "clip": "v16-vatna",
+        "from": 0.4,
+        "beats": 5
+      }
+    ],
+    "lines": [
+      [
+        "Drop in. Hold on.",
+        0,
+        1
+      ],
+      [
+        "Win it with friends",
+        2,
+        3
+      ]
+    ]
   }
 }
