@@ -42,6 +42,7 @@ export default function ShopPage() {
   const navigate = useNavigate();
   const { state: arrived } = useLocation();
   const { live, owned, buy, reload } = useCollection();
+  const { user } = useAuth();
   const [rarity, setRarity] = useState('all');
   const [shade, setShade] = useState('all');
   const [find, setFind] = useState(search.get('id') ?? '');
@@ -77,6 +78,8 @@ export default function ShopPage() {
 
   return (
     <div className="ms-page">
+      {/* (Back from an app purchase: the coins added and the new balance; CheckoutPage.) */}
+      {arrived?.coinsAdded && !fromUrl && <div className="ms-msg" role="status" data-testid="coins-added">Paid: ● {arrived.coinsAdded.toLocaleString('en-US')} coins added. You now have ● {(user?.coins ?? 0).toLocaleString('en-US')}.</div>}
       {tabs && (
         <div className="ms-tabs" role="tablist" aria-label="Shop">
           {[['packs', 'Track packs'], ['marbles', 'Marbles'], ['pass', 'Season pass'], ['coins', 'Coins']].map(([k, l]) => (

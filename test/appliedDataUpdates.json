@@ -1,10 +1,10 @@
 {
   "note": "Data updates already applied on the live server (Moses deploys by hand). The server records each by its file name, so a renamed one would run again and a changed one never would: never rename, edit or delete a file listed here (test/appliedDataUpdates.test.js). After each of Moses's deploys, add the files that deploy applied, with their sha256 (node test/appliedDataUpdates.test.js --print lists the ones missing).",
   "lastDeploy": {
-    "date": "2026-11-29",
-    "time": "before 21:39 Stockholm",
-    "fingerprint": "678286a8e867",
-    "commit": "Main at 837aa9b or before (Moses: every data update up to 2027-10-10 applied; the fingerprint is Moses's, from /health)"
+    "date": "2026-12-05",
+    "time": "before 13:18 Stockholm",
+    "fingerprint": "d9f4909bf4f3",
+    "commit": "Main at 9709427 (big-screen side views, music level, store badges; no data updates in this deploy, so no new files below)"
   },
   "files": {
     "2026-10-04-restore-marbles-tracks.sql": "072b060b4e534ae892b476376aa85d91d692e16747bffb254b9f6199e24e0ace",

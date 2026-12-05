@@ -88,6 +88,12 @@ export default function CheckoutPage() {
         navigate(back, { replace: true, state: { coinsAdded: pack.coins } });
         return;
       }
+      // In the apps (App Store, Google Play): straight back to the shop's coins with the new balance, never left on
+      // this page (Moses, 5 Dec 2026: the iPhone app stayed on the order page). The web keeps its Paid line here.
+      if (r.status === 'paid' && !web) {
+        navigate('/shop?tab=coins', { replace: true, state: { coinsAdded: pack.coins } });
+        return;
+      }
       setResult(r);
       if (r.status !== 'redirecting') setBusy(false); // (on the way to Stripe's page: stay busy)
     } catch (err) {

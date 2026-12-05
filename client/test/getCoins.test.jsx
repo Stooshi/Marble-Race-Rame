@@ -53,6 +53,21 @@ describe('the way back after paying', () => {
     expect(src('src/site/pages/PurchasesPage.jsx')).toContain('navigate(w.back, { replace: true, state: { coinsAdded: order.coins } })');
   });
 
+  it('in the apps, a paid coin pack with no marble to go back to goes to the shop\'s coins with the new balance (Moses, 5 Dec 2026)', () => {
+    const checkout = src('src/site/pages/CheckoutPage.jsx');
+    // (After the balance is fetched again, and before the page could show its own Paid line.)
+    const refreshed = checkout.indexOf("if (r.status === 'paid') await refreshUser();");
+    const toShop = checkout.indexOf("if (r.status === 'paid' && !web) {");
+    const paidLine = checkout.indexOf('setResult(r);', toShop);
+    expect(refreshed).toBeGreaterThan(0);
+    expect(toShop).toBeGreaterThan(refreshed);
+    expect(paidLine).toBeGreaterThan(toShop);
+    expect(checkout).toContain("navigate('/shop?tab=coins', { replace: true, state: { coinsAdded: pack.coins } })");
+    expect(checkout).toContain("const web = provider === 'stripe' || provider === 'test';");
+    const shop = src('src/site/pages/ShopPage.jsx');
+    expect(shop).toContain('{arrived?.coinsAdded && !fromUrl && <div className="ms-msg" role="status" data-testid="coins-added">Paid: ● {arrived.coinsAdded.toLocaleString(\'en-US\')} coins added. You now have ● {(user?.coins ?? 0).toLocaleString(\'en-US\')}.</div>}');
+  });
+
   it('the shop, the bags and the race page\'s marble picker show Get coins, never "Not enough coins"', () => {
     const shop = src('src/site/pages/ShopPage.jsx');
     expect(shop).toContain('<GetCoins big need={short}');

@@ -144,3 +144,16 @@ describe('safe areas: the notch, the home bar and landscape', () => {
     expect(css).toMatch(/\.ms-appmenu--drawer \.ms-appmenu__panel \{[^}]*env\(safe-area-inset-top, 0px\)/);
   });
 });
+
+describe('the store badges: the website only, never inside the apps (store rules; app 1.0.1, Moses 5 Dec 2026)', () => {
+  it('render on the website and render nothing in the iPhone and Android apps', async () => {
+    const { default: StoreBadges } = await import('../src/site/StoreBadges');
+    const badges = () => renderToString(<StoreBadges />);
+    expect(badges()).toContain('apps.apple.com');
+    for (const platform of ['ios', 'android']) {
+      asApp(platform);
+      expect(badges(), platform).toBe('');
+      delete globalThis.window.Capacitor;
+    }
+  });
+});
