@@ -2,6 +2,7 @@ import { nameLooks } from '../shared/marbles';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { detectCrossings, lerpFrame } from '../utils/splits';
+import { setRaceTune } from '../sound/engine';
 
 /**
  * Subscribes to a race over Socket.io and exposes everything the live race
@@ -64,7 +65,23 @@ export function throttleFrames(set, ms, { now = () => performance.now(), later =
   };
 }
 
-export function useRaceStream(raceId, { onLobbyUpdate } = {}) {
+/**
+ * Live mode (the TV page, Moses 5 Dec 2026: a TV far behind the phones): a screen that only watches and must stay in
+ * step with the phones. Its clock follows the frames that arrived soonest (a busy TV handles frames late; the soonest
+ * one shows how far the race really is), never the average, and it is never held back to show a start it missed:
+ * it joins the race where the race is. LIVE_DRIFT: ms a second the soonest-frame clock settles back, so a frame that
+ * came unusually early can't hold it ahead for good.
+ */
+export const LIVE_DRIFT = 0.5;
+/** The live clock's offset after a frame at race time `t` arrived at performance time `now` (see above). */
+export function liveOffset(had, t, now, lastAt) {
+  const off = t - now;
+  if (had === null || !Number.isFinite(had)) return off;
+  const settled = had - Math.max(0, now - (lastAt ?? now)) * (LIVE_DRIFT / 1000);
+  return Math.max(off, settled);
+}
+
+export function useRaceStream(raceId, { onLobbyUpdate, live = false, skew = 0 } = {}) {
   const { socket } = useAuth();
   const [status, setStatus] = useState('connecting');
   const [meta, setMeta] = useState(null);
@@ -89,8 +106,16 @@ export function useRaceStream(raceId, { onLobbyUpdate } = {}) {
   const splitsRef = useRef({});
   const metaRef = useRef(null);
   metaRef.current = meta;
+  // A shared race's tune, the same on every screen (the server's meta.tune; src/game/raceTune.js). Solo races: none.
+  useEffect(() => { if (meta?.tune && meta?.raceId) setRaceTune(meta.raceId, meta.tune); }, [meta?.raceId, meta?.tune]);
   const lobbyCb = useRef(onLobbyUpdate);
   lobbyCb.current = onLobbyUpdate;
+  const liveRef = useRef(live);
+  liveRef.current = live;
+  const skewRef = useRef(skew);
+  skewRef.current = skew;
+  // (Live mode, for the delay readout: the newest frame's arrival offset and when the clock last moved.)
+  const arrival = useRef({ off: null, at: null });
 
   const mergeFinishes = useCallback((pairs) => {
     setFinishes((had) => (pairs.every(([i, ms]) => had[i] === ms) ? had : { ...had, ...Object.fromEntries(pairs) }));
@@ -125,7 +150,10 @@ export function useRaceStream(raceId, { onLobbyUpdate } = {}) {
     // Ease the clock towards what this frame says (never jumping), so network
     // jitter is smoothed out; a big gap (a reconnect, a sleeping tab) resets it.
     const off = f.t - now;
-    if (b.offset === null || Math.abs(off - b.offset) > 1500) b.offset = off;
+    if (liveRef.current) {
+      b.offset = liveOffset(b.offset, f.t, now, arrival.current.at);
+      arrival.current = { off, at: now };
+    } else if (b.offset === null || Math.abs(off - b.offset) > 1500) b.offset = off;
     else b.offset += (off - b.offset) * 0.08;
     setFrame(f);
     if (f.finishes?.length) mergeFinishes(f.finishes.map((x) => [x.i, x.ms]));
@@ -138,6 +166,7 @@ export function useRaceStream(raceId, { onLobbyUpdate } = {}) {
     buffer.current = { list: [], offset: null, shown: -Infinity };
     streamed.current = [];
     hold.current = { base: 0, decayFrom: Infinity, decided: false };
+    arrival.current = { off: null, at: null };
     splitsRef.current = {};
     setSplits({});
     setEvents([]);
@@ -183,7 +212,8 @@ export function useRaceStream(raceId, { onLobbyUpdate } = {}) {
         }
         setStatus(ack.status);
         if (ack.meta) setMeta(nameLooks(ack.meta));
-        if (ack.status === 'countdown' && ack.meta) setStartsAt(new Date(ack.meta.startsAt).getTime());
+        // (The server's GO by this device's clock: a TV's clock can be seconds off, `skew` = server − here.)
+        if (ack.status === 'countdown' && ack.meta) setStartsAt(new Date(ack.meta.startsAt).getTime() - (liveRef.current ? skewRef.current : 0));
         if (ack.status === 'running' && ack.p) {
           // Joined mid-race: the current frame, with whatever the engine sends (heights, speeds, catch area…).
           const f = {};
@@ -216,7 +246,8 @@ export function useRaceStream(raceId, { onLobbyUpdate } = {}) {
    * race's GO (wall clock ms). The catching up starts 1.5 s after the GO as shown.
    */
   const holdBack = useCallback((ms, startsAt, { stay = false } = {}) => {
-    const base = Math.max(0, Math.min(holdCap(stay), ms || 0));
+    // (Live mode: never held back; it joins the race where the race is.)
+    const base = liveRef.current ? 0 : Math.max(0, Math.min(holdCap(stay), ms || 0));
     const goShown = (startsAt ?? Date.now()) + base;
     // `stay` (a solo race's start show, Moses 26 Oct 2026): held back for good, never played faster to
     // catch up (no one else is watching it live). Called again, it replaces the hold (the flyover skipped).
@@ -257,7 +288,22 @@ export function useRaceStream(raceId, { onLobbyUpdate } = {}) {
     return Math.max(b.shown, performance.now() + b.offset - BUFFER_MS - lagNow());
   }, [lagNow]);
 
+  /**
+   * Live mode's readout (?fps=1 on the TV page): `late`, ms the newest frame came later than the soonest ones (how
+   * busy this screen is), and `behind`, ms the picture is behind the race by the server's clock (`skew`; null without
+   * a GO), less the playback buffer every screen keeps (BUFFER_MS): about 0 when in step, as a phone is.
+   */
+  const liveInfo = useCallback(() => {
+    const b = buffer.current;
+    const a = arrival.current;
+    const late = b.offset !== null && a.off !== null ? Math.max(0, Math.round(b.offset - a.off)) : null;
+    const go = metaRef.current?.startsAt ? new Date(metaRef.current.startsAt).getTime() : null;
+    const shown = clock();
+    const behind = go !== null && shown !== null ? Math.round(Date.now() + skewRef.current - go - BUFFER_MS - shown) : null;
+    return { late, behind, held: Math.round(lagNow()) };
+  }, [clock, lagNow]);
+
   /** The frames streamed since the last call, each once, in order (none lost when React draws two as one). */
   const takeStreamed = useCallback(() => { const list = streamed.current; streamed.current = []; return list; }, []);
-  return { status, meta, startsAt, frame, splits, events, results, finishes, next, error, sample, clock, holdBack, lagNow, takeStreamed };
+  return { status, meta, startsAt, frame, splits, events, results, finishes, next, error, sample, clock, holdBack, lagNow, takeStreamed, liveInfo };
 }

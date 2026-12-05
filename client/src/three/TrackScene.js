@@ -44,6 +44,7 @@ const HITCH_MS = 100; // frames further apart than this count as a hold-up (the 
 const SLOW_FRAME_MS = 40; // frames further apart than this on average (under 25 a second): draw at a lower resolution
 const PAUSE_MS = 1000; // a gap longer than this is a pause (a hidden tab, the first frame), not a slow frame
 const SCENERY_OFF_MS = 50; // a phone still this slow (under 20 a second) at its lowest resolution: scenery off for the race
+const BROADCAST_SCENERY_OFF_MS = 1000 / 30; // the TV page: under 30 a second at its lowest resolution, scenery off
 const PACE_FRAMES = 60; // judged over this many frames,
 const PACE_WAIT_MS = 3000; // or this long, whichever comes first (a phone at 4 a second takes 15 s to draw 60)
 // Phones draw at most 60 frames a second: a 90/120 Hz screen otherwise doubles the work (heat,
@@ -1874,7 +1875,8 @@ export class TrackScene {
     const ratio = this.renderer.getPixelRatio();
     const floor = this.minPixelRatio ?? 1;
     if (ratio <= floor) {
-      if (this.lite && this.sceneryOn && this.pace >= SCENERY_OFF_MS && now - (this.lastStepDown ?? -Infinity) >= 2000) this.dropScenery();
+      const off = this.broadcast ? BROADCAST_SCENERY_OFF_MS : SCENERY_OFF_MS;
+      if ((this.lite || this.broadcast) && this.sceneryOn && this.pace >= off && now - (this.lastStepDown ?? -Infinity) >= 2000) this.dropScenery();
       return;
     }
     if (this.pace < SLOW_FRAME_MS || now - (this.lastStepDown ?? -Infinity) < 2000) return;
@@ -1883,6 +1885,16 @@ export class TrackScene {
     this.renderer.setSize(this.size.width, this.size.height, false);
     this.pace = undefined;
     this.paced = 0;
+  }
+
+  /**
+   * The TV page (broadcast; Moses, 5 Dec 2026: a TV far behind the phones). The race always plays at the race's time;
+   * a TV that can't keep up draws less rather than lag: the side views go first (sideCams.js createSidePace), then
+   * the resolution steps down to PHONE_MIN_PIXEL_RATIO, then the scenery goes for the race under 30 frames a second.
+   */
+  setBroadcast(on) {
+    this.broadcast = Boolean(on);
+    if (on) this.minPixelRatio = Math.min(this.minPixelRatio ?? 1, PHONE_MIN_PIXEL_RATIO);
   }
 
   /** No more scenery (and billboards) for this race: the phone can't keep up even at its lowest resolution. */

@@ -187,6 +187,8 @@ export default function LiveRaceViewer3D({
   // moments always on, and none of the buttons (camera, skip). Looks only.
   const tv = broadcast ? { on: true, toggle: () => {} } : tvSetting;
   useEffect(() => { sceneRef.current?.setTvMoments(tv.on); }, [tv.on, sceneRef, status]);
+  // (The TV page: a slow TV draws less, side views, then resolution and scenery, rather than lag. TrackScene.keepPace.)
+  useEffect(() => { sceneRef.current?.setBroadcast?.(broadcast); }, [broadcast, sceneRef, status]);
   const dirty = useRef(true);
 
   useEffect(() => {
@@ -240,7 +242,8 @@ export default function LiveRaceViewer3D({
           scene.flyoverFor();
           flyRef.current = { room: true, go };
         }
-        const lag = flying ? 0 : holdFor(go, COUNTDOWN_MS);
+        // (The TV page, broadcast: never held back; it joins where the race is, in step with the phones.)
+        const lag = flying || broadcast ? 0 : holdFor(go, COUNTDOWN_MS);
         holdBack?.(lag, go);
         lagRef.current = lagNow;
         shownGo(go + BUFFER_MS + heldFor(lag));
@@ -248,7 +251,7 @@ export default function LiveRaceViewer3D({
         setReady(true);
         return;
       }
-      const lag = holdFor(go, countdownMs);
+      const lag = broadcast ? 0 : holdFor(go, countdownMs);
       holdBack?.(lag, go);
       lagRef.current = lagNow;
       // The countdown's beeps, timed to the countdown as shown (none if it is already over).

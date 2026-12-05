@@ -71,7 +71,7 @@
    - legal details;
    - in-app purchases;
    - ~~the 50 tracks~~ (done: 187 live; 42 more on Main waiting for the deploy);
-   - phone testing with the apps (iPhone: build 1.0.0 (9) on TestFlight since 25 Nov 2026, from GitHub Actions; 1.0.1 (10) on Main since 5 Dec 2026, with Show on TV, the louder music and the fix after a coin purchase);
+   - phone testing with the apps (iPhone: build 1.0.0 (9) on TestFlight since 25 Nov 2026, from GitHub Actions; 1.0.1 (10) since 5 Dec 2026, with Show on TV, the louder music and the fix after a coin purchase; 1.0.2 (11) on Main since 5 Dec evening, one race tune for every screen in a shared race);
    - Google Play internal testing (an organisation account needs no 12-tester closed test; build 1.0.0 (8) there since 19 Nov 2026, sound confirmed; 1.0.1 (10) next).
 2. **Second half of November:**
    - store listings and screenshots;

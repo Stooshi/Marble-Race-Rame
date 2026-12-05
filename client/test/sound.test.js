@@ -7,7 +7,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   BEEPS_GO_S, CEREMONY, CEREMONY_FADE_S, CEREMONY_SECONDS, CROWD_UNDER, DUCK, MUSIC_UNDER, RACE_TRACKS, SOUNDS, START_SOUND_MS, TRACK_SECONDS,
-  _resetOrder, crowdCheer, isUnlocked, levels, musicState, nextTrack, nowPlaying, play, raceCeremony, raceCountdown, raceEnd, raceGo, trackFor,
+  _resetOrder, crowdCheer, isUnlocked, levels, musicState, nextTrack, nowPlaying, play, raceCeremony, raceCountdown, raceEnd, raceGo, setRaceTune, trackFor, upcoming,
 } from '../src/sound/engine';
 import { CEREMONY_PHASES, phaseAt } from '../src/utils/finishShow';
 
@@ -85,6 +85,29 @@ describe('sound', () => {
       expect(t).not.toBe(prev);
       prev = t;
     }
+  });
+
+  it('a shared race plays the server\'s tune on every screen, in step; the tune this screen had picked goes back to the queue (Moses, 5 Dec 2026)', () => {
+    _resetOrder();
+    let seed = 3;
+    const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const own = trackFor('shared-1', random); // (the page picked one from its own shuffle before the race's header came)
+    const server = RACE_TRACKS.find((t) => t !== own);
+    expect(setRaceTune('shared-1', server)).toBe(true);
+    expect(trackFor('shared-1', random)).toBe(server);
+    expect(upcoming()[0]).toBe(own); // (nothing lost from this screen's own round)
+    expect(upcoming()).not.toContain(server);
+    expect(setRaceTune('shared-1', server)).toBe(false); // (again: nothing changes)
+    expect(setRaceTune('shared-1', 'not-a-tune')).toBe(false);
+    // Arriving after GO (joined mid-race): the music moves to the server's tune, from the same GO.
+    _resetOrder();
+    raceCountdown('shared-2', 3000);
+    raceGo('shared-2', Date.now());
+    const before = musicState().track;
+    const other = RACE_TRACKS.find((t) => t !== before);
+    setRaceTune('shared-2', other);
+    expect(musicState()).toEqual({ raceId: 'shared-2', kind: 'race', track: other });
+    raceEnd('shared-2');
   });
 
   it('a race: its track from GO, the ceremony song from the ceremony, nothing after leaving', () => {

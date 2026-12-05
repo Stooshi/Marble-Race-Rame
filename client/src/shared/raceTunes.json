@@ -1,0 +1,4 @@
+{
+  "note": "The race tunes (RACE MUSIC 3-14; /audio/tune-N). Read by the website and apps (client/src/sound/engine.js RACE_TRACKS) and by the server, which picks a shared race's tune (src/game/raceTune.js), so every screen plays the same one.",
+  "tunes": ["tune-3", "tune-4", "tune-5", "tune-6", "tune-7", "tune-8", "tune-9", "tune-10", "tune-11", "tune-12", "tune-13", "tune-14"]
+}

@@ -3,6 +3,7 @@
 const { counts } = require('./recordsSince');
 
 const { shownName } = require('../names/shown');
+const { sharedTune } = require('./raceTune');
 const { dressRows } = require('../marbles/computerPlayers');
 const { dressComputerPlayers } = require('../marbles/showcase');
 const crypto = require('crypto');
@@ -57,7 +58,10 @@ const LOOK_SQL = `COALESCE(
 /** Loads everything the simulator needs, in a stable order, from persisted state. */
 async function loadSimulationInput(client, raceId) {
   const { rows: raceRows } = await client.query(
-    `SELECT r.*, t.length_m, t.lane_count, t.obstacles, t.waypoints, t.physics, t.name AS track_name, t.slug AS track_slug
+    `SELECT r.*, t.length_m, t.lane_count, t.obstacles, t.waypoints, t.physics, t.name AS track_name, t.slug AS track_slug,
+            -- (A room's race: how many races the room made before it, for its shared tune; raceTune.js. Sound only.)
+            CASE WHEN r.room_id IS NULL THEN NULL
+                 ELSE (SELECT count(*)::int FROM races p WHERE p.room_id = r.room_id AND (p.created_at, p.id) < (r.created_at, r.id)) END AS room_seq
        FROM races r JOIN tracks t ON t.id = r.track_id
       WHERE r.id = $1`,
     [raceId],
@@ -107,6 +111,8 @@ function describeForClients(race, rows) {
     raceId: race.id,
     name: race.name,
     session: raceSession(entries), // solo or group: who may skip to the results
+    // A room's race (friend room, Quick race, League Night): one tune for every screen (raceTune.js). Solo: none.
+    ...(race.room_id && { tune: sharedTune(race.room_id, race.room_seq) }),
 
     track: {
       id: race.track_id,

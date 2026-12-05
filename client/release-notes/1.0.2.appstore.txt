@@ -1,0 +1,3 @@
+In a race with friends, everyone now hears the same race music, in step.
+The TV screen stays in step with the race on everyone's phone.
+Bug fixes and smoother races.

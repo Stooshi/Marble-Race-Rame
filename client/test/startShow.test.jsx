@@ -193,7 +193,8 @@ describe('the show on screen', () => {
     const viewer = src('src/components/LiveRaceViewer3D.jsx');
     expect(viewer).toContain('const roomShow = !intro && countdownMs > COUNTDOWN_MS;');
     expect(viewer).toContain('const ms = f.t + countdownMs;');
-    expect(viewer).toContain('const lag = flying ? 0 : holdFor(go, COUNTDOWN_MS);');
+    // (The TV page, broadcast, since 5 Dec 2026: never held back.)
+    expect(viewer).toContain('const lag = flying || broadcast ? 0 : holdFor(go, COUNTDOWN_MS);');
     expect(viewer).toContain("if (fly.room) { setPhase('race'); return; }");
     expect(src('src/pages/Race.jsx')).toContain('countdownMs={meta?.countdownMs ?? race?.countdown_ms ?? 5000}');
   });

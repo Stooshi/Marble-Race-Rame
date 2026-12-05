@@ -35,9 +35,10 @@
 import { createWebBackend } from './webBackend';
 import { createNativeBackend } from './nativeBackend';
 import { soundLog } from './soundLog';
+import raceTunes from '../shared/raceTunes.json';
 
 /** The race tunes (Moses: 12 from 30 Oct 2026, RACE MUSIC 3–14; RACE MUSIC 1 and 2 are no longer in the game). */
-export const RACE_TRACKS = ['tune-3', 'tune-4', 'tune-5', 'tune-6', 'tune-7', 'tune-8', 'tune-9', 'tune-10', 'tune-11', 'tune-12', 'tune-13', 'tune-14'];
+export const RACE_TRACKS = [...raceTunes.tunes]; // (shared/raceTunes.json: the server picks shared races' tunes from the same list)
 /**
  * Lengths in seconds. The tunes: their exact loop lengths (scripts/convert-audio.sh prints them; no
  * fades, the silence at both ends trimmed, cut at zero crossings), so the loop is seamless.
@@ -208,6 +209,31 @@ export function trackFor(raceId, random = Math.random) {
   }
   return chosen.get(raceId);
 }
+/**
+ * A shared race's tune (friend rooms, Quick race, League Night and the TV page; Moses, 5 Dec 2026: every phone
+ * played a different tune): chosen by the server for the race (meta.tune, src/game/raceTune.js) and the same on
+ * every screen. Replaces the tune this screen picked for the race from its own shuffle (that one goes back to the
+ * front of the queue, so the shuffle loses nothing), and re-starts the music on it, in step, if it had begun.
+ * Solo races send none and keep the shuffle.
+ */
+export function setRaceTune(raceId, name) {
+  if (!raceId || !RACE_TRACKS.includes(name)) return false;
+  const had = chosen.get(raceId);
+  if (had === name) return false;
+  if (had && had !== name && !queue.includes(had)) queue.unshift(had);
+  const i = queue.indexOf(name);
+  if (i >= 0) queue.splice(i, 1);
+  chosen.set(raceId, name);
+  if (chosen.size > 20) chosen.delete(chosen.keys().next().value);
+  lastTrack = name;
+  load(name, { urgent: true });
+  if (race?.id === raceId && race.tune && race.tune.name !== name && !race.ceremony) {
+    clearTune(0.05);
+    playTune(name, race.goAt);
+  }
+  return true;
+}
+
 /** The tunes queued after the current one (for checks). */
 export const upcoming = () => [...queue];
 

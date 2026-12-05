@@ -18,7 +18,8 @@ describe('1. the solo start show waits for a slow phone', () => {
     expect(SOLO_MAX_HOLD_MS).toBe(60000);
     expect(holdCap(false)).toBe(MAX_HOLD_MS);
     const stream = src('src/hooks/useRaceStream.js');
-    expect(stream).toContain('const base = Math.max(0, Math.min(holdCap(stay), ms || 0));');
+    // (Live mode, the TV page since 5 Dec 2026: never held back at all.)
+    expect(stream).toContain('const base = liveRef.current ? 0 : Math.max(0, Math.min(holdCap(stay), ms || 0));');
     expect(stream).toMatch(/const STREAMED_KEEP = 1300;/); // (the streamed frames for the sounds kept that long too)
   });
   it('the beeps follow the same hold: the solo show passes stay to heldFor', () => {

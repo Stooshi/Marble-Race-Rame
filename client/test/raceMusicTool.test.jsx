@@ -18,6 +18,8 @@ describe('Race music (back office, Tools)', () => {
 
   it('every tune in the shuffle has both files in public/audio', () => {
     for (const t of RACE_TRACKS) for (const ext of ['webm', 'm4a']) expect(existsSync(new URL(`../public/audio/${t}.${ext}`, import.meta.url)), `${t}.${ext}`).toBe(true);
-    expect(readFileSync(new URL('../src/sound/engine.js', import.meta.url), 'utf8')).toContain("export const RACE_TRACKS = ['tune-3', 'tune-4', 'tune-5', 'tune-6', 'tune-7', 'tune-8', 'tune-9', 'tune-10', 'tune-11', 'tune-12', 'tune-13', 'tune-14'];");
+    // (The list lives in shared/raceTunes.json since 5 Dec 2026: the server picks shared races' tunes from it too.)
+    expect(readFileSync(new URL('../src/sound/engine.js', import.meta.url), 'utf8')).toContain('export const RACE_TRACKS = [...raceTunes.tunes];');
+    expect(JSON.parse(readFileSync(new URL('../src/shared/raceTunes.json', import.meta.url), 'utf8')).tunes).toEqual(['tune-3', 'tune-4', 'tune-5', 'tune-6', 'tune-7', 'tune-8', 'tune-9', 'tune-10', 'tune-11', 'tune-12', 'tune-13', 'tune-14']);
   });
 });

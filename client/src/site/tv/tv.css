@@ -90,13 +90,17 @@ html.is-tv #root { height: 100%; }
 /* (The speed and the frame-rate counter, ?fps=1, move to the bottom left, clear of the views.) */
 .tv-race .replay3d__speed { right: auto; left: 8px; }
 .tv-race .frame-meter { top: auto; right: auto; left: 8px; bottom: 56px; align-items: flex-start; }
+/* (?fps=1: how far this screen is behind the race, top middle; green in step, orange behind.) */
+.tv-delay { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 6; padding: 4px 12px; border-radius: 6px; background: rgba(8, 12, 24, 0.82); color: #fff; font: 700 16px/1.3 var(--ms-cond, 'Barlow Condensed', sans-serif); letter-spacing: 0.02em; pointer-events: none; }
+.tv-delay.is-ok { box-shadow: inset 0 0 0 2px #4fd1a5; }
+.tv-delay.is-late { box-shadow: inset 0 0 0 2px #ff8a65; }
 @media (min-width: 1600px) {
   .tv-race .replay3d__standings, .tv-race .replay3d__clock, .tv-race .replay3d__speed, .tv-race .cornerview__label,
-  .tv-race .replay3d__countdownwrap, .tv-race .replay3d__tvstanding, .tv-race .finish__banner, .tv-race .finish__ticker, .tv-race .finish__medals, .tv-race .frame-meter { zoom: 1.5; }
+  .tv-race .replay3d__countdownwrap, .tv-race .replay3d__tvstanding, .tv-race .finish__banner, .tv-race .finish__ticker, .tv-race .finish__medals, .tv-race .frame-meter, .tv-delay { zoom: 1.5; }
 }
 @media (min-width: 3200px) {
   .tv-race .replay3d__standings, .tv-race .replay3d__clock, .tv-race .replay3d__speed, .tv-race .cornerview__label,
-  .tv-race .replay3d__countdownwrap, .tv-race .replay3d__tvstanding, .tv-race .finish__banner, .tv-race .finish__ticker, .tv-race .finish__medals, .tv-race .frame-meter { zoom: 3; }
+  .tv-race .replay3d__countdownwrap, .tv-race .replay3d__tvstanding, .tv-race .finish__banner, .tv-race .finish__ticker, .tv-race .finish__medals, .tv-race .frame-meter, .tv-delay { zoom: 3; }
 }
 
 /* The podium */

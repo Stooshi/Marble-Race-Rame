@@ -20,6 +20,21 @@ import './tv.css';
 // stream and clock); then the podium, and the next race by itself. A screen never joins a race: the 20 marbles stay
 // as they are. The server lets at most TV_SCREENS_PER_ROOM screens watch a room (socket tv:watch). Looks only.
 
+const FPS_PARAM = typeof window !== 'undefined' && /[?&]fps=1\b/.test(window.location?.search ?? '');
+
+/**
+ * The server's clock less this screen's (ms), from a room fetch sent at `sentAt` and answered at `gotAt` (Date.now()),
+ * the server's time taken as the middle of the round trip; `best` keeps the sample from the quickest round trip (the
+ * most accurate). A TV's own clock can be seconds off; this is only for showing the delay (?fps=1) and the countdown.
+ */
+export function clockSample(best, serverNow, sentAt, gotAt) {
+  const server = new Date(serverNow).getTime();
+  if (!Number.isFinite(server) || !(gotAt >= sentAt)) return best;
+  const rtt = gotAt - sentAt;
+  if (best && best.rtt <= rtt) return best;
+  return { skew: Math.round(server - (sentAt + rtt / 2)), rtt };
+}
+
 const PODIUM_AFTER_MS = 9000; // (the game's own finish show and ceremony first, then the podium…)
 const PODIUM_MS = 12000; // (…held this long, then the room's next race)
 
@@ -30,7 +45,8 @@ export default function TvPage() {
   const [view, setView] = useState(null);
   const [error, setError] = useState(null);
   const [full, setFull] = useState(null);
-  const [skew, setSkew] = useState(0);
+  const [clockBest, setClockBest] = useState(null);
+  const skew = clockBest?.skew ?? 0;
   const [shown, setShown] = useState(null); // the race on screen (its id), from its countdown to the podium's end
 
   useEffect(() => {
@@ -41,8 +57,10 @@ export default function TvPage() {
 
   const load = useCallback(async () => {
     try {
+      const sentAt = Date.now();
       const v = await api.room(code);
-      if (v?.race?.serverNow) setSkew(new Date(v.race.serverNow).getTime() - Date.now());
+      const gotAt = Date.now();
+      if (v?.race?.serverNow) setClockBest((b) => clockSample(b, v.race.serverNow, sentAt, gotAt));
       setView(v);
       setError(null);
     } catch (e) {
@@ -91,7 +109,7 @@ export default function TvPage() {
   return (
     <div className="tv">
       {shown
-        ? <TvRace key={shown} raceId={shown} onDone={() => setShown(null)} />
+        ? <TvRace key={shown} raceId={shown} skew={skew} onDone={() => setShown(null)} />
         : <WaitingRoom view={view} code={code} skew={skew} />}
       {!sound && <div className="tv__sound">Press any key or click for sound</div>}
     </div>
@@ -197,8 +215,9 @@ function useCountdown(at) {
 }
 
 /** One race on the big screen: the broadcast view in step with the phones, then the podium, then onDone. */
-function TvRace({ raceId, onDone }) {
-  const stream = useRaceStream(raceId);
+function TvRace({ raceId, skew = 0, onDone }) {
+  // (Live: in step with the phones, never held back; Moses, 5 Dec 2026, a TV far behind the phones.)
+  const stream = useRaceStream(raceId, { live: true, skew });
   const [details, setDetails] = useState(null);
   useEffect(() => { prepareSound(raceId); return () => raceEnd(raceId); }, [raceId]);
   useEffect(() => {
@@ -257,6 +276,27 @@ function TvRace({ raceId, onDone }) {
         <TvMessage title="Marble Spins" text="The race is starting…" />
       )}
       {podium && top.length > 0 && <Podium top={top} />}
+      {FPS_PARAM && meta && <LiveDelay info={stream.liveInfo} />}
+    </div>
+  );
+}
+
+/**
+ * ?fps=1: how far this screen is behind the race (by the server's clock, beyond the playback buffer every screen
+ * keeps): about 0.0–0.2 s when in step with the phones. And how late its frames come in (a busy screen).
+ */
+function LiveDelay({ info }) {
+  const [v, setV] = useState(null);
+  useEffect(() => {
+    const t = setInterval(() => setV(info()), 500);
+    return () => clearInterval(t);
+  }, [info]);
+  if (!v) return null;
+  const s = (ms) => (ms === null ? '–' : `${(ms / 1000).toFixed(1)} s`);
+  const inStep = v.behind !== null && Math.abs(v.behind) <= 500;
+  return (
+    <div className={`tv-delay${inStep ? ' is-ok' : ' is-late'}`} data-testid="tv-delay">
+      Behind the race: {s(v.behind)}{v.held > 0 ? ` (held ${s(v.held)})` : ''} · frames late {v.late === null ? '–' : `${v.late} ms`}
     </div>
   );
 }
