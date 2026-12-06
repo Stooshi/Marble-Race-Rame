@@ -1,6 +1,6 @@
 # 1. Architecture
 
-*Last updated 22 Nov 2026.*
+*Last updated 5 Dec 2026.*
 
 ## The parts
 
