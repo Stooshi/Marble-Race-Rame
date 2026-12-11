@@ -477,6 +477,18 @@ function cheer() {
     const dir = x.s.c.clone().sub(cam.position).normalize();
     cheerRay.set(cam.position, dir);
     cheerRay.far = Math.max(0.5, x.dist - x.s.r - 1);
+    // (And the land: a ridge or a dune shaped where the ray can't hit it; the scenery's ground height every 3 m.)
+    const groundAt = scene.scenery?.userData?.groundAt;
+    if (groundAt) {
+      let under = false;
+      const q = new Vector3();
+      for (let d = 4; d < x.dist - x.s.r; d += 3) {
+        q.copy(cam.position).addScaledVector(dir, d);
+        const g = groundAt(q.x, q.z);
+        if (Number.isFinite(g) && g > q.y + 0.3) { under = true; break; }
+      }
+      if (under) continue;
+    }
     if (cheerRay.intersectObjects(cheerSolid, false).length === 0) { window.rec.cheerLast = { what: x.s.what, r: x.s.r, dist: Math.round(x.dist), k: +x.k.toFixed(3), c: x.s.c.toArray().map(Math.round) }; return x.k; }
   }
   return 0;

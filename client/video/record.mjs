@@ -44,7 +44,7 @@ function textAt(texts, v) {
  * flickers left out, faded in and out with the shot (CROWD_FADE, s), never cut hard; plus the finish
  * (`finish.from`–`finish.to`, video s: the line, the marbles home, the replay). cheer: frame number → size.
  */
-export const CHEER_MIN = 0.06;
+export const CHEER_MIN = 0.08; // (a crowd cell of 6 m within about 70 m, a spectator figure within about 30 m)
 export const CROWD_FADE = [0.6, 0.9];
 export function crowdSpans(cheer, finish, fps) {
   const on = [...cheer.entries()].filter(([, k]) => k >= CHEER_MIN).map(([i]) => i).sort((a, b) => a - b);
