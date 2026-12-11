@@ -224,6 +224,8 @@ export function buildKitScenery(centerline, track, theme, { lite = false } = {})
   };
   const figureGroup = new Group();
   figureGroup.name = 'figures';
+  // (Where the spectator figures stand, for the videos' crowd sound: video/recorder.js cheer(). Looks only.)
+  const spectators = [];
   for (const sec of kit.sections) {
     const names = sec.figures ?? [];
     names.forEach((name, k) => {
@@ -238,6 +240,7 @@ export function buildKitScenery(centerline, track, theme, { lite = false } = {})
       // On the bank, a couple of metres back from the rim, facing the track.
       const reach = Math.min(1, 2.5 / Math.max(0.1, row.inner.distanceTo(row.mid)));
       const at = row.inner.clone().lerp(row.mid, reach);
+      if (name === 'spectator') spectators.push(at.clone().setY(at.y + 1.2));
       for (const idle of build(add, mat, figureGroup, at, faceTrack(side.clone().multiplyScalar(sign)), { radius: 0.75, height: 1.2 })) {
         idlers.push({ ...idle, phase: idlers.length * 1.3 });
       }
@@ -612,6 +615,6 @@ export function buildKitScenery(centerline, track, theme, { lite = false } = {})
     for (const geometry of mergeByArea(pieces, (kit.canyon || kit.block || kit.athletics || kit.river || kit.season) && lite ? 900 : 400)) group.add(Object.assign(new Mesh(geometry, mat), { name: 'scenery: still' }));
   }
 
-  group.userData = { ...group.userData, cameraKeepOut: [...cameraKeepOut, ...centrepieces.keepOut, ...(kit.peak && coaster?.stationPosts ? coaster.stationPosts : [])], stillParts: [...landmarkBoxes, ...(group.userData.stillParts ?? [])], update, crowds: grandPrix?.crowds ?? athletics?.crowds ?? [], cheerEvery: athletics ? 2 : 1, field, groundAt, biome, ground, floorY: ground.floorY, ...(coaster && { liftHill: coaster.liftHill, station: coaster.station }) };
+  group.userData = { ...group.userData, cameraKeepOut: [...cameraKeepOut, ...centrepieces.keepOut, ...(kit.peak && coaster?.stationPosts ? coaster.stationPosts : [])], stillParts: [...landmarkBoxes, ...(group.userData.stillParts ?? [])], update, crowds: grandPrix?.crowds ?? athletics?.crowds ?? [], spectators, cheerEvery: athletics ? 2 : 1, field, groundAt, biome, ground, floorY: ground.floorY, ...(coaster && { liftHill: coaster.liftHill, station: coaster.station }) };
   return group;
 }

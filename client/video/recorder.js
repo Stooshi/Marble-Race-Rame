@@ -16,7 +16,7 @@
 //   broadcast(t, opts)          the broadcast overlay at race time t (the standings tower, the race clock and sectors, name tags)
 //   intro(k, { title, sub })    the broadcast's intro card;  results(k, { title, sub, city }) the results board
 // The look (colours, font, the text's size and place, the mark's corner) comes from template.json.
-import { Vector3 } from 'three';
+import { Box3, Raycaster, Vector3 } from 'three';
 import { TrackScene } from '../src/three/TrackScene';
 import { frameAtTime } from '../src/utils/splits';
 import { COUNTDOWN_MS } from '../src/three/startCamera';
@@ -40,6 +40,7 @@ const T = await (await fetch('./template.json')).json();
   css.setProperty('--font', `'${T.font}'`);
   css.setProperty('--text-size', `${T.text.sizeVmin}vmin`);
   css.setProperty('--text-top', tall ? T.text.topTall : T.text.topWide);
+  if (params.get('reel')) document.documentElement.classList.add('reel'); // (the reels' safe zones: recorder.html)
   css.setProperty('--mark-size', `${T.mark.sizeVmin}vmin`);
   css.setProperty('--mark-margin', `${T.mark.marginVmin}vmin`);
   css.setProperty('--mark-opacity', String(T.mark.opacity));
@@ -60,6 +61,12 @@ race.entries = dressEntries(race.entries, params.get('race'), VIDEO_LOOKS);
   }
 }
 race.entries = race.entries.map((e) => ({ ...e, marble: { ...e.marble, name: lookName(e.marble.look) ?? e.marble.name } }));
+// (The Demo league, video/league: each racer, by gate, keeps one look across every race and is shown by their
+// username, race.league = { names: [...], looks: [...] } by gate; looks only, the race unchanged. 25 Nov 2026.)
+if (race.league) {
+  const L = race.league;
+  race.entries = race.entries.map((e) => ({ ...e, marble: { ...e.marble, look: VIDEO_LOOKS.includes(L.looks?.[e.lane]) ? L.looks[e.lane] : e.marble.look, name: L.names?.[e.lane] ?? e.marble.name } }));
+}
 
 const canvas = document.getElementById('view');
 const scene = new TrackScene(canvas, { interactive: false, lite: false, scenery: true, maxPixelRatio: 1 });
@@ -120,6 +127,8 @@ function place({ from, to, fov }) {
   scene.camera.updateMatrixWorld();
 }
 /** A spot on the track (share of the way down): its centre, sideways and forward directions. */
+/** Whether object o sits inside group g. */
+function isInside(o, g) { for (let x = o; x; x = x.parent) if (x === g) return true; return false; }
 function spot(p) {
   const { samples, segments } = scene.centerline;
   const f = Math.min(1, Math.max(0, p)) * segments;
@@ -268,6 +277,22 @@ const broadcastApi = {
     }
     $('tags').innerHTML = shownTags.map((n) => `<div class="tag" style="left:${n.x.toFixed(0)}px;top:${n.y.toFixed(0)}px"><span class="chip" style="width:1.8vmin;height:1.8vmin;background:${chipCss(n.i)}"></span><b>${place.get(n.i)}</b>${nameOf(n.i)}</div>`).join('');
   },
+  /**
+   * The championship's timing board (Moses, 28 Nov 2026): the top 5 at a timing point, each marble's race time
+   * there and its gap to the leader (rows from plans.mjs champLive: { i, ms, gap }), big for a phone.
+   */
+  timing(k = 0, { title = '', sub = '', rows = [] } = {}) {
+    const el = $('timing');
+    el.style.opacity = String(k);
+    el.style.transform = `translateX(-50%) translateY(${(1 - k) * 24}px)`;
+    if (k <= 0) return;
+    const key = JSON.stringify([title, rows]);
+    if (el.dataset.key === key) return;
+    el.dataset.key = key;
+    $('timT').textContent = title.toUpperCase();
+    $('timS').textContent = sub;
+    $('timR').innerHTML = rows.map((r, n) => `<div class="tr${n === 0 ? ' w' : ''}"><span class="ps">${n + 1}</span><span class="ch" style="background:${chipCss(r.i)}"></span><span>${nameOf(r.i)}</span><span class="tm">${clockText(r.ms).replace(/^0:/, '')}</span><span class="gp">${n === 0 ? (B.leader ?? 'Leader') : `+${(r.gap / 1000).toFixed(r.gap < 100 ? 2 : 1)} s`}</span></div>`).join('');
+  },
   /** The hook's big line (a number in it in yellow). */
   hook(k, text = '') {
     const el = $('hook');
@@ -364,7 +389,101 @@ const broadcastApi = {
   },
 };
 
+/*
+ * The crowd in shot (Moses, 11 Dec 2026, the second championship: cheering only when people are cheering on screen).
+ * Where the scenery has people watching: the Grand Prix and Track and Field stands (scenery.userData.crowds), the
+ * spectator figures on the banks (userData.spectators) and the stands and crowds among the still scenery and the
+ * landmarks (userData.stillParts, by name). cheer() → how big the nearest crowd in the picture is (its radius over the
+ * half-height of the view, 0 when none is in it): in front of the camera, inside the frame, within CHEER.far metres
+ * and not hidden behind scenery. Looks only: it reads the scene, never the race.
+ */
+const CHEER = { far: 150, crowdR: 6, figureR: 1.3, partMaxR: 8, cell: 6 };
+const CROWD_NAME = /grandstand|spectator|crowd|bleacher|timber-stand|audience/i;
+let cheerSpots = null;
+let cheerSolid = null;
+const cheerRay = new Raycaster();
+function crowdSpots() {
+  const ud = scene.scenery?.userData ?? {};
+  const out = [];
+  for (const c of ud.spectators ?? []) out.push({ c: c.clone(), r: CHEER.figureR, what: 'figure' });
+  const size = new Vector3();
+  const boxSpots = (box, what) => {
+    // (A long stand: spots every 2 radii along its longest side, so each stretch counts where it is.)
+    box.getSize(size);
+    const long = Math.max(size.x, size.z);
+    const k = Math.max(1, Math.ceil(long / (CHEER.partMaxR * 2)));
+    const r = Math.min(CHEER.partMaxR, Math.max(2, Math.hypot(size.x, size.y, size.z) / 2 / k));
+    for (let i = 0; i < k; i += 1) {
+      const c = new Vector3((box.min.x + box.max.x) / 2, (box.min.y + box.max.y) / 2, (box.min.z + box.max.z) / 2);
+      const f = (i + 0.5) / k - 0.5;
+      if (size.x >= size.z) c.x += f * size.x; else c.z += f * size.z;
+      out.push({ c, r, what });
+    }
+  };
+  // (A crowd mesh, often every spectator of the track merged into one: its own corners, gathered into CHEER.cell
+  // metre cells, each a spot where people really are; never its whole box, which spans the empty ground between.)
+  let meshes = 0;
+  const p = new Vector3();
+  scene.scenery?.traverse?.((o) => {
+    if (!o.isMesh || !CROWD_NAME.test(o.name ?? '') || !o.geometry?.attributes?.position) return;
+    meshes += 1;
+    o.updateMatrixWorld();
+    const pos = o.geometry.attributes.position;
+    const cells = new Map();
+    const step = Math.max(1, Math.floor(pos.count / 40000));
+    for (let i = 0; i < pos.count; i += step) {
+      p.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      const key = `${Math.floor(p.x / CHEER.cell)},${Math.floor(p.y / CHEER.cell)},${Math.floor(p.z / CHEER.cell)}`;
+      const c = cells.get(key) ?? { s: new Vector3(), n: 0 };
+      c.s.add(p); c.n += 1;
+      cells.set(key, c);
+    }
+    for (const c of cells.values()) if (c.n >= 6) out.push({ c: c.s.divideScalar(c.n), r: CHEER.cell / 2, what: `mesh:${o.name}` });
+  });
+  // (The stands' centres only where the scenery has no crowd mesh to go by: a centre can peep over a ridge that hides
+  // every person on the stand.)
+  if (!meshes) for (const c of ud.crowds ?? []) out.push({ c: c.clone(), r: CHEER.crowdR, what: 'crowd' });
+  for (const part of ud.stillParts ?? []) {
+    if (!(CROWD_NAME.test(part.name) || /landmark:.*(crowd|stand)/.test(part.name)) || /gingerbread/.test(part.name)) continue; // (gingerbread stands: market stalls)
+    if (meshes && /grandstand/.test(part.name)) continue; // (the people on them are the crowd mesh's spots)
+    boxSpots(part.box, part.name);
+  }
+  return out;
+}
+function cheer() {
+  cheerSpots ??= crowdSpots();
+  window.rec.cheerLast = null;
+  if (!cheerSpots.length) return 0;
+  if (!cheerSolid) {
+    cheerSolid = [];
+    const skip = scene.marbles?.group;
+    scene.scene.traverse((o) => { if (o.isMesh && !o.isSprite && o.visible !== false && o.geometry && !(skip && isInside(o, skip))) cheerSolid.push(o); });
+  }
+  const cam = scene.camera;
+  cam.updateMatrixWorld();
+  const half = Math.tan(((cam.fov ?? 50) * Math.PI) / 360);
+  const v = new Vector3();
+  const seen = [];
+  for (const s of cheerSpots) {
+    const dist = cam.position.distanceTo(s.c);
+    if (dist > CHEER.far + s.r) continue;
+    v.copy(s.c).project(cam);
+    if (v.z > 1 || Math.abs(v.x) > 1 || Math.abs(v.y) > 1) continue;
+    seen.push({ s, dist, k: s.r / Math.max(1, dist) / half });
+  }
+  seen.sort((a, b) => b.k - a.k);
+  for (const x of seen.slice(0, 6)) {
+    // (Hidden behind scenery: something solid between the camera and the crowd, well short of it.)
+    const dir = x.s.c.clone().sub(cam.position).normalize();
+    cheerRay.set(cam.position, dir);
+    cheerRay.far = Math.max(0.5, x.dist - x.s.r - 1);
+    if (cheerRay.intersectObjects(cheerSolid, false).length === 0) { window.rec.cheerLast = { what: x.s.what, r: x.s.r, dist: Math.round(x.dist), k: +x.k.toFixed(3), c: x.s.c.toArray().map(Math.round) }; return x.k; }
+  }
+  return 0;
+}
+
 window.rec = {
+  cheer,
   ready: (async () => { beginRace(); await scene.whenReady?.(); await new Promise((r) => setTimeout(r, 600)); await document.fonts.ready; return true; })(),
   info() {
     const fin = race.results.map((r) => r.finishTimeMs).filter(Number.isFinite).sort((a, b) => a - b);
@@ -376,6 +495,50 @@ window.rec = {
         const e = race.entries[r.index];
         return { name: e.marble.name, look: e.marble.look, ms: r.finishTimeMs, index: r.index, gate: (e.lane ?? r.index) + 1 };
       }),
+      // The front-facing shots' places (the championship, Moses, 29 Nov 2026): where the track drops or turns hardest,
+      // each with the side of the track a camera beside it (12 m past the spot, 6 m out, 6 m up, looking back up the
+      // track) sees the most of the 40 m coming down to it from (`clear`: the share of sight lines not blocked by
+      // scenery, billboards or the land), best first.
+      spots: (() => {
+        const arc = scene.channel?.arc ?? 1000;
+        const all = [];
+        for (let q = 0.1; q <= 0.93; q += 0.005) {
+          const d = 12 / arc;
+          const a = spot(q - d).pos; const b = spot(q).pos; const c = spot(q + d).pos;
+          const u = new Vector3(b.x - a.x, 0, b.z - a.z); const v = new Vector3(c.x - b.x, 0, c.z - b.z);
+          const turn = u.length() > 0.01 && v.length() > 0.01 ? u.angleTo(v) : 0;
+          const drop = (a.y - c.y) / Math.max(1, a.distanceTo(c));
+          all.push({ p: q, score: Math.max(0, drop) * 6 + turn * 0.5, drop, turn });
+        }
+        all.sort((x, y) => y.score - x.score);
+        const ray = new Raycaster();
+        ray.camera = scene.camera;
+        const solid = [];
+        const skip = scene.marbles?.group;
+        scene.scene.traverse((o) => { if (o.isMesh && !o.isSprite && o.visible !== false && o.geometry && !(skip && isInside(o, skip))) solid.push(o); });
+        const sees = (from, to) => {
+          const dir = to.clone().sub(from);
+          const dist = dir.length();
+          ray.set(from, dir.normalize());
+          ray.far = dist - 1.5;
+          return ray.intersectObjects(solid, false).length === 0;
+        };
+        const out = [];
+        for (const x of all.slice(0, 40)) {
+          let best = null;
+          for (const side of [1, -1]) {
+            const s0 = spot(x.p + 12 / arc);
+            const from = s0.pos.clone().addScaledVector(s0.side, 6 * side).add(new Vector3(0, 6, 0));
+            const ground = scene.scenery?.userData?.groundAt?.(from.x, from.z);
+            if (Number.isFinite(ground) && from.y < ground + 2) from.y = ground + 2;
+            let ok = 0; let n = 0;
+            for (let m = 6; m <= 46; m += 5) { n += 1; if (sees(from, spot(x.p + (12 - m) / arc).pos.add(new Vector3(0, 0.5, 0)))) ok += 1; }
+            if (!best || ok / n > best.clear) best = { side, clear: ok / n };
+          }
+          out.push({ ...x, ...best });
+        }
+        return out;
+      })(),
       // When the leader first reaches share p of the track (ms after GO): for placing cuts.
       leaderAt: Object.fromEntries([0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 1].map((p) => {
         const f = race.frames.find((fr) => Math.max(...fr.p) >= p);
