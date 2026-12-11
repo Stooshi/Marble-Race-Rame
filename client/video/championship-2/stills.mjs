@@ -17,7 +17,7 @@ const base = path.basename(file, '.mp4');
 const shots = [
   ['1-track-intro', Math.max(1, gates - 11)],
   ['2-mid-race', gates + (win - gates) * 0.55],
-  ['3-finish', win - 0.3],
+  ['3-finish', win - 0.8], // (the leaders side by side, just before the line)
   // (The podium card: the race video's own length after its GO, less the crossfade, then 2 s in.)
   ['4-podium', (() => {
     const plan = JSON.parse(fs.readFileSync(`${raceFile}.plan.json`, 'utf8'));
