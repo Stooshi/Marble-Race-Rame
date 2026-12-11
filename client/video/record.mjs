@@ -15,9 +15,10 @@ import { chromium } from 'playwright-core';
 import { TEMPLATE, TEXTS, SOUNDS, LANDS } from './assets.mjs';
 import * as PLANS from './plans.mjs';
 import { soundTimes } from './collisions.js';
+import { tuneFile } from './championship/music.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const FPS = 60;
+const FPS = Number(process.env.VIDEO_FPS ?? 60); // (VIDEO_FPS=30: the championship episodes, Moses 28 Nov 2026)
 const SIZES = { wide: [1920, 1080], tall: [1080, 1920] };
 const TUNE_SECONDS = { 1: 71.316542, 3: 43.139458, 4: 37.716083, 5: 30.733125, 6: 50.521917, 7: 48.228708, 8: 27.382583, 9: 27.513625, 10: 54.095521, 11: 53.579333, 12: 32.22, 13: 28.548729, 14: 28.138437 };
 const BEEPS_GO_S = 3.023;
@@ -37,13 +38,44 @@ function textAt(texts, v) {
   return null;
 }
 
+/**
+ * The crowd only while people are on screen (Moses, 11 Dec 2026, the second championship): the frames where
+ * recorder.js cheer() saw a crowd or a spectator big enough to make out (CHEER_MIN), joined across short gaps, short
+ * flickers left out, faded in and out with the shot (CROWD_FADE, s), never cut hard; plus the finish
+ * (`finish.from`–`finish.to`, video s: the line, the marbles home, the replay). cheer: frame number → size.
+ */
+export const CHEER_MIN = 0.06;
+export const CROWD_FADE = [0.6, 0.9];
+export function crowdSpans(cheer, finish, fps) {
+  const on = [...cheer.entries()].filter(([, k]) => k >= CHEER_MIN).map(([i]) => i).sort((a, b) => a - b);
+  const spans = [];
+  for (const i of on) {
+    const v = i / fps;
+    const last = spans[spans.length - 1];
+    if (last && v - last[1] <= 1.2) last[1] = v + 1 / fps; // (gaps under 1.2 s: one stretch)
+    else spans.push([v, v + 1 / fps]);
+  }
+  const kept = spans.filter(([a, b]) => b - a >= 0.8); // (a crowd glimpsed for less: no cheer)
+  if (finish) kept.push([finish.from, finish.to]);
+  kept.sort((x, y) => x[0] - y[0]);
+  const out = [];
+  for (const [a, b] of kept) {
+    const last = out[out.length - 1];
+    if (last && a - last[1] <= 1.2) last[1] = Math.max(last[1], b);
+    else out.push([a, b]);
+  }
+  return out;
+}
+
 /** The sound under the video: the game's own files, placed in video time, mixed and levelled. */
 export function mix(plan, length, { tune }, file) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mix-'));
   try {
     // The tune, cut to its exact loop length (as the game loops it), so it repeats with no gap.
     const loop = path.join(tmp, 'tune.wav');
-    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', SOUNDS.tune(tune).file, '-t', String(TUNE_SECONDS[tune]), '-ar', '48000', '-ac', '2', loop]);
+    // (A game tune by number; any other tune of the music library by its key, e.g. 'sound-4': championship/music.mjs.)
+    const t = typeof tune === 'number' && TUNE_SECONDS[tune] ? { file: SOUNDS.tune(tune).file, loop: TUNE_SECONDS[tune] } : tuneFile(tune);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', t.file, '-t', String(t.loop), '-ar', '48000', '-ac', '2', loop]);
     const inputs = [];
     const parts = [];
     const add = (src, { at, dur = null, offset = 0, gain = 1, fadeIn = 0, fadeOut = 0, loop: looped = false, lift = null }) => {
@@ -70,6 +102,8 @@ export function mix(plan, length, { tune }, file) {
     if (s.teaserMusic) add(loop, { at: s.teaserMusic[0], dur: s.teaserMusic[1] - s.teaserMusic[0], offset: 8, gain: T.musicGain * lift, fadeOut: 0.35, loop: true });
     if (s.beeps && s.goAt !== null) add(SOUNDS.beeps.file, { at: s.goAt - BEEPS_GO_S, dur: BEEPS_GO_S + 0.9, gain: 0.9, fadeOut: 0.15 });
     if (s.goAt !== null && s.goAt !== undefined) add(SOUNDS.launch.file, { at: s.goAt, dur: 5, gain: 1.6 });
+    // (The crowd under the race: the Grand Prix crowd looped, low; the championship.)
+    for (const [a, b] of s.crowd ?? []) add(SOUNDS.crowd.file, { at: a, dur: b - a, gain: s.crowdGain ?? 0.3, fadeIn: s.crowdFade?.[0] ?? 1, fadeOut: s.crowdFade?.[1] ?? 1.5, loop: true });
     if (s.ceremony) add(SOUNDS.ceremony.file, { at: s.ceremony[0], dur: s.ceremony[1] - s.ceremony[0], gain: 0.55, fadeIn: 0.4, fadeOut: 1.5 });
     // The signature sound: intro A's whoosh as the mark lands, on the intro and on every end card.
     for (const x of s.extra ?? []) add(SOUNDS[x.key].file, { at: x.at, dur: x.dur ?? 2, gain: x.gain ?? 1, fadeOut: x.fadeOut ?? 0.3 });
@@ -85,8 +119,8 @@ export function mix(plan, length, { tune }, file) {
   }
 }
 
-export async function record({ variant = 'A', opening = 'old', text = null, slug, race: raceName, kind = 'production', format = 'wide', tune = 7, logo = TEMPLATE.intro.logo, out, from = null, to = null, fly = null, stills = null, clip = null, at = null, promoStart = null, hits: wantHits = false }) {
-  fly ??= kind === 'clip' ? 12 : kind === 'broadcast' ? 4.5 : 15; // (seconds: the flyover's length)
+export async function record({ reel = false, champ: champArg = null, variant = 'A', opening = 'old', text = null, slug, race: raceName, kind = 'production', format = 'wide', tune = 7, logo = TEMPLATE.intro.logo, out, from = null, to = null, fly = null, stills = null, clip = null, at = null, promoStart = null, hits: wantHits = false }) {
+  fly ??= kind === 'clip' || kind === 'champFly' ? 12 : kind === 'broadcast' ? 4.5 : 15; // (seconds: the flyover's length)
   const [W, H] = SIZES[format];
   const race = JSON.parse(fs.readFileSync(path.join(here, '..', 'dev', '.tracks', `${raceName}.json`), 'utf8'));
   const server = await createServer({ root: path.resolve(here, '..'), logLevel: 'error', server: { port: 0, strictPort: false, fs: { allow: [path.resolve(here, '..', '..', '..'), fs.realpathSync(path.resolve(here, '..', 'node_modules'))] } } }); // (allow: a worktree whose node_modules link to another checkout still loads the fonts)
@@ -99,15 +133,18 @@ export async function record({ variant = 'A', opening = 'old', text = null, slug
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
     page.on('pageerror', (e) => log('page error:', e.message));
     page.on('crash', () => { log('the page crashed'); process.exit(2); });
-    await page.goto(`http://localhost:${port}/video/recorder.html?${new URLSearchParams({ track: slug, race: raceName, fly: String(fly * 1000) })}`);
+    await page.goto(`http://localhost:${port}/video/recorder.html?${new URLSearchParams({ track: slug, race: raceName, fly: String(fly * 1000), ...(reel && { reel: '1' }) })}`);
     await page.waitForFunction(() => window.rec, null, { timeout: 300_000 });
     await page.evaluate(() => window.rec.ready);
     const info = await page.evaluate(() => window.rec.info());
     // (The track's series, from the track picker's list: the broadcast's cards name it on tracks outside the Grand Prix.)
     const series = JSON.parse(fs.readFileSync(path.join(here, '..', 'src', 'shared', 'trackBanners.json'), 'utf8')).banners?.[slug]?.series ?? null;
-    const plan = PLANS[kind](info, race, { logo, fly, clip, at, promoStart, variant, slug, opening, series, text });
+    // (The championship's race and track intro: champ.json's entry for --champ <n>.)
+    // (CHAMP_DIR: which championship, e.g. championship-2 (Moses, 11 Dec 2026); the first by default.)
+    const champ = champArg ? (() => { const C = JSON.parse(fs.readFileSync(path.join(here, process.env.CHAMP_DIR ?? 'championship', 'champ.json'), 'utf8')); return { ...C.races.find((r) => r.n === champArg), total: C.races.length, crowdFromShots: C.crowdFromShots === true }; })() : null;
+    const plan = PLANS[kind](info, race, { logo, fly, clip, at, promoStart, variant, slug, opening, series, text, champ, reel });
     // (The plan beside the video: swap-logo.mjs uses it to put another logo version in.)
-    fs.writeFileSync(`${out}.plan.json`, JSON.stringify({ slug, race: raceName, kind, format, tune, logo, length: plan.length, marks: plan.marks, resultsTall: plan.resultsTall, shots: plan.shots, sound: plan.sound, texts: plan.texts, captions: plan.captions, hooks: plan.hooks, lines: plan.lines, endBig: plan.endBig, dim: plan.dim, markers: plan.markers, bc: plan.bc, intro: plan.intro, results: plan.results }));
+    fs.writeFileSync(`${out}.plan.json`, JSON.stringify({ slug, race: raceName, kind, format, tune, logo, length: plan.length, marks: plan.marks, timing: plan.timing, resultsTall: plan.resultsTall, shots: plan.shots, sound: plan.sound, texts: plan.texts, captions: plan.captions, hooks: plan.hooks, lines: plan.lines, endBig: plan.endBig, dim: plan.dim, markers: plan.markers, bc: plan.bc, intro: plan.intro, results: plan.results }));
     // (A collision montage's shot: the hits in it, for its clicks; collisions.js.)
     const hits = wantHits || plan.sound.raceHits ? await page.evaluate((o) => window.rec.hits(o), { from: plan.marks.from, to: plan.marks.from + plan.marks.raceMs, members: plan.marks.members, ...(plan.marks.near && { near: plan.marks.near }) }) : null;
     // (A teaser: the game's click and bump on the pack's hits as they happen, under the music; race ms → video s from GO.)
@@ -131,7 +168,7 @@ export async function record({ variant = 'A', opening = 'old', text = null, slug
     // The rows on the podium card.
     await page.evaluate(([title]) => { document.getElementById('podiumTitle').textContent = title; }, [TEXTS.podiumTitle]);
     const rows = info.podium.map((r) => ({ name: r.name, look: r.look, ms: r.ms }));
-    if (plan.bc) await page.evaluate((o) => window.rec.setBroadcast(o), { city: plan.city.toUpperCase(), towerTitle: plan.towerTitle ?? 'GRAND PRIX', ...(plan.tall && { towerRows: plan.tall.towerRows, compact: true }) });
+    if (plan.bc) await page.evaluate((o) => window.rec.setBroadcast(o), { city: plan.city.toUpperCase(), towerTitle: process.env.VIDEO_TOWER_TITLE ?? plan.towerTitle ?? 'GRAND PRIX', ...(plan.tall && { towerRows: plan.tall.towerRows, compact: true }), ...(reel && { towerRows: 5, compact: true }) });
     // (The broadcast's overlay, intro card and results board at video second v: shown with short fades.)
     const fade = (v, a, d, fin = 0.3, fout = 0.3) => Math.max(0, Math.min(1, (v - a) / fin, (a + d - v) / fout));
     const overlayAt = (v) => {
@@ -155,6 +192,10 @@ export async function record({ variant = 'A', opening = 'old', text = null, slug
         })(),
         markers: plan.markers && v >= plan.markers.at && v < plan.markers.at + plan.markers.dur ? { k: fade(v, plan.markers.at, plan.markers.dur, 0.2, 0.15), members: plan.markers.members } : { k: 0, members: [] },
         rewind: plan.rewind && v >= plan.rewind.at && v < plan.rewind.at + plan.rewind.dur ? 1 : 0,
+        timing: (() => {
+          const b = (plan.timing ?? []).find((x) => v >= x.at && v < x.at + x.dur);
+          return b ? { k: fade(v, b.at, b.dur, 0.3, 0.35), ...b } : { k: 0 };
+        })(),
         caption: (() => {
           const c = (plan.captions ?? []).find((x) => v >= x.at && v < x.at + x.dur);
           return c ? { k: fade(v, c.at, c.dur, 0.25, 0.3), text: c.text, big: c.key === 'photoFinish' } : { k: 0, text: '' };
@@ -187,6 +228,8 @@ export async function record({ variant = 'A', opening = 'old', text = null, slug
     if (stills === 'shots') stills = plan.shots.map((x) => +(x.at + x.dur / 2).toFixed(2));
     const list = stills ? stills.map((x) => Math.round(x * FPS)) : null;
     const first = Math.round(v0 * FPS);
+    // (The crowd in shot, frame by frame: plan.sound.crowdShots, the second championship; see crowdSpans.)
+    const cheerAt = plan.sound.crowdShots && !stills ? new Map() : null;
     for (let i = list ? list[0] : first; list ? i !== undefined : i < Math.round(v1 * FPS); i = list ? list[list.indexOf(i) + 1] : i + 1) {
       const v = i / FPS;
       const sh = plan.shots.find((x) => v >= x.at && v < x.at + x.dur) ?? plan.shots[plan.shots.length - 1];
@@ -206,7 +249,9 @@ export async function record({ variant = 'A', opening = 'old', text = null, slug
         shot = await card.screenshot({ type: 'jpeg', quality: 92 });
       } else {
         const t = sh.type === 'fly' ? (u / sh.dur) * fly * 1000 : sh.from + u * 1000 * (sh.speed ?? 1);
-        const step = (1000 / FPS) * Math.abs(sh.speed ?? 1) || 1000 / FPS; // (a frozen or rewinding shot: the cameras still ease a frame at a time)
+        // (The race moves on in 1/60 s steps of race time at any frame rate, as in the game, so the marbles roll and the
+        // cameras ease at their real pace: at 30 fps two steps a frame. A frozen or rewinding shot: still a step a frame.)
+        const step = (1000 / 60) * Math.abs(sh.speed ?? 1) || 1000 / 60;
         const ov = overlayAt(v);
         const pod = plan.podium && v >= plan.podium.at ? Math.min(1, (v - plan.podium.at) / 0.5) * Math.min(1, Math.max(0, (plan.podium.at + plan.podium.dur - v) / 0.4)) : 0;
         await page.evaluate(([s, t, step, text, pod, rows, ov]) => {
@@ -224,6 +269,7 @@ export async function record({ variant = 'A', opening = 'old', text = null, slug
           if (ov) {
             r.broadcast(s.type === 'fly' ? -1e9 : t, { ...ov.bc, captionOn: ov.caption.k > 0 });
             r.caption(ov.caption.k, ov.caption.text, { big: ov.caption.big });
+            r.timing?.(ov.timing.k, ov.timing);
             r.hook(ov.hook.k, ov.hook.text);
             r.markers(ov.markers.k, ov.markers.members);
             r.rewind(ov.rewind);
@@ -239,6 +285,8 @@ export async function record({ variant = 'A', opening = 'old', text = null, slug
           const c = plan.counter.find((x) => v >= x.at && v < x.at + x.dur);
           await page.evaluate((c) => { const el = document.getElementById('counter'); el.textContent = c?.text ?? ''; el.style.opacity = c ? '1' : '0'; }, c ?? null);
         }
+        if (cheerAt && sh.type !== 'fly') cheerAt.set(i, await page.evaluate(() => window.rec.cheer?.() ?? 0));
+        if (cheerAt && process.env.CHEER_DEBUG && i % 15 === 0) log(`  cheer ${v.toFixed(1)} s: ${JSON.stringify(await page.evaluate(() => window.rec.cheerLast))}`);
         shot = await page.screenshot({ type: 'jpeg', quality: 92 });
       }
       if (list) { fs.writeFileSync(`${out.replace(/\.mp4$/, '')}-${v.toFixed(2)}.jpg`, shot); frames += 1; continue; }
@@ -250,6 +298,12 @@ export async function record({ variant = 'A', opening = 'old', text = null, slug
     enc.stdin.end();
     await done;
     // The sound, then both together.
+    if (cheerAt) {
+      plan.sound.crowd = crowdSpans(cheerAt, plan.sound.crowdShots, FPS);
+      plan.sound.crowdFade = CROWD_FADE;
+      fs.writeFileSync(`${out}.crowd.json`, JSON.stringify({ spans: plan.sound.crowd, finish: plan.sound.crowdShots }));
+      log(`  crowd: ${plan.sound.crowd.map(([a, b]) => `${a.toFixed(1)}–${b.toFixed(1)} s`).join(', ') || 'none'}`);
+    }
     mix(plan, plan.length, { tune }, audio);
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', silent, '-ss', String(v0), '-t', String(v1 - v0), '-i', audio,
       '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', out]);
@@ -280,7 +334,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const opt = (n, d) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : d);
   const num = (n) => (opt(n, null) === null ? null : Number(opt(n)));
   await record({
-    slug, race, kind: opt('kind', 'production'), format: opt('format', 'wide'), tune: Number(opt('tune', 7)), logo: opt('logo', TEMPLATE.intro.logo),
+    reel: args.includes('--reel'), champ: num('champ'), slug, race, kind: opt('kind', 'production'), format: opt('format', 'wide'), tune: /^\d+$/.test(String(opt('tune', 7))) ? Number(opt('tune', 7)) : opt('tune', 7), logo: opt('logo', TEMPLATE.intro.logo),
     variant: opt('variant', 'A'), opening: opt('opening', 'old'), text: { hook: opt('hook', null), curve: opt('curve', null), feature: opt('feature-line', null), line: opt('line', null), end: opt('end', null), dur: num('dur'), lead: num('lead') }, clip: opt('clip', null), at: num('at'), fly: num('fly'), promoStart: num('promos'),
     out: opt('out', path.join(process.cwd(), `${slug}-${opt('kind', 'production')}-${opt('format', 'wide')}.mp4`)), from: num('from'), to: num('to'), stills: opt('stills', null) === 'shots' ? 'shots' : opt('stills', null)?.split(',').map(Number) ?? null,
   });

@@ -1341,3 +1341,386 @@ export function packBreak(info, race, { text = null } = {}) {
     },
   };
 }
+
+/**
+ * The Marble Spins Championship (Moses, 28 Nov 2026; championship/champ.json): one race of the series, from the
+ * marbles lining up at the gates to the finish in slow motion. The camera close behind the pack most of the way
+ * (5–8 marbles in view), up to two big moments slowed down where they happen (the race goes on from there, so
+ * the whole race is shown), text callouts only ("Overtake!", the leader at halfway, "Photo finish!"), the
+ * broadcast's tower and name tags, the racers' usernames. No hook, results board or end card: the episode's
+ * ceremony and standings follow it (championship/episode.mjs). `champ`: { n, total, names } from record.mjs.
+ */
+export function championship(info, race, { slug = null, champ = {} } = {}) {
+  const m = moments(info, race);
+  const A = analyse(race, info.arc, m.W + 8000);
+  const G = info.countdownMs;
+  const W = m.W;
+  const p = builder('broadcast');
+  const V = race.video ?? null;
+  const names = race.league?.names ?? [];
+  const who = (i) => names[race.entries[i]?.lane] ?? race.entries[i]?.marble?.name ?? '';
+  const frameAt = (t) => race.frames[Math.max(0, Math.min(race.frames.length - 1, Math.round(t / race.tickMs)))];
+  LEAD_GROUP = (t) => {
+    const f = frameAt(t);
+    const top = Math.max(...f.p.filter((x) => x < 1));
+    return f.p.map((x, i) => [x, i]).filter(([x]) => x < 1 && (top - x) * info.arc < 6).map(([, i]) => i);
+  };
+  RAMP_AT = null;
+  const bc = [];
+  const want = [];
+  // 1. The marbles lining up at the gates: the game's countdown camera from the start of the countdown.
+  const cdAt = p.add({ type: 'race', from: -G, dur: G / 1000 });
+  bc.push([cdAt + 0.2, null]);
+  want.push({ race: -G + 700, text: `Race ${champ.n ?? 1} of ${champ.total ?? 10} · ${info.name}`, dur: 2.6, fixed: true });
+  want.push({ race: -1700, text: 'Lining up at the gates', dur: 1.6, fixed: true });
+  const goAt = p.v;
+  // 2. The race: the pack most of the way, cut every 2–4 s; the forced curves and feature of a picked race.
+  const { shots } = directRace(A, { from: 0, to: W - 8000, packShare: 0.75 });
+  let raceShots = cutUp(shots, A, TEMPLATE.broadcast.cutSeconds);
+  if (V) raceShots = forceShots(raceShots, broadcastMoments(V, race, slug, W - 8000));
+  // The big moments slowed: the first big overtake in the top ten and the busiest contact bunch (1.6 s of race each, at 0.4).
+  const placeAt = (t) => frameAt(t).s ?? [];
+  const overs = [];
+  for (let t = 10000; t < W - 10000; t += 250) {
+    const a = placeAt(t);
+    const b = placeAt(t + 2000);
+    const mover = b.slice(0, 8).find((i, k) => a.indexOf(i) - k >= 2);
+    if (mover !== undefined && !overs.some((o) => Math.abs(o.t - t) < 6000)) overs.push({ t, i: mover, from: a.indexOf(mover) + 1, to: b.indexOf(mover) + 1 });
+  }
+  const bunch = busiest(A, 8000, W - 10000, 2000, overs.slice(0, 1).map((o) => [o.t - 2000, o.t + 4500]));
+  const SLOW = 0.4;
+  const slows = [];
+  if (overs[0]) slows.push({ a: overs[0].t + 300, b: overs[0].t + 1900, members: LEAD_GROUP(overs[0].t).length >= 3 ? null : null, i: overs[0].i });
+  if (bunch && bunch.s > 3) slows.push({ a: bunch.t + 200, b: bunch.t + 1800, members: bunch.members.slice(0, 8) });
+  slows.sort((x, y) => x.a - y.a);
+  const split = (list, at) => list.flatMap((s) => {
+    const e = s.from + s.dur * 1000;
+    if (at <= s.from + 1 || at >= e - 1) return [s];
+    return [{ ...s, dur: (at - s.from) / 1000 }, { ...s, from: at, dur: (e - at) / 1000, ...(s.shot && { shot: `${s.shot}-x${Math.round(at)}` }) }];
+  });
+  for (const w of slows) {
+    raceShots = split(split(raceShots, w.a), w.b);
+    // (The slowed piece: low behind the group, so the contact fills the picture.)
+    const mem = w.members ?? (A.find((x) => x.t >= w.a)?.members ?? []).slice(0, 8);
+    raceShots = raceShots.filter((s) => !(s.from >= w.a && s.from < w.b));
+    raceShots.push({ type: 'group', members: mem.length >= 2 ? mem : [w.i], shot: `slow-${w.a}`, from: w.a, dur: (w.b - w.a) / 1000 / SLOW, speed: SLOW, back: 6, up: 2.4, ahead: 5, fov: 58, slow: true });
+  }
+  raceShots.sort((x, y) => x.from - y.from);
+  // Close behind the pack (Moses: 5–8 marbles in view): the game's follow camera on one marble becomes a low chase
+  // behind its bunch, the leader's shots a chase behind the leading group when it has 3 or more; pieces under 1 s
+  // join the shot before.
+  const CL = { back: 7, up: 3, ahead: 6, fov: 56 };
+  const bunchOf = (i, t) => {
+    const f = frameAt(t);
+    const me = f.p[i] * info.arc;
+    return f.p.map((x, j) => [x * info.arc, j]).filter(([x]) => x < info.arc - 0.5 && x - me > -3 && x - me < 9).sort((a, b) => b[0] - a[0]).slice(0, 8).map(([, j]) => j);
+  };
+  raceShots = raceShots.map((s) => {
+    if (s.forced || s.slow || s.type === 'pan') return s;
+    if (s.type === 'race' && typeof s.follow === 'number') { const mem = bunchOf(s.follow, s.from); return mem.length >= 3 ? { type: 'group', members: mem, shot: `cl-${s.from}`, from: s.from, dur: s.dur, ...CL } : s; }
+    if (s.type === 'race') { const mem = LEAD_GROUP(s.from).slice(0, 8); return mem.length >= 3 ? { type: 'group', members: mem, shot: `ld-${s.from}`, from: s.from, dur: s.dur, ...CL } : s; }
+    if (s.type === 'group' && s.back === undefined) return { ...s, members: s.members.slice(0, 8), ...CL };
+    return s;
+  });
+  for (let k = 1; k < raceShots.length; k += 1) if (raceShots[k].dur < 1 && !raceShots[k].slow && !raceShots[k].forced && !raceShots[k - 1].slow && raceShots[k - 1].from + raceShots[k - 1].dur * 1000 >= raceShots[k].from - 1) { raceShots[k - 1].dur += raceShots[k].dur; raceShots.splice(k, 1); k -= 1; }
+  // (race ms → video s: the slowed pieces stretch what comes after them)
+  const extra = (t) => slows.reduce((s, w) => s + (t > w.a ? (Math.min(t, w.b) - w.a) * (1 / SLOW - 1) / 1000 : 0), 0);
+  const rv = (t) => goAt + t / 1000 + extra(t);
+  for (const s of raceShots) {
+    const at = p.add(s);
+    if (s.slow) { bc.push([at, at + s.dur, { label: TEMPLATE.broadcast.slowMotion }]); p.lift(at, at + s.dur); }
+  }
+  // 3. The last 8 s and the finish: the slow speed ramp (a picked race) or the leading group, then high behind the line.
+  p.add({ type: 'race', follow: 'leader', from: W - 8000, dur: 3 });
+  const RV = TEMPLATE.broadcast.slowRamp;
+  if (V && RV) {
+    const fin = [...race.results].filter((r) => Number.isFinite(r.finishTimeMs)).sort((a, b) => a.finishTimeMs - b.finishTimeMs);
+    const close4 = fin.filter((r, k) => k < 2 || r.finishTimeMs - fin[0].finishTimeMs <= 350).slice(0, 4).map((r) => r.index);
+    p.add({ type: 'race', follow: close4[close4.length - 1], from: W - 5000, dur: (5000 - RV.slowMs) / 1000 });
+    RAMP_AT = p.add({ type: 'group', members: close4, shot: 'ramp', from: W - RV.slowMs, dur: RV.slowSeconds, speed: (RV.slowMs - RV.lineLeadMs) / 1000 / RV.slowSeconds, ...RV.chase });
+    p.add({ type: 'group', members: close4, shot: 'ramp', from: W - RV.lineLeadMs, dur: RV.fastSeconds, speed: 1, ...RV.chase });
+    p.add({ type: 'race', follow: 'leader', from: W - RV.lineLeadMs + RV.fastSeconds * 1000, dur: 2.2 });
+  } else {
+    p.add({ type: 'group', members: LEAD_GROUP(W - 5000), shot: 'final', from: W - 5000, dur: 3.4, back: 9, up: 5, ahead: 8, fov: 42 });
+    p.add({ type: 'pan', from: W - 1600, dur: 3.4, eye: LINE_HIGH, follow: 'leader', fov: 36 });
+    p.add({ type: 'race', follow: 'leader', from: W + 1800, dur: 2.6 });
+  }
+  bc[0][1] = p.v;
+  p.lift(rv(W - 3000), p.v);
+  // The callouts: GO, the overtakes, the leader at halfway, lead changes, the final stretch.
+  want.push({ v: goAt + 0.3, text: 'And they\'re off!', dur: 1.8 });
+  for (const o of overs.slice(0, 3)) want.push({ v: rv(o.t + 900), text: `Overtake! ${who(o.i)} up to P${o.to}` });
+  const half = A.find((x) => x.t >= W / 2);
+  if (half) want.push({ v: rv(half.t), text: `Halfway · ${who(half.lead)} leads` });
+  for (const x of A.filter((y) => y.leadChange && y.t > 6000 && y.t < W - 9000).slice(0, 2)) want.push({ v: rv(x.t + 300), text: `${who(x.lead)} takes the lead!` });
+  want.push({ v: rv(W - 7800), text: 'Final stretch!' });
+  // 4. The finish in slow motion from beside the line, then the winner.
+  const s1 = p.add({ type: 'pan', from: W - 1400, speed: 0.25, dur: 7.2, eye: LINE_EYE, follow: 'leader', fov: 32 });
+  const s2 = p.add({ type: 'race', follow: 'leader', from: W - 1300, speed: 0.3, dur: 4.4 });
+  bc.push([s1, p.v, { label: TEMPLATE.broadcast.slowMotion }]);
+  if (m.close) want.push({ v: s1 + 3.9, text: 'Photo finish!', dur: 3, fixed: true, big: true });
+  want.push({ v: s2 + 0.6, text: `${who(info.podium[0].index)} wins by ${(info.margin / 1000).toFixed(3)} s!`, dur: 3.4, fixed: true });
+  p.lift(s1, p.v);
+  // Callouts one at a time, in order, never two at once; one whose moment has gone is left out.
+  const D = TEMPLATE.broadcast.captions.seconds;
+  const captions = [];
+  for (const w of want.map((x) => ({ ...x, v: x.v ?? cdAt + (x.race + G) / 1000 })).sort((a, b) => a.v - b.v)) {
+    const dur = w.dur ?? D;
+    let v = w.v;
+    const last = captions[captions.length - 1];
+    if (last && v < last.at + last.dur + 0.3) v = last.at + last.dur + 0.3;
+    if (v - w.v > (w.fixed ? 0.8 : 2.2)) continue;
+    if (v + dur > p.v) continue;
+    captions.push({ at: v, dur, key: w.big ? 'photoFinish' : 'c', text: w.text });
+  }
+  return {
+    shots: p.shots, texts: [], captions, podium: null, length: p.v, bc, city: '',
+    towerTitle: `RACE ${champ.n ?? 1} · ${(champ.series ?? '').toUpperCase()}`,
+    marks: { goAt, slows: slows.map((w) => `${Math.round(w.a)}–${Math.round(w.b)} ms`), overtakes: overs.map((o) => `${who(o.i)} P${o.from}→P${o.to} at ${o.t} ms`), rampAt: RAMP_AT },
+    sound: { goAt, beeps: true, music: [[cdAt, p.v]], lifts: p.lifts, crowd: [[goAt - 0.5, p.v]], extra: [] },
+  };
+}
+
+/**
+ * The championship's track intro (Moses, 28 Nov 2026: the interlude before each race, 15–30 s with the racers'
+ * card): the flyover with the track's name, place and series on the intro card, then its 2–3 facts one at a time.
+ */
+export function champFly(info, race, { fly = 12, champ = {} } = {}) {
+  const p = builder('broadcast');
+  const flyAt = p.add({ type: 'fly', dur: fly });
+  const intro = { at: flyAt + 0.3, dur: 3.2, title: (champ.name ?? info.name).toUpperCase(), sub: `${champ.place ?? ''} · ${champ.series ?? ''}`.replace(/^ · | · $/g, '') };
+  const facts = champ.facts ?? [];
+  const room = fly - 4.2;
+  const each = Math.min(3, room / Math.max(1, facts.length));
+  const captions = facts.map((t, k) => ({ at: 4 + k * each, dur: each - 0.35, key: 'c', text: t }));
+  return {
+    shots: p.shots, texts: [], captions, podium: null, length: p.v, bc: [], intro, city: '', marks: {},
+    sound: { goAt: null, music: [[0, p.v]], lifts: [], extra: [] },
+  };
+}
+
+/**
+ * The championship's race, live (Moses, 28 Nov 2026, the redo of episode 1): the game's own race replay at exactly
+ * 1.0× from the countdown at the gates until the 10th marble crosses the line, one unbroken clock, filmed like a
+ * motorsport broadcast so the order is always clear: follow the leader, cut to the battle for 2nd, drop back to the
+ * pack, every overtake in the top ten and the big hits shown as they happen, the game's TV cameras at the big feature,
+ * the standings tower (1 to 10, usernames, live) on screen throughout. One slow-motion replay, only after the 10th
+ * marble is home: the photo finish from beside the line, marked "Replay". No speed-up, nothing slowed in the live race.
+ */
+export function champLive(info, race, { champ = {}, reel = false } = {}) {
+  const G = info.countdownMs;
+  const W = info.winnerMs;
+  const arc = info.arc;
+  const fin = [...race.results].filter((r) => Number.isFinite(r.finishTimeMs)).sort((a, b) => a.finishTimeMs - b.finishTimeMs);
+  const T10 = (fin[9] ?? fin[fin.length - 1]).finishTimeMs;
+  const END = T10 + 1500; // (the 10th home, a moment after it, then the ceremony)
+  const A = analyse(race, arc, END);
+  const m = moments(info, race);
+  const names = race.league?.names ?? [];
+  const who = (i) => names[race.entries[i]?.lane] ?? race.entries[i]?.marble?.name ?? '';
+  const frameAt = (t) => race.frames[Math.max(0, Math.min(race.frames.length - 1, Math.round(t / race.tickMs)))];
+  const finishOf = Object.fromEntries(fin.map((r) => [r.index, r.finishTimeMs]));
+  const racingAt = (t) => { const f = frameAt(t); return f.p.map((x, i) => ({ i, s: x * arc })).filter((x) => !(finishOf[x.i] <= t)).sort((a, b) => b.s - a.s); };
+  const orderAt = (t) => frameAt(t).s ?? [];
+  const p = builder('broadcast');
+  // (From behind: high and well back, so the track ahead and the marbles' speed along it show, Moses, 29 Nov 2026.)
+  // (The reels, 1 Dec 2026, render with the same cameras: a closer chase for the tall frame was tried and only crowded
+  // the start; the tall frame is the recorder's, record.mjs --format tall --reel.)
+  void reel;
+  const CL = { back: 13, up: 7.5, ahead: 16, fov: 58 };
+  // The marbles around marble i (from `behind` m behind it to `ahead` m ahead), nearest first, up to n.
+  const around = (i, t, ahead = 8, behind = 6, n = 7) => {
+    const R = racingAt(t);
+    const me = R.find((x) => x.i === i)?.s ?? 0;
+    return R.filter((x) => x.s - me <= ahead && me - x.s <= behind).sort((a, b) => Math.abs(a.s - me) - Math.abs(b.s - me)).slice(0, n).map((x) => x.i);
+  };
+  // 1. The marbles lining up at the gates: the game's countdown camera.
+  const cdAt = p.add({ type: 'race', from: -G, dur: G / 1000 });
+  const goAt = p.v;
+  const vOf = (t) => goAt + t / 1000;
+  // The moments: overtakes in the top ten that hold 1.5 s, lead changes, the big hits (most contacts), the TV cameras.
+  const overs = [];
+  for (let t = 6000; t < W - 1500; t += 250) {
+    const a = orderAt(t - 1000);
+    const b = orderAt(t + 500);
+    const c = orderAt(t + 2000);
+    for (let k = 0; k < 10; k += 1) {
+      const i = b[k];
+      if (i === undefined || a.indexOf(i) <= k || c.indexOf(i) > k) continue;
+      if (overs.some((o) => o.i === i && Math.abs(o.t - t) < 4000)) continue;
+      overs.push({ t, i, to: k + 1, from: a.indexOf(i) + 1 });
+    }
+  }
+  const hits = [];
+  for (const x of [...A].filter((y) => y.t > 2500 && y.t < W - 3000 && y.contacts >= 3).sort((a, b) => b.contacts - a.contacts)) {
+    if (hits.length >= 4 || hits.some((h) => Math.abs(h.t - x.t) < 6000)) continue;
+    hits.push({ t: x.t, members: x.members.slice(0, 7), contacts: x.contacts });
+  }
+  const tvAt = m.tv.map((c) => c.t).filter((t) => t > 4000 && t < W - 7000);
+  // The events to show, in order: overtakes (P1–P10, most important first: the higher the place, the more it matters), hits.
+  const events = [
+    // (Moses, 29 Nov 2026: the leader and the top three are the story; overtakes for P1–P5 get their own cut, those
+    // further back only the caption; the two biggest hits.)
+    ...overs.filter((o) => o.to <= 5).map((o) => ({ t: o.t, kind: 'over', i: o.i, prio: 20 - o.to })),
+    ...hits.slice(0, 2).map((h) => ({ t: h.t, kind: 'hit', members: h.members, i: h.members[0], prio: 8 + h.contacts })),
+  ].sort((a, b) => a.t - b.t);
+  // 2. The live race (Moses, 29 Nov 2026): the leader and the top-three battles are the story. Cuts every 3–4.5 s
+  // between the game's own follow camera on one marble (the view a player has of their own marble: the leader, then
+  // 2nd, then 3rd…) and a high chase from behind and above (the track ahead, the speed); a front-facing camera beside
+  // the track looking back up it at the best stretches (the hardest drops and turns), the marbles coming at it; the
+  // game's TV cameras at the big feature; every overtake in the top ten and the big hits as they happen; the pack only
+  // now and then.
+  const shots = [];
+  const FINAL = W - 6500;
+  let t = 0;
+  const startLen = 4500;
+  shots.push({ type: 'race', follow: 'leader', from: 0, dur: startLen / 1000, what: 'start' });
+  t = startLen;
+  // (When the leader reaches share q of the track.)
+  const leaderReach = (q) => { const f = race.frames.find((fr) => Math.max(...fr.p) >= q); return f ? (f.t ?? race.frames.indexOf(f) * race.tickMs) : Infinity; };
+  const fronts = [];
+  // (Drops first, the side of the track with the clearest view: recorder.js info().spots.)
+  for (const sp of (info.spots ?? []).filter((x) => x.clear >= 0.7)) {
+    if (fronts.length >= 3) break;
+    const te = leaderReach(sp.p + 6 / arc); // (the shot ends as the leader is a few metres from the camera)
+    if (!(te > 6000 && te < FINAL - 1500)) continue;
+    if (fronts.some((f) => Math.abs(f.te - te) < 7000) || tvAt.some((x) => Math.abs(x - te) < 6000)) continue;
+    if ([0.5].some((q) => { const x = leaderReach(q); return te > x - 1000 && te < x + 6500; })) continue; // (not under a timing board)
+    fronts.push({ te, p: sp.p, side: sp.side });
+  }
+  fronts.sort((a, b) => a.te - b.te);
+  const rota = ['follow-leader', 'chase-top', 'follow-2', 'chase-leader', 'follow-3', 'chase-top', 'follow-leader', 'pack'];
+  let k = 0;
+  const shown = new Set();
+  let evRun = 0; // (never more than two overtake cuts in a row: the follow camera and the high chase in between)
+  while (t < FINAL - 1500) {
+    let len = 3500 + ((k * 7) % 3) * 500;
+    let subj = null;
+    const tv = tvAt.find((x) => x - 2500 >= t - 400 && x - 2500 < t + len);
+    const fr = fronts.find((f) => !f.used && f.te - 3000 >= t - 400 && f.te - 3000 < t + len);
+    const ev = evRun >= 2 ? null : events.filter((e) => !shown.has(e) && e.t >= t + 600 && e.t < t + len + 1200).sort((a, b) => b.prio - a.prio)[0];
+    const ord = orderAt(t);
+    evRun = !tv && !fr && ev ? evRun + 1 : 0;
+    if (tv !== undefined) { subj = { type: 'race', follow: 'leader', what: 'feature (TV camera)' }; len = Math.max(len, tv + 2200 - t); tvAt.splice(tvAt.indexOf(tv), 1); }
+    else if (fr) {
+      fr.used = true;
+      // (Beside the track a little past the stretch, looking back up it: the leaders come down at the camera.)
+      subj = { type: 'pan', eye: { p: Math.min(0.98, fr.p + 12 / arc), back: 0, beside: 6 * fr.side, up: 6, ahead: -20, lookUp: 0.4, fov: 30 }, members: around(ord[0], fr.te - 1500, 2, 8, 4), fov: 30, what: `front ${fr.p.toFixed(2)}` };
+      len = Math.max(2500, fr.te - t);
+    } else if (ev) {
+      shown.add(ev);
+      if (ev.kind === 'over' && ev.to <= 3) subj = { type: 'race', follow: ev.i, what: `overtake ${who(ev.i)} (follow)` };
+      else subj = { type: 'group', members: ev.kind === 'over' ? around(ev.i, t, 7, 5) : ev.members, what: ev.kind === 'over' ? `overtake ${who(ev.i)}` : 'hit' };
+      len = Math.min(ev.kind === 'over' && ev.prio < 15 ? 2500 : 4000, Math.max(2500, ev.t + 1500 - t)); // (P6–P10: short; the top five's longer)
+    } else {
+      const r = rota[k % rota.length];
+      k += 1;
+      if (r === 'follow-leader') subj = { type: 'race', follow: ord[0], what: 'follow leader' };
+      else if (r === 'follow-2') subj = { type: 'race', follow: ord[1], what: 'follow P2' };
+      else if (r === 'follow-3') subj = { type: 'race', follow: ord[2], what: 'follow P3' };
+      else if (r === 'chase-leader') subj = { type: 'group', members: around(ord[0], t, 3, 8, 5), what: 'chase leader' };
+      else if (r === 'chase-top') subj = { type: 'group', members: ord.slice(0, 3), what: 'chase top 3' };
+      else {
+        const top3 = new Set(ord.slice(0, 3));
+        const R = racingAt(t).filter((x) => !top3.has(x.i));
+        let best = [];
+        for (let a2 = 0; a2 < R.length; a2 += 1) { const g = R.filter((x) => R[a2].s - x.s >= 0 && R[a2].s - x.s <= 10); if (g.length > best.length) best = g; }
+        subj = { type: 'group', members: best.slice(0, 8).map((x) => x.i), what: 'pack' };
+        len = 3000;
+      }
+    }
+    len = Math.min(len, FINAL - t);
+    shots.push({ ...subj, from: t, dur: len / 1000 });
+    t += len;
+  }
+  // 3. Into the finish: close behind the leading group, then the line from beside it, live, as the winner crosses;
+  // then the camera stays on the line for each next marble home, to the 10th.
+  const close = fin.filter((r, q) => q < 2 || r.finishTimeMs - W <= 400).slice(0, 5).map((r) => r.index);
+  shots.push({ type: 'group', members: close, from: t, dur: (W - 1800 - t) / 1000, what: 'final stretch' });
+  t = W - 1800;
+  shots.push({ type: 'pan', eye: LINE_EYE, follow: 'leader', fov: 32, from: t, dur: (W + 1200 - t) / 1000, what: 'the line' });
+  t = W + 1200;
+  for (let q = 1; q < 10 && t < END - 200; q += 1) {
+    const r = fin[q];
+    const next = fin[q + 1]?.finishTimeMs ?? END;
+    if (r.finishTimeMs + 400 < t) continue;
+    const until = Math.min(END, Math.max(t + 1500, Math.min(next - 500, r.finishTimeMs + 1500)));
+    shots.push({ type: 'pan', eye: LINE_HIGH, follow: r.index, fov: 36, from: t, dur: (until - t) / 1000, what: `P${q + 1} home` });
+    t = until;
+  }
+  if (t < END) { shots.push({ type: 'pan', eye: LINE_HIGH, follow: fin[9]?.index ?? 'leader', fov: 36, from: t, dur: (END - t) / 1000, what: 'P10 home' }); t = END; }
+  // (Joined end to end: one clock, every shot from where the last ended, at 1.0×.)
+  for (const s of shots) {
+    const { what, ...sh } = s;
+    if (sh.type === 'group') Object.assign(sh, CL, { shot: `g-${sh.from}`, members: sh.members.length ? sh.members : [orderAt(sh.from)[0]] });
+    p.add({ ...sh, speed: 1, what });
+  }
+  const liveEnd = p.v;
+  if (Math.abs(liveEnd - vOf(END)) > 0.01) throw new Error(`the live race is ${liveEnd.toFixed(2)} s in video time, not ${vOf(END).toFixed(2)}`);
+  // 4. The replay (after the 10th is home, so the running order never breaks): the photo finish from beside the line.
+  const rp = p.add({ type: 'pan', eye: LINE_EYE, follow: 'leader', fov: 32, from: W - 1400, speed: 0.3, dur: 5.6 });
+  const bc = [[cdAt + 0.2, rp], [rp, p.v, { label: TEMPLATE.broadcast.replay }]];
+  p.lift(vOf(W - 3000), vOf(W + 2000));
+  p.lift(rp, p.v);
+  // The timing board (Moses, 28–29 Nov 2026): the top 5 at halfway, each one's race time there and its gap to the
+  // leader, shown as the 5th marble passes, 4 s.
+  const splitOf = (i, q) => {
+    for (let n = 1; n < race.frames.length; n += 1) {
+      const b = race.frames[n].p[i] ?? 0;
+      if (b < q) continue;
+      const a = race.frames[n - 1].p[i] ?? 0;
+      const tb = race.frames[n].t ?? n * race.tickMs;
+      const ta = race.frames[n - 1].t ?? (n - 1) * race.tickMs;
+      return b > a ? ta + ((q - a) / (b - a)) * (tb - ta) : tb;
+    }
+    return Infinity;
+  };
+  const leadP = (t) => Math.max(...frameAt(t).p);
+  // (One board, at halfway, Moses 29 Nov 2026: nothing covers the run-in to the finish.)
+  const points = [[0.5, 'Halfway']];
+  const timing = [];
+  for (const [q, name] of points) {
+    const rows = race.entries.map((e, i) => ({ i, ms: splitOf(i, q) })).filter((r) => Number.isFinite(r.ms)).sort((a, b) => a.ms - b.ms).slice(0, 5);
+    if (rows.length < 5) continue;
+    rows.forEach((r) => { r.gap = r.ms - rows[0].ms; });
+    const at = vOf(rows[4].ms + 300);
+    const dur = 4;
+    if (at + dur > vOf(W - 1500)) continue; // (never over the photo finish)
+    timing.push({ at, dur, title: `Timing · ${name}`, sub: `Race ${champ.n ?? 1} · ${info.name}`, rows });
+  }
+  // The callouts, text only.
+  const want = [];
+  want.push({ v: cdAt + 0.7, text: `Race ${champ.n ?? 1} of ${champ.total ?? 10} · ${info.name}`, dur: 2.6, fixed: true });
+  want.push({ v: goAt - 1.7, text: 'Lining up at the gates', dur: 1.6, fixed: true });
+  want.push({ v: goAt + 0.3, text: 'And they\'re off!', dur: 1.8 });
+  for (const o of overs) want.push({ v: vOf(o.t + 600), text: o.to === 1 ? `${who(o.i)} takes the lead!` : `Overtake! ${who(o.i)} up to P${o.to}`, prio: 20 - o.to });
+  const half = A.find((x) => x.t >= W / 2);
+  if (half) want.push({ v: vOf(half.t), text: `Halfway · ${who(half.lead)} leads`, prio: 30 });
+  want.push({ v: vOf(W - 6300), text: 'Final stretch!', prio: 40 });
+  if (m.close) want.push({ v: vOf(W - 1300), text: 'Photo finish!', dur: 2.2, fixed: true, big: true });
+  want.push({ v: vOf(W + 1400), text: `${who(info.podium[0].index)} wins by ${(info.margin / 1000).toFixed(3)} s!`, dur: 3, fixed: true });
+  want.push({ v: vOf(T10 + 200), text: 'Top ten home', dur: 1.6, fixed: true });
+  want.push({ v: rp + 0.8, text: `Replay · ${who(info.podium[0].index)} by ${(info.margin / 1000).toFixed(3)} s`, dur: 4.2, fixed: true });
+  const D = TEMPLATE.broadcast.captions.seconds;
+  const captions = [];
+  // (Fixed lines first, then the rest by importance; never two at once, never late by more than 1 s.)
+  const cands = want.map((w) => ({ ...w, dur: w.dur ?? D })).sort((a, b) => (b.fixed ? 100 : b.prio ?? 0) - (a.fixed ? 100 : a.prio ?? 0) || a.v - b.v);
+  for (const w of cands) {
+    if (w.v + w.dur > p.v) continue;
+    if (captions.some((c) => w.v < c.at + c.dur + 0.25 && c.at < w.v + w.dur + 0.25)) continue;
+    if (timing.some((b) => w.v < b.at + b.dur + 0.2 && b.at < w.v + w.dur + 0.2)) continue; // (never under a timing board)
+    captions.push({ at: w.v, dur: w.dur, key: w.big ? 'photoFinish' : 'c', text: w.text });
+  }
+  captions.sort((a, b) => a.at - b.at);
+  return {
+    shots: p.shots, texts: [], captions, timing, podium: null, length: p.v, bc, city: '',
+    towerTitle: `RACE ${champ.n ?? 1} · ${(champ.series ?? '').toUpperCase()}`,
+    marks: { goAt, liveSeconds: (END + G) / 1000, tenthMs: T10, overtakes: overs.map((o) => `${who(o.i)} P${o.from}→P${o.to} at ${o.t} ms`), hits: hits.map((h) => `${h.t} ms (${h.contacts})`) },
+    // (The crowd: under the whole race in the first championship; in the second (champ.json crowdFromShots, Moses
+    // 11 Dec 2026) only while stands or spectators are on screen, which record.mjs measures frame by frame, and at the
+    // finish: from the line shot to the end of the replay.)
+    sound: champ.crowdFromShots
+      ? { goAt, beeps: true, music: [[cdAt, p.v]], lifts: p.lifts, crowd: [], crowdShots: { from: vOf(W - 1800), to: p.v }, extra: [] }
+      : { goAt, beeps: true, music: [[cdAt, p.v]], lifts: p.lifts, crowd: [[goAt - 0.5, p.v]], extra: [] },
+  };
+}
