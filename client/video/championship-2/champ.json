@@ -1,0 +1,103 @@
+{
+  "_about": "The second Marble Spins championship video series (Moses, 11 Dec 2026, for the weekend of 12-13 Dec): the same format as the first (video/championship): 10 races, 10 episodes and the full stitched video with chapters, each episode also as a vertical reel. Every track Extreme (live wildness), one per episode, from 9 series (Rivers has no Extreme track besides Iguazu, raced in the first); none holiday-only; an exception to the video track list for this championship only. The same 20 made-up racers (racers.json) and points 10-8-6-5-4-3-2-1 for places 1 to 8. Looks only: each race is the game's own for its seed.",
+  "title": "MARBLE SPINS EXTREME CHAMPIONSHIP",
+  "filePrefix": "Marble-Spins-Extreme-Championship",
+  "racePrefix": "champ2",
+  "crowdFromShots": true,
+  "points": [10, 8, 6, 5, 4, 3, 2, 1],
+  "races": [
+    {
+      "n": 1,
+      "slug": "nevada-drag-strip",
+      "name": "Nevada Drag Strip",
+      "series": "Grand Prix",
+      "place": "The Nevada desert at sunset",
+      "facts": ["Speed pads wall to wall, like a second start", "The long drag-strip half-pipe, then the desert loop", "Wildness: Extreme"],
+      "tune": 8
+    },
+    {
+      "n": 2,
+      "slug": "tiger-leaping-spins",
+      "name": "Tiger Leaping Spins",
+      "series": "Canyons",
+      "place": "Tiger Leaping Gorge, Yunnan, China",
+      "facts": ["Twin chutes down into one of the deepest gorges", "Past the great rock and down the white water", "Wildness: Extreme"],
+      "tune": 9
+    },
+    {
+      "n": 3,
+      "slug": "safari-stampede",
+      "name": "Safari Stampede",
+      "series": "Pinball",
+      "place": "A savanna table at sunset",
+      "facts": ["The watering-hole jump over the water", "Down the gorge and round the baobab loop", "Wildness: Extreme"],
+      "tune": 10
+    },
+    {
+      "n": 4,
+      "slug": "seoul-namsan-run",
+      "name": "Seoul Namsan Run",
+      "series": "Coasters",
+      "place": "Seoul, South Korea",
+      "facts": ["A split round the pagoda on the hill", "Over the river under the cable-stayed bridge", "Wildness: Extreme"],
+      "tune": 11
+    },
+    {
+      "n": 5,
+      "slug": "yellowstone-frost-run",
+      "name": "Yellowstone Frost Run",
+      "series": "Blocks",
+      "place": "A geyser basin in winter, built from cubes",
+      "facts": ["A spiral round a geyser cone", "The two-step drop down the hot-spring terraces", "Wildness: Extreme"],
+      "tune": 12
+    },
+    {
+      "n": 6,
+      "slug": "montreal-tower-run",
+      "name": "Montreal Tower Run",
+      "series": "Track and Field",
+      "place": "Montreal, Canada",
+      "facts": ["A lap of the stadium bowl", "A full loop beside the leaning tower, then down to the river", "Wildness: Extreme"],
+      "tune": 13
+    },
+    {
+      "n": 7,
+      "slug": "etna-valle-del-bove",
+      "name": "Etna Valle del Bove",
+      "series": "Peaks",
+      "place": "Mount Etna, Sicily",
+      "facts": ["Past the smoking craters and a glowing lava flow", "The long drop off the rim into the great valley", "Wildness: Extreme"],
+      "tune": 14
+    },
+    {
+      "n": 8,
+      "slug": "bubble-pop",
+      "name": "Bubble Pop",
+      "series": "Arcade",
+      "place": "A bubble-shooter world inside the machine",
+      "facts": ["The bubble falls: a plunge through falling bubbles", "The bubble loop, a full loop", "Wildness: Extreme"],
+      "tune": 11
+    },
+    {
+      "n": 9,
+      "slug": "moon-base",
+      "name": "Moon Base",
+      "series": "Blocks",
+      "place": "A world of grey dust under a black sky",
+      "facts": ["Past the domes and the rocket on its launch tower", "The long drop over the great crater's rim", "Wildness: Extreme"],
+      "tune": 9
+    },
+    {
+      "n": 10,
+      "slug": "santorini-caldera-run",
+      "name": "Santorini Caldera Run",
+      "series": "World Tour",
+      "place": "Oia, Santorini, at sunset",
+      "facts": ["Down the zigzag of the old donkey steps", "Straight down the caldera cliff to the old port", "Wildness: Extreme"],
+      "tune": 12
+    }
+  ],
+  "_music": "The intro song (approved by Moses, 28 Nov 2026): tune-7, under every episode's intro. Race music: RACE MUSIC 8-14 only (Moses, 11 Dec 2026), never the same tune two races running (10 races, 7 tunes: 9, 11 and 12 twice). The ceremony song: the game's ceremony song. The crowd only while stands or spectators are on screen, at the finish and under the ceremony (crowdFromShots).",
+  "introSong": "tune-7",
+  "finale": 10
+}
