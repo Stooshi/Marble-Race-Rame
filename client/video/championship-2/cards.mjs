@@ -175,6 +175,17 @@ export function endHtml() {
 .l2 { margin-top: 30px; font-size: 54px; color: var(--orange); } .l2 span { color: var(--text); }
 .badges { margin-top: 70px; display: flex; gap: 40px; } .bd { display: block; width: auto; }`);
 }
+/** The full production's title card before each race (Moses, 11 Dec 2026): "RACE 3 OF 10", the track, its series and place, over its picture. */
+export function raceTitleHtml(r) {
+  const image = join(CLIENT, 'public', 'tracks', `${r.slug}@2x.webp`);
+  return page(`<div class="img"></div><div class="fade"></div><div class="box"><div class="k">RACE ${r.n} OF ${C.races.length}${r.n === (C.finale ?? 10) ? ' · THE FINALE' : ''}</div><div class="t">${esc(r.name)}</div><div class="s">${esc(r.series)} · ${esc(r.place)}</div></div>`, `
+.img { position: absolute; inset: 0; background: url('file://${image}') center/cover; filter: saturate(1.1); }
+.fade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(14,19,32,.35) 0%, rgba(14,19,32,.86) 75%); }
+.box { position: absolute; left: 0; right: 0; top: 330px; text-align: center; }
+.k { display: inline-block; font-size: 62px; color: var(--navy); background: var(--yellow); padding: 8px 34px 4px; border-radius: 12px; letter-spacing: .1em; }
+.t { font-size: 150px; line-height: 1.02; margin-top: 34px; text-shadow: 0 8px 30px rgba(0,0,0,.55); }
+.s { font-size: 50px; color: var(--yellow); margin-top: 20px; letter-spacing: .04em; text-shadow: 0 4px 16px rgba(0,0,0,.6); }`);
+}
 export function nextHtml(next) {
   const image = join(CLIENT, 'public', 'tracks', `${next.slug}@2x.webp`);
   return page(`<div class="img"></div><div class="fade"></div><div class="box"><div class="k">NEXT RACE · RACE ${next.n} OF ${C.races.length}</div><div class="t">${esc(next.name)}</div><div class="s">${esc(next.series)} · ${esc(next.place)}</div></div>`, `
@@ -218,6 +229,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (next) await shoot(browser, nextHtml(next), join(out, 'next.png'));
   if (n === (C.finale ?? 10)) await shoot(browser, championHtml(dir, races), join(out, 'champion.png'));
   await shoot(browser, endHtml(), join(out, 'end.png'));
+  await shoot(browser, raceTitleHtml(info), join(out, 'racecard.png'));
   await browser.close();
   console.log(standings(races).slice(0, 5).map((r) => `${r.pos}. ${r.name} ${r.pts}`).join(' · '));
 }
