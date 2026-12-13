@@ -83,7 +83,7 @@
    - news emails;
    - a skill growth rule, looked at again with real data;
    - push notifications;
-   - new collections (Handmade Heritage 8 Dec, Moonies & Glow 15 Dec, Art Glass 22 Dec);
+   - new collections (announced in the shop and the Help Centre: Handmade Heritage 8 Dec, Moonies & Glow 15 Dec, Art Glass 22 Dec; on 13 Dec none of them is built on Main, all three still under `comingSoon` in `catalog.json`, and Handmade Heritage's date has passed);
    - track series;
    - trading.
 - **Friend rooms' start timer:** live since the server deploy of 25 Oct 2026 ("Start in…" 30 s / 1 min / 2 min, server-side, start now, cancel; `docs/04-game-rules.md`).
