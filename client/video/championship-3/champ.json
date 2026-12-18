@@ -1,0 +1,152 @@
+{
+  "_about": "The third Marble Spins championship video series (Moses, 18 Dec 2026, to publish on Sunday 20 Dec): the same format as the Extreme Championship (video/championship-2), filmed at 60 fps like the game (at 30 fps the races looked sped up). A mixed set of 10 tracks: 3 Easy, 4 Wild, 3 Extreme (live wildness), one per series, 10 series; none used in the first two championships, none holiday-only; an exception to the video track list for this championship (as the second). The same 20 made-up racers (racers.json) and points 10-8-6-5-4-3-2-1. Looks only: each race is the game’s own for its seed.",
+  "title": "MARBLE SPINS ALL-TERRAIN CHAMPIONSHIP",
+  "filePrefix": "Marble-Spins-All-Terrain-Championship",
+  "racePrefix": "champ3",
+  "crowdFromShots": true,
+  "points": [
+    10,
+    8,
+    6,
+    5,
+    4,
+    3,
+    2,
+    1
+  ],
+  "races": [
+    {
+      "n": 1,
+      "slug": "stockholm-marble-grand-prix",
+      "name": "Stockholm Marble Grand Prix",
+      "series": "Grand Prix",
+      "place": "Stockholm, Sweden",
+      "facts": [
+        "Twin chutes down the Södermalm cliffs, then the Slussen drop",
+        "Round Gamla Stan on both sides, past City Hall",
+        "Wildness: Extreme"
+      ],
+      "tune": 8
+    },
+    {
+      "n": 2,
+      "slug": "everest-icefall-run",
+      "name": "Everest Icefall Run",
+      "series": "Peaks",
+      "place": "The Khumbu Icefall, Nepal",
+      "facts": [
+        "A staircase of leaning seracs",
+        "Over crevasses on ladder and ice-arch bridges",
+        "Wildness: Easy"
+      ],
+      "tune": 9
+    },
+    {
+      "n": 3,
+      "slug": "irrawaddy-balloon-dawn",
+      "name": "Irrawaddy Balloon Dawn",
+      "series": "Rivers",
+      "place": "The Irrawaddy plain at dawn, Myanmar",
+      "facts": [
+        "S-bends high among the hot-air balloons",
+        "A spiral on the sandbank, then three sweeps down the river",
+        "Wildness: Wild"
+      ],
+      "tune": 10
+    },
+    {
+      "n": 4,
+      "slug": "final-round-spin",
+      "name": "Final Round Spin",
+      "series": "Arcade",
+      "place": "A neon rooftop stage in a rainy pixel city",
+      "facts": [
+        "Two splitters, like bracket matchups",
+        "Punching bags at the hairpin",
+        "Wildness: Easy"
+      ],
+      "tune": 11
+    },
+    {
+      "n": 5,
+      "slug": "beijing-nest-200",
+      "name": "Beijing Nest 200",
+      "series": "Track and Field",
+      "place": "Beijing, China, at night",
+      "facts": [
+        "The long sweep under the red-lit steel lattice",
+        "A hairpin and a spiral to the line",
+        "Wildness: Wild"
+      ],
+      "tune": 12
+    },
+    {
+      "n": 6,
+      "slug": "angkor-temple-run",
+      "name": "Angkor Temple Run",
+      "series": "World Tour",
+      "place": "Angkor, Cambodia, at sunrise",
+      "facts": [
+        "Up the temple terraces and straight down its steep stairs",
+        "Through the temple the tree roots have swallowed",
+        "Wildness: Extreme"
+      ],
+      "tune": 13
+    },
+    {
+      "n": 7,
+      "slug": "kyoto-block-gardens",
+      "name": "Kyoto Block Gardens",
+      "series": "Blocks",
+      "place": "Kyoto, Japan, built from cubes at dawn",
+      "facts": [
+        "Banked switchbacks down the temple terraces",
+        "Through the red gates, round the five-storey pagoda",
+        "Wildness: Easy"
+      ],
+      "tune": 14
+    },
+    {
+      "n": 8,
+      "slug": "hong-kong-crossing",
+      "name": "Hong Kong Crossing",
+      "series": "Coasters",
+      "place": "From Victoria Peak across the sea, Hong Kong",
+      "facts": [
+        "Low over the harbour",
+        "High across the open sea beside the great sea bridge",
+        "Wildness: Wild"
+      ],
+      "tune": 9
+    },
+    {
+      "n": 9,
+      "slug": "verdon-burst",
+      "name": "Verdon Burst",
+      "series": "Canyons",
+      "place": "The Verdon Gorge, Provence, France",
+      "facts": [
+        "Along the cliff road on the white limestone rim",
+        "Down into the gorge beside the turquoise river",
+        "Wildness: Wild"
+      ],
+      "tune": 11
+    },
+    {
+      "n": 10,
+      "slug": "dragons-lair",
+      "name": "Dragon’s Lair",
+      "series": "Pinball",
+      "place": "A dragon’s-castle pinball table",
+      "facts": [
+        "Down the dungeon stairs, then the ring of fire",
+        "A full loop, then over the battlements to the flippers",
+        "Wildness: Extreme"
+      ],
+      "tune": 8
+    }
+  ],
+  "_music": "The intro song (approved by Moses, 28 Nov 2026): tune-7, under every episode's intro. Race music: RACE MUSIC 8-14 only (Moses, 11 Dec 2026), never the same tune two races running (10 races, 7 tunes: 9, 11 and 12 twice). The ceremony song: the game's ceremony song. The crowd only while stands or spectators are on screen, at the finish and under the ceremony (crowdFromShots).",
+  "introSong": "tune-7",
+  "finale": 10
+}

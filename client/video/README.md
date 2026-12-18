@@ -124,3 +124,9 @@ Pick the race by searching, not by luck: `scripts/video-pick.js` runs about 300 
 node scripts/video-pick.js elderglade-marble-grand-prix --seeds 300 --feature "Waterfall plunge"
 cd client && node video/record.mjs elderglade-marble-grand-prix elderglade-marble-grand-prix.video-1113814 --kind raceTall --opening new --format tall --tune 9 --out ~/videos/1900-tiktok-elderglade-new.mp4
 ```
+
+## The championships (`championship/`, `championship-2/`, `championship-3/`)
+Each folder holds one simulated championship: `champ.json` (tracks, music, title), the cards, the episodes, the reels and the full production with chapters. The third (Moses, 18 Dec 2026) is filmed at **60 fps like the game**: the first two were at 30 fps, which matched the game's race clock exactly (checked to 1.000 at every stage) but made the marbles jump twice as far between frames, and the races looked sped up.
+
+**The game-speed check** (`speedcheck/`): plays a race file through the game's own replay player at 1x in a real-time browser and compares its race clock with real time, so a video can be checked against the game itself, not only against its own clock:
+`node video/speedcheck/run.mjs <out dir> <track slug> <race file name>`, then `node video/speedcheck/report.mjs <out dir> <winner ms>`.
