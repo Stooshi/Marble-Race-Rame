@@ -1,5 +1,5 @@
 #!/bin/bash
-# The second championship's episodes and reels (Moses, 11 Dec 2026), each as soon as its race is rendered (queue.sh):
+# The third championship's episodes and reels (Moses, 18 Dec 2026; built from the second's), each as soon as its race is rendered (queue.sh):
 # the episode with its end card (to publish), the same without (for the stitched video), and the vertical reel; then,
 # once all ten are made, the full video with its chapters. Cards: cards.mjs, already made in <out>/epNN/cards.
 #   video/championship-3/assemble.sh <out dir>
@@ -21,7 +21,16 @@ for n in $(seq 1 10); do
   if ! ls "$OUT/reels/$PREFIX-Reel$(printf %02d "$n")-"*.mp4 > /dev/null 2>&1; then
     nice -n 15 node video/championship-3/reels.mjs "$OUT/reels" --only "$n" --marbles "$OUT/marbles" 2>&1 | tail -1
   fi
+  # The checks for each episode (Moses, 19 Dec 2026): its 4 stills, and the speed check against the game itself: the race
+  # played by the game's own replay player at 1x in real time (video/speedcheck), next to the episode's own clock check.
+  if [ ! -f "$OUT/checks/ep$(printf %02d "$n")-game.json" ]; then
+    mkdir -p "$OUT/stills" "$OUT/checks/game$n"
+    node video/championship-3/stills.mjs "$OUT/episodes/$name.mp4" "$OUT/stills" "$ep/race.mp4" > "$OUT/checks/ep$(printf %02d "$n")-stills.json" 2>&1
+    race=$(node -e "console.log(require('./video/championship-3/champ.json').racePrefix)")-$n-$slug
+    win=$(node -e "console.log(require('./dev/.tracks/$race.json').results[0].finishTimeMs)")
+    timeout 600 node video/speedcheck/run.mjs "$OUT/checks/game$n" "$slug" "$race" > /dev/null 2>&1
+    node video/speedcheck/report.mjs "$OUT/checks/game$n" "$win" > "$OUT/checks/ep$(printf %02d "$n")-game.json" 2>&1
+  fi
   echo "[assemble] episode $n done $(date +%H:%M)"
 done
-nice -n 15 node video/championship-3/stitch.mjs "$OUT/episodes" --end "$OUT/ep10/cards/end.png" --out "$OUT/$PREFIX-Full.mp4" 2>&1 | tail -12
 echo "[assemble] all done $(date +%H:%M)"
