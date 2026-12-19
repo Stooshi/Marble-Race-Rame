@@ -8,6 +8,8 @@ const ms = (c) => { const m = c?.match(/^(?:(\d+):)?(\d+\.\d+)$/); return m ? (N
 const pts = s.map((x) => ({ w: x.wall, c: ms(x.clock) })).filter((x) => x.c !== null && x.c > 0);
 const n = pts.length; const mw = pts.reduce((a, p) => a + p.w, 0) / n; const mc = pts.reduce((a, p) => a + p.c, 0) / n;
 const speed = pts.reduce((a, p) => a + (p.w - mw) * (p.c - mc), 0) / pts.reduce((a, p) => a + (p.w - mw) ** 2, 0);
-const go = pts[0].w - pts[0].c;
-const near = pts.reduce((b, p) => (Math.abs(p.c - winMs) < Math.abs(b.c - winMs) ? p : b));
-console.log(JSON.stringify({ samples: n, speed: Number(speed.toFixed(4)), winnerAfterGoS: Number(((near.w - go) / 1000).toFixed(2)) }));
+// GO in real time: the median of (real time - race clock) over every reading, not the first reading alone, which lags when
+// the computer is busy.
+const offs = pts.map((p) => p.w - p.c / speed).sort((a, b) => a - b);
+const go = offs[Math.floor(offs.length / 2)];
+console.log(JSON.stringify({ samples: n, speed: Number(speed.toFixed(4)), winnerAfterGoS: Number((winMs / speed / 1000).toFixed(2)), goSpreadMs: Math.round(offs[Math.floor(offs.length * 0.9)] - offs[Math.floor(offs.length * 0.1)]) }));
