@@ -1,6 +1,6 @@
 # 7. Known gaps and roadmap
 
-*Last updated 13 Dec 2026.* What isn't built, isn't finished, or is a known weakness. Marble Spins **launched on 1 December 2026** (web, iPhone and Android), after a full site check and a soft start (social media, 10–20 test pilots) from the week of 26 Oct. Smaller bugs and rough edges are in the project doc `claude/known-issues.md`; decisions waiting for Moses in `claude/open-decisions.md`. When something here is fixed, remove it and note the change in the [decisions log](06-decisions.md) if it was a decision.
+*Last updated 20 Dec 2026.* What isn't built, isn't finished, or is a known weakness. Marble Spins **launched on 1 December 2026** (web, iPhone and Android), after a full site check and a soft start (social media, 10–20 test pilots) from the week of 26 Oct. Smaller bugs and rough edges are in the project doc `claude/known-issues.md`; decisions waiting for Moses in `claude/open-decisions.md`. When something here is fixed, remove it and note the change in the [decisions log](06-decisions.md) if it was a decision.
 
 ## Must fix before launch
 
@@ -83,7 +83,7 @@
    - news emails;
    - a skill growth rule, looked at again with real data;
    - push notifications;
-   - new collections (announced in the shop and the Help Centre: Handmade Heritage 8 Dec, Moonies & Glow 15 Dec, Art Glass 22 Dec; on 13 Dec none of them is built on Main, all three still under `comingSoon` in `catalog.json`, and Handmade Heritage's date has passed);
+   - new collections (announced in the shop and the Help Centre: Handmade Heritage 8 Dec, Moonies & Glow 15 Dec, Art Glass 22 Dec; on 20 Dec none of them is built on Main, all three still under `comingSoon` in `catalog.json`, and the dates of Handmade Heritage and Moonies & Glow have passed);
    - track series;
    - trading.
 - **Friend rooms' start timer:** live since the server deploy of 25 Oct 2026 ("Start in…" 30 s / 1 min / 2 min, server-side, start now, cancel; `docs/04-game-rules.md`).

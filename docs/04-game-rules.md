@@ -1,6 +1,6 @@
 # 4. Game and economy rules (plain English)
 
-*Last updated 13 Dec 2026.* The numbers live in `client/src/shared/economy.json` and `client/src/shared/marbles/catalog.json`. If this page and those files ever disagree, the files are right; then update this page.
+*Last updated 20 Dec 2026.* The numbers live in `client/src/shared/economy.json` and `client/src/shared/marbles/catalog.json`. If this page and those files ever disagree, the files are right; then update this page.
 
 ## The golden rules
 
@@ -88,7 +88,7 @@ Days run midnight to midnight **UTC**. Friend-room races pay like any race and c
 
 ## The shop and the collection
 
-**Collection 1, Schoolyard Classics (code SC):** 10 designs in 5 shades (Classic, Ocean, Forest, Berry, Sunset), so 50 marbles. More collections are announced as "coming soon" (`comingSoon` in `catalog.json`, with dates shown in the shop and the Help Centre): Handmade Heritage (HH, 8 Dec), Moonies & Glow (MG, 15 Dec), Art Glass (AG, 22 Dec). None is built yet (13 Dec 2026): Handmade Heritage's date has passed and the shop still shows it as coming. Limited editions use the code LE.
+**Collection 1, Schoolyard Classics (code SC):** 10 designs in 5 shades (Classic, Ocean, Forest, Berry, Sunset), so 50 marbles. More collections are announced as "coming soon" (`comingSoon` in `catalog.json`, with dates shown in the shop and the Help Centre): Handmade Heritage (HH, 8 Dec), Moonies & Glow (MG, 15 Dec), Art Glass (AG, 22 Dec). None is built yet (20 Dec 2026): the dates of Handmade Heritage and Moonies & Glow have passed, and the shop still shows both as coming. Limited editions use the code LE.
 
 **Marble IDs:** two letters for the collection, then the design number (01–10), then the shade number (1–5). For example, SC105 is design 10 in shade 5 (Sunset). The shop finds a marble by its ID however it's typed.
 
