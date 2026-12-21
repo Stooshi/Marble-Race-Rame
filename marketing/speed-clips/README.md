@@ -87,3 +87,23 @@ Moses's changes: a 0.5 s intro (a flash of black, the logo dropping in and both 
 | 16 | Marrakesh Cube Souk ★ (5480113), Nairobi Marble Grand Prix (5464275), Stockholm Marble Grand Prix (5567222), Vatnajökull Blue Cave (5480113) |
 
 Not used after two tries each, the shots too thin or the camera inside a structure: Hong Kong Crossing, Bavarian Castle Run, Irrawaddy Balloon Dawn (so video 14 has three shots, longer ones). Stills: `clip12-…` to `clip16-…` (the intro, a backward shot, a chase shot, the end card).
+
+## Videos 17–19 (21 Dec 2026): 60 fps, for tonight
+
+Moses's order: 60 fps (the speed fix from the All-Terrain Championship; never 30 fps again), 10–15 s, the fast 0.5 s intro and the same end card, drops, pile-ups and packs at high speed with chase and backward-facing shots in every video, quick cuts on the beat, real speed, no finish line. Tracks: Hong Kong Crossing, Bavarian Castle Run and Irrawaddy Balloon Dawn first (logged "first next"), then the least used; no track twice across the three. A different tune each from RACE MUSIC 8–14. `cards.mjs` and `make.mjs` are now 60 fps (H.264 High, level 4.2), and every shot was filmed with `VIDEO_FPS=60`.
+
+| File | Length | Music (first beat) | Lines |
+|---|---|---|---|
+| `speed-clip-17.mp4` | 11.9 s | RACE MUSIC 12 (8.94 s) | "Friday night? Every night is race night" → "Race your friends" |
+| `speed-clip-18.mp4` | 12.6 s | RACE MUSIC 14 (11.87 s) | "20 marbles. Zero mercy." → "Who's your pick?" |
+| `speed-clip-19.mp4` | 12.4 s | RACE MUSIC 13 (12.03 s) | "Make a league before New Year" → "Crown your champion" |
+
+| Video | Shots, in order (race seed; ★ backward) |
+|---|---|
+| 17 | Marrakesh Cube Souk ★ (6229652), Hong Kong Crossing (6674219, from 12% of the track, closer camera), Seoul Namsan Run (6523758, from 14%, closer camera), Rwenzori Moss Glaciers (closer camera, past the gantry) |
+| 18 | Niagara Cube Falls ★, Wadi Mujib Burst, Kopaonik Spins ★, Congo Rapids Burst |
+| 19 | Okavango Park ★, Irrawaddy Balloon Dawn, Vatnajökull Blue Cave, Taroko Marble Gorge (closer camera) |
+
+The picks: `collision-pick.js --hard --p 0.04-0.22 --race-ms 2000 --seeds 30 --first 6000001` (Hong Kong and Seoul `--p 0.10-0.35 --first 6500001`: their first picks put the chase camera under the start structures). Not used: Bavarian Castle Run (the third time without a clean 1.5 s: the camera under the track at the start and again under a crossing), so Kopaonik Spins (least recently used of the next group) took its place, as a backward shot (its chase shot ran under the track).
+
+Speed: every shot plays its race 1:1 (3 s of race in 180 frames at 60 fps, speed 1). The game's own replay player at 1x plays all 12 races at 0.999–1.003 race seconds per real second (`client/video/speedcheck/`, sampling noise with two checks running at once). Stills: `clip17-…` to `clip19-…` (the intro, the backward shot, a chase shot, the end card).

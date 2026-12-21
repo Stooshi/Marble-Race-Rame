@@ -1,719 +1,855 @@
 {
-  "_about": "The three speed clips (Moses, 3 Dec 2026), see make.mjs. music: the game's race tune, its beat (s, from its tempo), firstBeat (a strong beat of the tune, s) and start (where the music begins: firstBeat minus the intro). shots: clip (rendered by shot.mjs), from (s into the 3 s clip), beats (how long). lines: [text, first shot, last shot].",
-  "1": {
-    "music": {
-      "tune": "tune-6",
-      "beat": 0.39474,
-      "firstBeat": 5.201,
-      "start": 4.001
-    },
-    "shots": [
-      {
-        "clip": "v1-saopaulo",
-        "from": 0.0,
-        "beats": 6
-      },
-      {
-        "clip": "v1-seoul",
-        "from": 0.3,
-        "beats": 6
-      },
-      {
-        "clip": "v1-everest",
-        "from": 0.0,
-        "beats": 6
-      },
-      {
-        "clip": "v1-irrawaddy",
-        "from": 0.4,
-        "beats": 6
-      },
-      {
-        "clip": "v1-stockholm",
-        "from": 0.0,
-        "beats": 6
-      }
-    ],
-    "lines": [
-      [
-        "Is your marble the fastest?",
-        0,
-        2
-      ],
-      [
-        "Race your friends",
-        3,
-        4
-      ]
-    ]
+ "1": {
+  "music": {
+   "tune": "tune-6",
+   "beat": 0.39474,
+   "firstBeat": 5.201,
+   "start": 4.001
   },
-  "2": {
-    "music": {
-      "tune": "tune-14",
-      "beat": 0.44118,
-      "firstBeat": 4.853,
-      "start": 3.653
-    },
-    "shots": [
-      {
-        "clip": "v2-frostmere",
-        "from": 0.3,
-        "beats": 5
-      },
-      {
-        "clip": "v2-hongkong",
-        "from": 0.2,
-        "beats": 6
-      },
-      {
-        "clip": "v2-bavarian",
-        "from": 0.2,
-        "beats": 5
-      },
-      {
-        "clip": "v2-mekong",
-        "from": 0.0,
-        "beats": 6
-      },
-      {
-        "clip": "v2-como",
-        "from": 0.2,
-        "beats": 6
-      }
-    ],
-    "lines": [
-      [
-        "Make a league",
-        0,
-        1
-      ],
-      [
-        "Race your friends",
-        2,
-        3
-      ],
-      [
-        "Crown a champion",
-        4,
-        4
-      ]
-    ]
+  "shots": [
+   {
+    "clip": "v1-saopaulo",
+    "from": 0,
+    "beats": 6
+   },
+   {
+    "clip": "v1-seoul",
+    "from": 0.3,
+    "beats": 6
+   },
+   {
+    "clip": "v1-everest",
+    "from": 0,
+    "beats": 6
+   },
+   {
+    "clip": "v1-irrawaddy",
+    "from": 0.4,
+    "beats": 6
+   },
+   {
+    "clip": "v1-stockholm",
+    "from": 0,
+    "beats": 6
+   }
+  ],
+  "lines": [
+   [
+    "Is your marble the fastest?",
+    0,
+    2
+   ],
+   [
+    "Race your friends",
+    3,
+    4
+   ]
+  ]
+ },
+ "2": {
+  "music": {
+   "tune": "tune-14",
+   "beat": 0.44118,
+   "firstBeat": 4.853,
+   "start": 3.653
   },
-  "3": {
-    "music": {
-      "tune": "tune-12",
-      "beat": 0.4644,
-      "firstBeat": 6.594,
-      "start": 5.394
-    },
-    "shots": [
-      {
-        "clip": "v3-nairobi",
-        "from": 0.0,
-        "beats": 4
-      },
-      {
-        "clip": "v3-kopaonik",
-        "from": 0.1,
-        "beats": 6
-      },
-      {
-        "clip": "v3-okavango",
-        "from": 0.3,
-        "beats": 4
-      },
-      {
-        "clip": "v3-saopaulo",
-        "from": 0.1,
-        "beats": 6
-      },
-      {
-        "clip": "v3-seoul",
-        "from": 0.4,
-        "beats": 4
-      }
-    ],
-    "lines": [
-      [
-        "20 marbles. One winner.",
-        0,
-        2
-      ],
-      [
-        "Is yours the fastest?",
-        3,
-        4
-      ]
-    ]
+  "shots": [
+   {
+    "clip": "v2-frostmere",
+    "from": 0.3,
+    "beats": 5
+   },
+   {
+    "clip": "v2-hongkong",
+    "from": 0.2,
+    "beats": 6
+   },
+   {
+    "clip": "v2-bavarian",
+    "from": 0.2,
+    "beats": 5
+   },
+   {
+    "clip": "v2-mekong",
+    "from": 0,
+    "beats": 6
+   },
+   {
+    "clip": "v2-como",
+    "from": 0.2,
+    "beats": 6
+   }
+  ],
+  "lines": [
+   [
+    "Make a league",
+    0,
+    1
+   ],
+   [
+    "Race your friends",
+    2,
+    3
+   ],
+   [
+    "Crown a champion",
+    4,
+    4
+   ]
+  ]
+ },
+ "3": {
+  "music": {
+   "tune": "tune-12",
+   "beat": 0.4644,
+   "firstBeat": 6.594,
+   "start": 5.394
   },
-  "4": {
-    "music": {
-      "tune": "tune-11",
-      "beat": 0.4412,
-      "firstBeat": 4.365,
-      "start": 3.165
-    },
-    "shots": [
-      {
-        "clip": "v4-como-back",
-        "from": 0.0,
-        "beats": 8,
-        "back": true
-      },
-      {
-        "clip": "v4-everest",
-        "from": 0.4,
-        "beats": 6
-      },
-      {
-        "clip": "v4-irrawaddy",
-        "from": 0.2,
-        "beats": 6
-      },
-      {
-        "clip": "v4-stockholm",
-        "from": 0.2,
-        "beats": 6
-      }
-    ],
-    "lines": [
-      [
-        "Here they come 👀",
-        0,
-        0
-      ],
-      [
-        "Is your marble in front?",
-        1,
-        3
-      ]
-    ]
+  "shots": [
+   {
+    "clip": "v3-nairobi",
+    "from": 0,
+    "beats": 4
+   },
+   {
+    "clip": "v3-kopaonik",
+    "from": 0.1,
+    "beats": 6
+   },
+   {
+    "clip": "v3-okavango",
+    "from": 0.3,
+    "beats": 4
+   },
+   {
+    "clip": "v3-saopaulo",
+    "from": 0.1,
+    "beats": 6
+   },
+   {
+    "clip": "v3-seoul",
+    "from": 0.4,
+    "beats": 4
+   }
+  ],
+  "lines": [
+   [
+    "20 marbles. One winner.",
+    0,
+    2
+   ],
+   [
+    "Is yours the fastest?",
+    3,
+    4
+   ]
+  ]
+ },
+ "4": {
+  "music": {
+   "tune": "tune-11",
+   "beat": 0.4412,
+   "firstBeat": 4.365,
+   "start": 3.165
   },
-  "5": {
-    "music": {
-      "tune": "tune-8",
-      "beat": 0.418,
-      "firstBeat": 6.037,
-      "start": 4.837
-    },
-    "shots": [
-      {
-        "clip": "v5-frostmere",
-        "from": 0.2,
-        "beats": 6
-      },
-      {
-        "clip": "v5-hongkong",
-        "from": 0.2,
-        "beats": 6
-      },
-      {
-        "clip": "v5-okavango-back",
-        "from": 0.0,
-        "beats": 8,
-        "back": true
-      },
-      {
-        "clip": "v5-bavarian-b",
-        "from": 0.0,
-        "beats": 4
-      }
-    ],
-    "lines": [
-      [
-        "Race your friends",
-        0,
-        1
-      ],
-      [
-        "Make it a championship",
-        2,
-        3
-      ]
-    ]
+  "shots": [
+   {
+    "clip": "v4-como-back",
+    "from": 0,
+    "beats": 8,
+    "back": true
+   },
+   {
+    "clip": "v4-everest",
+    "from": 0.4,
+    "beats": 6
+   },
+   {
+    "clip": "v4-irrawaddy",
+    "from": 0.2,
+    "beats": 6
+   },
+   {
+    "clip": "v4-stockholm",
+    "from": 0.2,
+    "beats": 6
+   }
+  ],
+  "lines": [
+   [
+    "Here they come 👀",
+    0,
+    0
+   ],
+   [
+    "Is your marble in front?",
+    1,
+    3
+   ]
+  ]
+ },
+ "5": {
+  "music": {
+   "tune": "tune-8",
+   "beat": 0.418,
+   "firstBeat": 6.037,
+   "start": 4.837
   },
-  "6": {
-    "music": {
-      "tune": "tune-14",
-      "beat": 0.44118,
-      "firstBeat": 4.853,
-      "start": 3.653
-    },
-    "shots": [
-      {
-        "clip": "v6-nairobi-b",
-        "from": 0.0,
-        "beats": 6
-      },
-      {
-        "clip": "v6-mekong-back",
-        "from": 0.0,
-        "beats": 8,
-        "back": true
-      },
-      {
-        "clip": "v6-kopaonik",
-        "from": 0.2,
-        "beats": 6
-      },
-      {
-        "clip": "v6-saopaulo",
-        "from": 0.2,
-        "beats": 6
-      }
-    ],
-    "lines": [
-      [
-        "Who's leading your league?",
-        0,
-        1
-      ],
-      [
-        "Find out tonight",
-        2,
-        3
-      ]
-    ]
+  "shots": [
+   {
+    "clip": "v5-frostmere",
+    "from": 0.2,
+    "beats": 6
+   },
+   {
+    "clip": "v5-hongkong",
+    "from": 0.2,
+    "beats": 6
+   },
+   {
+    "clip": "v5-okavango-back",
+    "from": 0,
+    "beats": 8,
+    "back": true
+   },
+   {
+    "clip": "v5-bavarian-b",
+    "from": 0,
+    "beats": 4
+   }
+  ],
+  "lines": [
+   [
+    "Race your friends",
+    0,
+    1
+   ],
+   [
+    "Make it a championship",
+    2,
+    3
+   ]
+  ]
+ },
+ "6": {
+  "music": {
+   "tune": "tune-14",
+   "beat": 0.44118,
+   "firstBeat": 4.853,
+   "start": 3.653
   },
-  "7": {
-    "music": {
-      "tune": "tune-9",
-      "beat": 0.428,
-      "firstBeat": 6.681,
-      "start": 5.481
-    },
-    "shots": [
-      {
-        "clip": "v7-marrakesh-back",
-        "from": 0.0,
-        "beats": 8,
-        "back": true
-      },
-      {
-        "clip": "v9-niagara",
-        "from": 0.2,
-        "beats": 6
-      },
-      {
-        "clip": "v7-wadi",
-        "from": 0.2,
-        "beats": 6
-      },
-      {
-        "clip": "v7-amalfi",
-        "from": 0.2,
-        "beats": 6
-      }
-    ],
-    "lines": [
-      [
-        "Pick your marble",
-        0,
-        1
-      ],
-      [
-        "Beat your friends",
-        2,
-        3
-      ]
-    ],
-    "twoRows": true
+  "shots": [
+   {
+    "clip": "v6-nairobi-b",
+    "from": 0,
+    "beats": 6
+   },
+   {
+    "clip": "v6-mekong-back",
+    "from": 0,
+    "beats": 8,
+    "back": true
+   },
+   {
+    "clip": "v6-kopaonik",
+    "from": 0.2,
+    "beats": 6
+   },
+   {
+    "clip": "v6-saopaulo",
+    "from": 0.2,
+    "beats": 6
+   }
+  ],
+  "lines": [
+   [
+    "Who's leading your league?",
+    0,
+    1
+   ],
+   [
+    "Find out tonight",
+    2,
+    3
+   ]
+  ]
+ },
+ "7": {
+  "music": {
+   "tune": "tune-9",
+   "beat": 0.428,
+   "firstBeat": 6.681,
+   "start": 5.481
   },
-  "8": {
-    "music": {
-      "tune": "tune-10",
-      "beat": 0.484,
-      "firstBeat": 14.292,
-      "start": 13.092
-    },
-    "shots": [
-      {
-        "clip": "v8-vatna",
-        "from": 1.0,
-        "beats": 4
-      },
-      {
-        "clip": "v8-congo",
-        "from": 0.2,
-        "beats": 5
-      },
-      {
-        "clip": "v8-taroko",
-        "from": 0.0,
-        "beats": 4
-      },
-      {
-        "clip": "v8-yellowstone",
-        "from": 0.05,
-        "beats": 6
-      }
-    ],
-    "lines": [
-      [
-        "Every race is a fight for first",
-        0,
-        1
-      ],
-      [
-        "Are you in?",
-        2,
-        3
-      ]
-    ],
-    "twoRows": true
+  "shots": [
+   {
+    "clip": "v7-marrakesh-back",
+    "from": 0,
+    "beats": 8,
+    "back": true
+   },
+   {
+    "clip": "v9-niagara",
+    "from": 0.2,
+    "beats": 6
+   },
+   {
+    "clip": "v7-wadi",
+    "from": 0.2,
+    "beats": 6
+   },
+   {
+    "clip": "v7-amalfi",
+    "from": 0.2,
+    "beats": 6
+   }
+  ],
+  "lines": [
+   [
+    "Pick your marble",
+    0,
+    1
+   ],
+   [
+    "Beat your friends",
+    2,
+    3
+   ]
+  ],
+  "twoRows": true
+ },
+ "8": {
+  "music": {
+   "tune": "tune-10",
+   "beat": 0.484,
+   "firstBeat": 14.292,
+   "start": 13.092
   },
-  "9": {
-    "music": {
-      "tune": "tune-12",
-      "beat": 0.465,
-      "firstBeat": 8.94,
-      "start": 7.74
-    },
-    "shots": [
-      {
-        "clip": "v9-rwenzori-l0",
-        "from": 0.1,
-        "beats": 6
-      },
-      {
-        "clip": "v9-amalfi-back",
-        "from": 0.0,
-        "beats": 8,
-        "back": true
-      },
-      {
-        "clip": "v9-marrakesh",
-        "from": 0.2,
-        "beats": 6
-      },
-      {
-        "clip": "v10-yellowstone",
-        "from": 0.1,
-        "beats": 6
-      }
-    ],
-    "lines": [
-      [
-        "Your friends. Your league.",
-        0,
-        1
-      ],
-      [
-        "Your championship",
-        2,
-        3
-      ]
-    ],
-    "twoRows": true
+  "shots": [
+   {
+    "clip": "v8-vatna",
+    "from": 1,
+    "beats": 4
+   },
+   {
+    "clip": "v8-congo",
+    "from": 0.2,
+    "beats": 5
+   },
+   {
+    "clip": "v8-taroko",
+    "from": 0,
+    "beats": 4
+   },
+   {
+    "clip": "v8-yellowstone",
+    "from": 0.05,
+    "beats": 6
+   }
+  ],
+  "lines": [
+   [
+    "Every race is a fight for first",
+    0,
+    1
+   ],
+   [
+    "Are you in?",
+    2,
+    3
+   ]
+  ],
+  "twoRows": true
+ },
+ "9": {
+  "music": {
+   "tune": "tune-12",
+   "beat": 0.465,
+   "firstBeat": 8.94,
+   "start": 7.74
   },
-  "10": {
-    "music": {
-      "tune": "tune-13",
-      "beat": 0.429,
-      "firstBeat": 8.601,
-      "start": 7.401
-    },
-    "shots": [
-      {
-        "clip": "v10-yellowstone-back",
-        "from": 0.0,
-        "beats": 7,
-        "back": true
-      },
-      {
-        "clip": "v10-rwenzori",
-        "from": 1.25,
-        "beats": 4
-      },
-      {
-        "clip": "v10-congo",
-        "from": 0.2,
-        "beats": 6
-      },
-      {
-        "clip": "v11-taroko",
-        "from": 0.2,
-        "beats": 6
-      }
-    ],
-    "lines": [
-      [
-        "Only one marble wins",
-        0,
-        1
-      ],
-      [
-        "Will it be yours?",
-        2,
-        3
-      ]
-    ],
-    "twoRows": true
+  "shots": [
+   {
+    "clip": "v9-rwenzori-l0",
+    "from": 0.1,
+    "beats": 6
+   },
+   {
+    "clip": "v9-amalfi-back",
+    "from": 0,
+    "beats": 8,
+    "back": true
+   },
+   {
+    "clip": "v9-marrakesh",
+    "from": 0.2,
+    "beats": 6
+   },
+   {
+    "clip": "v10-yellowstone",
+    "from": 0.1,
+    "beats": 6
+   }
+  ],
+  "lines": [
+   [
+    "Your friends. Your league.",
+    0,
+    1
+   ],
+   [
+    "Your championship",
+    2,
+    3
+   ]
+  ],
+  "twoRows": true
+ },
+ "10": {
+  "music": {
+   "tune": "tune-13",
+   "beat": 0.429,
+   "firstBeat": 8.601,
+   "start": 7.401
   },
-  "11": {
-    "music": {
-      "tune": "tune-14",
-      "beat": 0.441,
-      "firstBeat": 11.865,
-      "start": 10.665
-    },
-    "shots": [
-      {
-        "clip": "v11-niagara-back",
-        "from": 0.0,
-        "beats": 8,
-        "back": true
-      },
-      {
-        "clip": "v11-wadi",
-        "from": 0.2,
-        "beats": 6
-      },
-      {
-        "clip": "v11-amalfi",
-        "from": 0.3,
-        "beats": 6
-      },
-      {
-        "clip": "v11-yellowstone",
-        "from": 0.2,
-        "beats": 6
-      }
-    ],
-    "lines": [
-      [
-        "Race. Compete. Win.",
-        0,
-        1
-      ],
-      [
-        "Bragging rights on the line",
-        2,
-        3
-      ]
-    ],
-    "twoRows": true
+  "shots": [
+   {
+    "clip": "v10-yellowstone-back",
+    "from": 0,
+    "beats": 7,
+    "back": true
+   },
+   {
+    "clip": "v10-rwenzori",
+    "from": 1.25,
+    "beats": 4
+   },
+   {
+    "clip": "v10-congo",
+    "from": 0.2,
+    "beats": 6
+   },
+   {
+    "clip": "v11-taroko",
+    "from": 0.2,
+    "beats": 6
+   }
+  ],
+  "lines": [
+   [
+    "Only one marble wins",
+    0,
+    1
+   ],
+   [
+    "Will it be yours?",
+    2,
+    3
+   ]
+  ],
+  "twoRows": true
+ },
+ "11": {
+  "music": {
+   "tune": "tune-14",
+   "beat": 0.441,
+   "firstBeat": 11.865,
+   "start": 10.665
   },
-  "12": {
-    "music": {
-      "tune": "tune-9",
-      "beat": 0.428,
-      "firstBeat": 10.109,
-      "start": 9.609
-    },
-    "quick": true,
-    "twoRows": 20,
-    "shots": [
-      {
-        "clip": "v12-como-back",
-        "from": 0,
-        "beats": 6,
-        "back": true
-      },
-      {
-        "clip": "v12-everest",
-        "from": 1.0,
-        "beats": 4
-      },
-      {
-        "clip": "v12-niagara-back",
-        "from": 0,
-        "beats": 5,
-        "back": true
-      },
-      {
-        "clip": "v12-congo",
-        "from": 1.2,
-        "beats": 4
-      }
-    ],
-    "lines": [
-      [
-        "Full speed. No brakes.",
-        0,
-        1
-      ],
-      [
-        "Bring your friends",
-        2,
-        3
-      ]
-    ]
+  "shots": [
+   {
+    "clip": "v11-niagara-back",
+    "from": 0,
+    "beats": 8,
+    "back": true
+   },
+   {
+    "clip": "v11-wadi",
+    "from": 0.2,
+    "beats": 6
+   },
+   {
+    "clip": "v11-amalfi",
+    "from": 0.3,
+    "beats": 6
+   },
+   {
+    "clip": "v11-yellowstone",
+    "from": 0.2,
+    "beats": 6
+   }
+  ],
+  "lines": [
+   [
+    "Race. Compete. Win.",
+    0,
+    1
+   ],
+   [
+    "Bragging rights on the line",
+    2,
+    3
+   ]
+  ],
+  "twoRows": true
+ },
+ "12": {
+  "music": {
+   "tune": "tune-9",
+   "beat": 0.428,
+   "firstBeat": 10.109,
+   "start": 9.609
   },
-  "16": {
-    "music": {
-      "tune": "tune-13",
-      "beat": 0.429,
-      "firstBeat": 12.03,
-      "start": 11.53
-    },
-    "quick": true,
-    "twoRows": 20,
-    "shots": [
-      {
-        "clip": "v16-marrakesh-back",
-        "from": 0,
-        "beats": 4,
-        "back": true
-      },
-      {
-        "clip": "v16-nairobi",
-        "from": 0,
-        "beats": 5
-      },
-      {
-        "clip": "v16-stockholm",
-        "from": 0.6,
-        "beats": 5
-      },
-      {
-        "clip": "v16-vatna",
-        "from": 0.4,
-        "beats": 5
-      }
-    ],
-    "lines": [
-      [
-        "Drop in. Hold on.",
-        0,
-        1
-      ],
-      [
-        "Win it with friends",
-        2,
-        3
-      ]
-    ]
+  "quick": true,
+  "twoRows": 20,
+  "shots": [
+   {
+    "clip": "v12-como-back",
+    "from": 0,
+    "beats": 6,
+    "back": true
+   },
+   {
+    "clip": "v12-everest",
+    "from": 1,
+    "beats": 4
+   },
+   {
+    "clip": "v12-niagara-back",
+    "from": 0,
+    "beats": 5,
+    "back": true
+   },
+   {
+    "clip": "v12-congo",
+    "from": 1.2,
+    "beats": 4
+   }
+  ],
+  "lines": [
+   [
+    "Full speed. No brakes.",
+    0,
+    1
+   ],
+   [
+    "Bring your friends",
+    2,
+    3
+   ]
+  ]
+ },
+ "13": {
+  "music": {
+   "tune": "tune-11",
+   "beat": 0.441,
+   "firstBeat": 39.753,
+   "start": 39.253
   },
-  "13": {
-    "music": {
-      "tune": "tune-11",
-      "beat": 0.441,
-      "firstBeat": 39.753,
-      "start": 39.253
-    },
-    "quick": true,
-    "twoRows": 20,
-    "shots": [
-      {
-        "clip": "v13-okavango-back",
-        "from": 0,
-        "beats": 4,
-        "back": true
-      },
-      {
-        "clip": "v13-frostmere",
-        "from": 0.3,
-        "beats": 5
-      },
-      {
-        "clip": "v13-taroko-b",
-        "from": 0,
-        "beats": 5
-      },
-      {
-        "clip": "v13-wadi",
-        "from": 0.6,
-        "beats": 5
-      }
-    ],
-    "lines": [
-      [
-        "Who crashes out first?",
-        0,
-        1
-      ],
-      [
-        "Race them and find out",
-        2,
-        3
-      ]
-    ]
+  "quick": true,
+  "twoRows": 20,
+  "shots": [
+   {
+    "clip": "v13-okavango-back",
+    "from": 0,
+    "beats": 4,
+    "back": true
+   },
+   {
+    "clip": "v13-frostmere",
+    "from": 0.3,
+    "beats": 5
+   },
+   {
+    "clip": "v13-taroko-b",
+    "from": 0,
+    "beats": 5
+   },
+   {
+    "clip": "v13-wadi",
+    "from": 0.6,
+    "beats": 5
+   }
+  ],
+  "lines": [
+   [
+    "Who crashes out first?",
+    0,
+    1
+   ],
+   [
+    "Race them and find out",
+    2,
+    3
+   ]
+  ]
+ },
+ "14": {
+  "music": {
+   "tune": "tune-10",
+   "beat": 0.484,
+   "firstBeat": 37.034,
+   "start": 36.534
   },
-  "15": {
-    "music": {
-      "tune": "tune-8",
-      "beat": 0.418,
-      "firstBeat": 6.896,
-      "start": 6.396
-    },
-    "quick": true,
-    "twoRows": 20,
-    "shots": [
-      {
-        "clip": "v15-amalfi-back2",
-        "from": 0,
-        "beats": 6,
-        "back": true
-      },
-      {
-        "clip": "v15-kopaonik",
-        "from": 0.3,
-        "beats": 5
-      },
-      {
-        "clip": "v15-seoul",
-        "from": 0.5,
-        "beats": 5
-      },
-      {
-        "clip": "v12-saopaulo",
-        "from": 0,
-        "beats": 5
-      }
-    ],
-    "lines": [
-      [
-        "One race. Twenty marbles.",
-        0,
-        1
-      ],
-      [
-        "Who takes the win?",
-        2,
-        3
-      ]
-    ]
+  "quick": true,
+  "twoRows": 20,
+  "shots": [
+   {
+    "clip": "v14-mekong-back",
+    "from": 0,
+    "beats": 6,
+    "back": true
+   },
+   {
+    "clip": "v14-rwenzori",
+    "from": 0,
+    "beats": 6
+   },
+   {
+    "clip": "v14-yellowstone-back",
+    "from": 0,
+    "beats": 4,
+    "back": true
+   }
+  ],
+  "lines": [
+   [
+    "Your friends think they're faster",
+    0,
+    1
+   ],
+   [
+    "Prove it",
+    2,
+    2
+   ]
+  ]
+ },
+ "15": {
+  "music": {
+   "tune": "tune-8",
+   "beat": 0.418,
+   "firstBeat": 6.896,
+   "start": 6.396
   },
-  "14": {
-    "music": {
-      "tune": "tune-10",
-      "beat": 0.484,
-      "firstBeat": 37.034,
-      "start": 36.534
-    },
-    "quick": true,
-    "twoRows": 20,
-    "shots": [
-      {
-        "clip": "v14-mekong-back",
-        "from": 0,
-        "beats": 6,
-        "back": true
-      },
-      {
-        "clip": "v14-rwenzori",
-        "from": 0,
-        "beats": 6
-      },
-      {
-        "clip": "v14-yellowstone-back",
-        "from": 0,
-        "beats": 4,
-        "back": true
-      }
-    ],
-    "lines": [
-      [
-        "Your friends think they're faster",
-        0,
-        1
-      ],
-      [
-        "Prove it",
-        2,
-        2
-      ]
-    ]
-  }
+  "quick": true,
+  "twoRows": 20,
+  "shots": [
+   {
+    "clip": "v15-amalfi-back2",
+    "from": 0,
+    "beats": 6,
+    "back": true
+   },
+   {
+    "clip": "v15-kopaonik",
+    "from": 0.3,
+    "beats": 5
+   },
+   {
+    "clip": "v15-seoul",
+    "from": 0.5,
+    "beats": 5
+   },
+   {
+    "clip": "v12-saopaulo",
+    "from": 0,
+    "beats": 5
+   }
+  ],
+  "lines": [
+   [
+    "One race. Twenty marbles.",
+    0,
+    1
+   ],
+   [
+    "Who takes the win?",
+    2,
+    3
+   ]
+  ]
+ },
+ "16": {
+  "music": {
+   "tune": "tune-13",
+   "beat": 0.429,
+   "firstBeat": 12.03,
+   "start": 11.53
+  },
+  "quick": true,
+  "twoRows": 20,
+  "shots": [
+   {
+    "clip": "v16-marrakesh-back",
+    "from": 0,
+    "beats": 4,
+    "back": true
+   },
+   {
+    "clip": "v16-nairobi",
+    "from": 0,
+    "beats": 5
+   },
+   {
+    "clip": "v16-stockholm",
+    "from": 0.6,
+    "beats": 5
+   },
+   {
+    "clip": "v16-vatna",
+    "from": 0.4,
+    "beats": 5
+   }
+  ],
+  "lines": [
+   [
+    "Drop in. Hold on.",
+    0,
+    1
+   ],
+   [
+    "Win it with friends",
+    2,
+    3
+   ]
+  ]
+ },
+ "17": {
+  "music": {
+   "tune": "tune-12",
+   "beat": 0.465,
+   "firstBeat": 8.94,
+   "start": 8.44
+  },
+  "quick": true,
+  "twoRows": 20,
+  "shots": [
+   {
+    "clip": "v1-marrakesh-back",
+    "from": 0.6,
+    "beats": 6,
+    "back": true
+   },
+   {
+    "clip": "v1-hongkong2",
+    "from": 0.3,
+    "beats": 5
+   },
+   {
+    "clip": "v1-seoul2",
+    "from": 0.8,
+    "beats": 4
+   },
+   {
+    "clip": "v1-rwenzori2",
+    "from": 1,
+    "beats": 4
+   }
+  ],
+  "lines": [
+   [
+    "Friday night? Every night is race night",
+    0,
+    1
+   ],
+   [
+    "Race your friends",
+    2,
+    3
+   ]
+  ]
+ },
+ "18": {
+  "music": {
+   "tune": "tune-14",
+   "beat": 0.441,
+   "firstBeat": 11.865,
+   "start": 11.365
+  },
+  "quick": true,
+  "twoRows": 20,
+  "shots": [
+   {
+    "clip": "v2-niagara-back",
+    "from": 0.3,
+    "beats": 6,
+    "back": true
+   },
+   {
+    "clip": "v2-wadi",
+    "from": 0.3,
+    "beats": 5
+   },
+   {
+    "clip": "v2-kopaonik-back",
+    "from": 1,
+    "beats": 5,
+    "back": true
+   },
+   {
+    "clip": "v2-congo",
+    "from": 0.3,
+    "beats": 6
+   }
+  ],
+  "lines": [
+   [
+    "20 marbles. Zero mercy.",
+    0,
+    1
+   ],
+   [
+    "Who’s your pick?",
+    2,
+    3
+   ]
+  ]
+ },
+ "19": {
+  "music": {
+   "tune": "tune-13",
+   "beat": 0.429,
+   "firstBeat": 12.03,
+   "start": 11.53
+  },
+  "quick": true,
+  "twoRows": 20,
+  "shots": [
+   {
+    "clip": "v3-okavango-back",
+    "from": 0.6,
+    "beats": 6,
+    "back": true
+   },
+   {
+    "clip": "v3-irrawaddy",
+    "from": 0.3,
+    "beats": 5
+   },
+   {
+    "clip": "v3-vatnajokull",
+    "from": 0.3,
+    "beats": 5
+   },
+   {
+    "clip": "v3-taroko2",
+    "from": 0.2,
+    "beats": 6
+   }
+  ],
+  "lines": [
+   [
+    "Make a league before New Year",
+    0,
+    1
+   ],
+   [
+    "Crown your champion",
+    2,
+    3
+   ]
+  ]
+ },
+ "_about": "The three speed clips (Moses, 3 Dec 2026), see make.mjs. music: the game's race tune, its beat (s, from its tempo), firstBeat (a strong beat of the tune, s) and start (where the music begins: firstBeat minus the intro). shots: clip (rendered by shot.mjs), from (s into the 3 s clip), beats (how long). lines: [text, first shot, last shot]."
 }

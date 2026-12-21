@@ -1,4 +1,4 @@
-// Three speed clips (Moses, 3 Dec 2026): 10–20 s, vertical 1080×1920, 30 fps, H.264 + AAC.
+// Three speed clips (Moses, 3 Dec 2026): 10–20 s, vertical 1080×1920, 60 fps (30 until 5 Dec), H.264 + AAC.
 //   1. intro (about 1.2 s): black, the logo drops in spinning, both official store badges under it (cards.mjs);
 //   2. speed footage: packs of marbles dropping, bumping and crashing, real game footage at 1.0x, hard cuts on the
 //      music's beats, 1.5–3 s each, each shot on a different track of the 13 (client/video/DAILY-ORDER.md); big text,
@@ -20,7 +20,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const CLIENT = path.resolve(here, '..', '..');
 const W = 1080;
 const H = 1920;
-const FPS = 30;
+const FPS = 60; // (60 fps like the game, never 30 again: Moses, 18 and 21 Dec 2026)
 export const SHOT_CHASE = { back: 7, up: 3, ahead: 4, fov: 64 };
 
 // Each video: the tune (the game's race music) and where in it the music starts, its first beat (the cuts follow the
@@ -39,7 +39,7 @@ export function twoRows(text, max = 18) {
 }
 
 const run = (a) => execFileSync('ffmpeg', ['-y', '-v', 'error', ...a], { stdio: 'inherit' });
-const V = ['-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-profile:v', 'high', '-level:v', '4.0'];
+const V = ['-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', String(FPS), '-profile:v', 'high', '-level:v', '4.2'];
 const round = (x) => Math.round(x * FPS) / FPS; // (cuts on whole frames)
 
 export async function make(n, clips, cards, out) {

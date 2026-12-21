@@ -262,6 +262,11 @@ Every video and ad uses **only these 13 tracks**, never one picked at random. Th
 Any slot counts: Shorts, long videos, the Spotlight, and planned social clips.
 
 - **The 13 tracks, rotation** (newest first; take the least recently used next):
+  - Speed clips 17–19, 21 Dec 2026 (60 fps), each track once (★ backward):
+    - 17: Marrakesh Cube Souk ★, Hong Kong Crossing, Seoul Namsan Run, Rwenzori Moss Glaciers;
+    - 18: Niagara Cube Falls ★, Wadi Mujib Burst, Kopaonik Spins ★, Congo Rapids Burst;
+    - 19: Okavango Park ★, Irrawaddy Balloon Dawn, Vatnajökull Blue Cave, Taroko Marble Gorge.
+    - Not used (no clean shot, the third time): Bavarian Castle Run. First next: Bavarian Castle Run (if a later section gives a clean shot), then the least used: Everest Icefall Run, Lake Como Villa Run, Frostmere Marble Grand Prix, Mekong Market Spins, Nairobi Marble Grand Prix, São Paulo Rain Circuit, Stockholm Marble Grand Prix, Amalfi Coast Run, Yellowstone Frost Run.
   - Speed clips 12–16, 5 Dec 2026, lists 1 and 2, each track at most once (★ backward):
     - 12: Lake Como Villa Run ★, Everest Icefall Run, Niagara Cube Falls ★, Congo Rapids Burst;
     - 13: Okavango Park ★, Frostmere Marble Grand Prix, Taroko Marble Gorge, Wadi Mujib Burst;

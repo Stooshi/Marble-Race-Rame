@@ -14,9 +14,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const BADGES = path.join(here, '..', 'launch', 'badges');
 export const W = 1080;
 export const H = 1920;
-export const FPS = 30;
-export const INTRO_FRAMES = 30;
-export const FAST_FRAMES = 15; // (videos 12–16, Moses 5 Dec 2026: a 0.5 s intro)
+export const FPS = 60; // (60 fps like the game, never 30 again: Moses, 18 and 21 Dec 2026)
+export const INTRO_FRAMES = 60;
+export const FAST_FRAMES = 30; // (videos 12–16, Moses 5 Dec 2026: a 0.5 s intro)
 
 const badgesHtml = (h) => `<div class="badges" style="gap:${Math.round(h * 0.5)}px;padding:${Math.round(h * 0.25)}px">
   <img src="file://${path.join(BADGES, 'app-store.svg')}" style="height:${h}px">
