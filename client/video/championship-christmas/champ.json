@@ -1,0 +1,143 @@
+{
+  "_about": "The Marble Spins Christmas Championship (Moses, 25 Dec 2026, to publish by Sunday 27 Dec while the holiday tracks are on sale): the same format as the All-Terrain Championship (video/championship-3), 60 fps like the game. Ten of the 31 Winter Wonders holiday tracks, the most fun and fastest (measured: leader speed, top speed, drop per km, pack tightness, lead changes), at most two per series, 7 series; an exception to the video track list and to the no-holiday-content rule, for this championship only. A festive title card and end card. The same 20 made-up racers and points 10-8-6-5-4-3-2-1. Looks only: each race is the game’s own for its seed.",
+  "title": "MARBLE SPINS CHRISTMAS CHAMPIONSHIP",
+  "filePrefix": "Marble-Spins-Christmas-Championship",
+  "racePrefix": "champx",
+  "crowdFromShots": true,
+  "points": [
+    10,
+    8,
+    6,
+    5,
+    4,
+    3,
+    2,
+    1
+  ],
+  "races": [
+    {
+      "n": 1,
+      "slug": "gingerbread-village",
+      "name": "Gingerbread Village",
+      "series": "Winter Wonders",
+      "place": "A village baked of gingerbread on a snowy evening",
+      "facts": [
+        "Down the street of gingerbread houses over a table top of icing",
+        "The lollipop sweep, the sugar spiral and a candy-cane slalom"
+      ],
+      "tune": 8
+    },
+    {
+      "n": 2,
+      "slug": "harbin-ice-city",
+      "name": "Harbin Ice City",
+      "series": "Coasters",
+      "place": "Harbin, China, among castles of ice",
+      "facts": [
+        "A half-pipe of ice through the castles",
+        "Past the snow sculptures and over the frozen river"
+      ],
+      "tune": 12
+    },
+    {
+      "n": 3,
+      "slug": "rio-new-year-burst",
+      "name": "Rio New Year Burst",
+      "series": "Pinball",
+      "place": "A beach table on New Year’s night in Rio",
+      "facts": [
+        "A pipe drop at the gate under the fireworks",
+        "The promenade S-bends and the seafront spiral"
+      ],
+      "tune": 9
+    },
+    {
+      "n": 4,
+      "slug": "lalibela-genna-spins",
+      "name": "Lalibela Genna Spins",
+      "series": "Canyons",
+      "place": "Lalibela, Ethiopia, at dawn on Genna",
+      "facts": [
+        "Down from a rock-hewn tower",
+        "Through trenches cut into the red rock"
+      ],
+      "tune": 13
+    },
+    {
+      "n": 5,
+      "slug": "new-york-winter-run",
+      "name": "New York Winter Run",
+      "series": "Grand Prix",
+      "place": "New York on a floodlit winter night",
+      "facts": [
+        "A box line between the avenues",
+        "Past a sunken ice rink under a giant lit tree"
+      ],
+      "tune": 10
+    },
+    {
+      "n": 6,
+      "slug": "san-fernando-lantern-spins",
+      "name": "San Fernando Lantern Spins",
+      "series": "Blocks",
+      "place": "The giant lantern festival, in blocks",
+      "facts": [
+        "A peg drop between cube pillars",
+        "A table top under giant star lanterns"
+      ],
+      "tune": 14
+    },
+    {
+      "n": 7,
+      "slug": "medellin-lights",
+      "name": "Medellín Lights",
+      "series": "Coasters",
+      "place": "Medellín, Colombia, in its Christmas lights",
+      "facts": [
+        "A half-pipe along the river under arches of lights",
+        "A tunnel of lights and up through the hillside"
+      ],
+      "tune": 11
+    },
+    {
+      "n": 8,
+      "slug": "veliky-ustyug-frost-run",
+      "name": "Veliky Ustyug Frost Run",
+      "series": "World Tour",
+      "place": "The old wooden town in deep frost, Russia",
+      "facts": [
+        "A jump over the frozen river",
+        "Past troikas and the white church’s onion domes"
+      ],
+      "tune": 8
+    },
+    {
+      "n": 9,
+      "slug": "tromso-aurora-grand-prix",
+      "name": "Tromsø Aurora Grand Prix",
+      "series": "Grand Prix",
+      "place": "Tromsø, Norway, under the northern lights",
+      "facts": [
+        "Over the fjord bridge and down a half-pipe beneath it",
+        "A floodlit snowy circuit past the harbour"
+      ],
+      "tune": 12
+    },
+    {
+      "n": 10,
+      "slug": "gamla-stan-christmas-run",
+      "name": "Gamla Stan Christmas Run",
+      "series": "World Tour",
+      "place": "Stockholm’s old town on Christmas Eve",
+      "facts": [
+        "A peg drop between lantern posts at the gate",
+        "A box line down a narrow lane to the Christmas market"
+      ],
+      "tune": 9
+    }
+  ],
+  "_music": "The intro song (approved by Moses, 28 Nov 2026): tune-7, under every episode's intro. Race music: RACE MUSIC 8-14 only (Moses, 11 Dec 2026), never the same tune two races running (10 races, 7 tunes: 9, 11 and 12 twice). The ceremony song: the game's ceremony song. The crowd only while stands or spectators are on screen, at the finish and under the ceremony (crowdFromShots).",
+  "introSong": "tune-7",
+  "finale": 10,
+  "festive": true
+}
