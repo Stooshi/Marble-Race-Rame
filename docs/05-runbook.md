@@ -1,6 +1,6 @@
 # 5. Operations runbook
 
-*Last updated 6 Dec 2026.* How to deploy, change data, roll back, back up, and fix the usual problems. Items marked **[check]** should be confirmed the first time they are done.
+*Last updated 27 Dec 2026.* How to deploy, change data, roll back, back up, and fix the usual problems. Items marked **[check]** should be confirmed the first time they are done.
 
 ## Deploying
 
@@ -455,6 +455,8 @@ To check the plugin itself registered: filter `tag:Capacitor message:NativeAudio
 ## The season-start website rebuild (1 Dec 2026, automatic)
 
 The website learns of the holiday tracks only at a build (their pages, the sitemap, the track count: 266 live tracks in 11 series with the holiday tracks, "260+ tracks", in the build of 5 Dec 2026); the server shows them from 1 Dec 00:00 by date. The GitHub Actions workflow **"Season start: rebuild the website"** (`.github/workflows/season-start-rebuild.yml`) starts that build at **1 Dec 2026 00:05 Swedish time** (spares at 00:35 and 01:15, which do nothing once the holiday tracks are on the site), waits for it, and checks the sitemap has `/tracks/tromso-aurora-grand-prix`. If anything fails, the run fails and GitHub emails the repository's owner; then press Redeploy in Vercel by hand. Nobody has to be awake for it. (1 Dec 2026: done; the holiday tracks are on the site.)
+
+**At the season's end (7 Jan 2027 23:59) there is no automatic rebuild.** The server opens the holiday tracks to everyone by date, and the website's own pages work out the holiday wording in the browser (`holidayPassNeeded()` in `client/src/shared/holidayWording.js`), so players see the right text. But the pre-rendered HTML (the landing page, the Help answers and their FAQPage data for search engines, `/tracks`) keeps "holiday tracks need the Holiday Pass until 7 January" until the next website build. On or after 8 Jan press **Redeploy** on the latest production deployment in Vercel (a docs-only push is skipped by the Ignored Build Step).
 
 It calls a **Vercel Deploy Hook**: a secret URL that rebuilds Main. The URL is kept only in GitHub's secret `VERCEL_DEPLOY_HOOK_SEASON`, never in code, chat, docs or logs. Set-up (once):
 1. **Vercel:** the project `marble-race-rame-client` → **Settings** → **Git** → **Deploy Hooks**. Name: `season-start`, branch: `Main` → **Create Hook**. Copy the URL it shows (Vercel shows it again on that page).
